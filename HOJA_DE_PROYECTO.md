@@ -26,7 +26,7 @@ Al pulsar una tarjeta se abre una hoja con todas las versiones de esa app:
 ## Plugins para MPC Sample · Melodee (v21, 28-11-2026)
 - Petición del usuario: los plugins de Sampled Head para la MPC Sample (firmware Melodee) descargables desde el portal.
 - Los zips están en este repo, carpeta `melodee/` (se sirven por GitHub Pages: `MPC_BASE` = `…/SH-apps/melodee/`).
-  No se usan releases porque la sesión no puede crear releases por la API. Versiones actuales: ScratchHead 0.9.0,
+  No se usan releases porque la sesión no puede crear releases por la API. Versiones actuales: ScratchHead 1.0.0 (30-11-2026, bancos en escala),
   CrazyHead, FuzzHead, GlitchHead y TapeHead 0.2.0.
 - `APPS[].mpc = { file, v, size, kind, desc }`: la hoja de la app muestra «Plugin para MPC Sample (Melodee)»
   (CrazyHead, FuzzHead, GlitchHead, TapeHead). **ScratchHead** tiene tarjeta propia (`mpcOnly`): su hoja abre la guía de

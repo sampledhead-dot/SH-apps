@@ -1,10 +1,10 @@
-/* SampledHead · Portal de apps · v22: iconos de Chuleta, CrazyHead, Editor, PocketHead, Sample Pack Builder, TonoPad y Tuner con el estilo del logo · v21: plugins para MPC Sample (Melodee): sección propia, ScratchHead y opción «MPC Sample» en CrazyHead, FuzzHead, GlitchHead y TapeHead · v20: nueva app PocketHead (presets por texto para Sonicake Pocket Master) · v18: la tarjeta «SampledHead» (todas las apps en una: Windows, Mac y Android) abre su hoja de descargas · v16 (cada tarjeta abre sus versiones: web, Windows, Mac, Android y VST)
+/* SampledHead · Portal de apps · v23: ScratchHead 1.0 (bancos en escala) · v22: iconos de Chuleta, CrazyHead, Editor, PocketHead, Sample Pack Builder, TonoPad y Tuner con el estilo del logo · v21: plugins para MPC Sample (Melodee): sección propia, ScratchHead y opción «MPC Sample» en CrazyHead, FuzzHead, GlitchHead y TapeHead · v20: nueva app PocketHead (presets por texto para Sonicake Pocket Master) · v18: la tarjeta «SampledHead» (todas las apps en una: Windows, Mac y Android) abre su hoja de descargas · v16 (cada tarjeta abre sus versiones: web, Windows, Mac, Android y VST)
    Añadir una app: copia un bloque de APPS.
    Logos: cada vez que se abre el portal se lee el icono ACTUAL de cada app
    (su manifest.webmanifest o su archivo de logo). Si no se puede leer, se usa la
    copia guardada en icons/, y si tampoco, el emoji. */
 
-const VERSION = "v22";
+const VERSION = "v23";
 const BASE = "https://sampledhead-dot.github.io/";
 const MAIN_LOGO = "logo.png";
 const EYE_WHITE = "eye-white.png";
@@ -49,9 +49,9 @@ const APPS = [
     desc: "Plugin VST3/AU: la entrada de una multipista de casete de los 80. Satura y engorda guitarras, bajos y baterías (presets punk, post-punk, grunge, noise…).", emoji: "📼" },
   /* v21: ScratchHead es solo para la MPC Sample (Melodee): la tarjeta abre la hoja con su descarga */
   { name: "ScratchHead", dl: "ScratchHead", mpcOnly: true, local: "icons/scratchhead.png",
-    mpc: { file: "ScratchHead-0.9.0-melodee.zip", v: "0.9.0", size: 34434060, kind: "Instrumento", desc: "Scratch de vinilo: el fader mueve el sonido del pad como un plato. Pad A04 = corte del crossfader. Trae sonidos de scratch." },
-    alt: { url: BASE + "Chuleta-beat/", t: "Guía en Chuleta Beat", s: "Busca «ScratchHead» en la MPC Sample con firmware Melodee: instalar, scratch, pad de corte, recetas." },
-    desc: "Plugin para la MPC Sample (firmware Melodee): scratch de vinilo con el fader, pad de corte tipo crossfader, preescucha y sonidos de scratch de serie.", emoji: "💿" }
+    mpc: { file: "ScratchHead-1.0.0-melodee.zip", v: "1.0.0", size: 34454105, kind: "Instrumento", desc: "Scratch de vinilo: el fader mueve el sonido del pad como un plato. Bancos en escala para melodías scratcheadas (bajo, theremin, lead G-funk, Rhodes, piano o tu sample). Pad 4 = corte del crossfader." },
+    alt: { url: BASE + "Chuleta-beat/", t: "Guía en Chuleta Beat", s: "Busca «ScratchHead» en la MPC Sample con firmware Melodee: instalar, scratch, pad de corte, bancos en escala, recetas." },
+    desc: "Plugin para la MPC Sample (firmware Melodee): scratch de vinilo con el fader, melodías scratcheadas en escala, pad de corte tipo crossfader y sonidos de scratch de serie.", emoji: "💿" }
 ];
 
 /* ---------- Registro para el informe de error ---------- */

@@ -6,11 +6,11 @@
    "id": "scratchhead",
    "name": "ScratchHead",
    "icon": "scratchhead",
-   "file": "ScratchHead-0.9.0-melodee.zip",
-   "v": "0.9.0",
-   "size": 34434060,
+   "file": "ScratchHead-1.0.0-melodee.zip",
+   "v": "1.0.0",
+   "size": 34454105,
    "kind": "Instrumento",
-   "desc": "Scratch de vinilo: el fader mueve el sonido del pad como un plato. Pad A04 = corte del crossfader. Trae sonidos de scratch."
+   "desc": "Scratch de vinilo: el fader mueve el sonido del pad como un plato. Bancos en escala para melodías scratcheadas (bajo, theremin, lead G-funk, Rhodes, piano o tu sample). Pad 4 = corte del crossfader."
   },
   {
    "id": "crazyhead",
