@@ -1,7 +1,14 @@
 /* preload.js — da a la página la API «shDesktop» que usa sh-core.js (carpeta compartida, abrir apps, modelos y
  * motor local). Solo expone funciones concretas; la página no tiene acceso libre a los archivos. */
 'use strict';
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webFrame } = require('electron');
+
+// window.prompt(): Electron no lo admite (devolvía nada y «Guardar…»/«Exportar…» no hacían nada). Se pide al proceso
+// principal, que abre un cuadro propio y responde cuando se cierra (como prompt, la página espera).
+contextBridge.exposeInMainWorld('__shPrompt', (m, d) => ipcRenderer.sendSync('sh:prompt', m == null ? '' : String(m), d == null ? '' : String(d)));
+const promptFix = 'window.prompt=function(m,d){try{return window.__shPrompt(m,d)}catch(e){return null}};';
+try { if (contextBridge.executeInMainWorld) contextBridge.executeInMainWorld({ func: () => { window.prompt = (m, d) => { try { return window.__shPrompt(m, d); } catch (e) { return null; } }; } }); else webFrame.executeJavaScript(promptFix); }
+catch (e) { try { webFrame.executeJavaScript(promptFix); } catch (x) {} }
 
 const prog = new Map();     // id de petición → función de progreso
 ipcRenderer.on('sh:progress', (e, id, p) => { const f = prog.get(id); if (f) try { f(p); } catch (x) {} });

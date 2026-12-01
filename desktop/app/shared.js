@@ -372,10 +372,38 @@ function localHttp(method, url, bytes) {
 }
 
 /* ---------------- Conexión con la página (IPC) ---------------- */
+// apps-v1.8.1: cuadro para window.prompt() (Electron no lo trae). La respuesta va por event.returnValue al cerrarlo.
+function askName(e, msg, def) {
+  let done = false;
+  const reply = v => { if (done) return; done = true; e.returnValue = v; };
+  try {
+    const parent = BrowserWindow.fromWebContents(e.sender);
+    const w = new BrowserWindow({ parent: parent || undefined, modal: !!parent, width: 460, height: 210, resizable: false, minimizable: false, maximizable: false,
+      show: false, title: 'Sampled Head', backgroundColor: '#1d1a17', autoHideMenuBar: true,
+      webPreferences: { sandbox: true, contextIsolation: true, javascript: true } });
+    w.setMenu && w.setMenu(null);
+    const html = '<!doctype html><meta charset="utf-8"><title>…</title><body style="margin:0;background:#1d1a17;color:#f3efe9;font:15px system-ui,sans-serif">'
+      + '<form id="f" style="padding:18px"><label id="l" style="display:block;margin-bottom:10px;line-height:1.35"></label>'
+      + '<input id="i" style="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #555;background:#0f0d0b;color:#f3efe9;font:inherit">'
+      + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" id="c" style="padding:8px 16px;border-radius:8px;border:0;background:#3a352f;color:#f3efe9;font:inherit">Cancelar</button>'
+      + '<button style="padding:8px 16px;border-radius:8px;border:0;background:#d9600b;color:#fff;font:inherit">Aceptar</button></div></form><script>'
+      + 'l.textContent=' + JSON.stringify(String(msg || '')) + ';i.value=' + JSON.stringify(String(def || '')) + ';i.focus();i.select();'
+      + 'f.onsubmit=ev=>{ev.preventDefault();document.title="OK:"+i.value};c.onclick=()=>{document.title="NO:"};'
+      + 'addEventListener("keydown",ev=>{if(ev.key==="Escape")document.title="NO:"});</script>';
+    w.webContents.on('page-title-updated', (ev, t) => {
+      if (t.startsWith('OK:')) { reply(t.slice(3)); w.close(); } else if (t.startsWith('NO:')) { reply(null); w.close(); }
+    });
+    w.on('closed', () => reply(null));
+    w.once('ready-to-show', () => w.show());
+    w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+  } catch (err) { if (log) log('error', 'prompt: ' + err.message); reply(null); }
+}
+
 function setup(opts) {
   CFG = opts.cfg; log = opts.log; step = opts.step; OPTS = opts;
   ensureDirs(); registerSelf();
   const h = (ch, fn) => ipcMain.handle(ch, async (e, ...a) => fn(e.sender, ...a));
+  ipcMain.on('sh:prompt', (e, msg, def) => askName(e, msg, def));   // apps-v1.8.1: window.prompt() de las páginas
   h('sh:info', wc => ({ appId: OPTS.appOf ? OPTS.appOf(wc) : CFG.id, platform: process.platform, folder: ROOT, version: CFG.wrapperVersion, suite: !!OPTS.appOf }));
   h('sh:bridge:put', (wc, to, items) => bridgePut(to, items));
   h('sh:net', (wc, method, url, bytes) => localHttp(method, url, bytes));
