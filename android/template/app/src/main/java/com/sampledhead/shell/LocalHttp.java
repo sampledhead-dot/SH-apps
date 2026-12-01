@@ -61,6 +61,7 @@ public class LocalHttp {
             byte[] body = r.body.toByteArray();
             c = (HttpURLConnection) r.url.openConnection();
             c.setConnectTimeout(3500); c.setReadTimeout(120000); c.setRequestMethod(r.method); c.setUseCaches(false);
+            c.setRequestProperty("X-Melodee", "1");   // Melodee 0.10.8+: sin esto, «403 Not from Melodee's page»
             if ("POST".equals(r.method)) {
                 c.setDoOutput(true); c.setFixedLengthStreamingMode(body.length);
                 c.setRequestProperty("Content-Type", "application/octet-stream");

@@ -362,7 +362,8 @@ function localHttp(method, url, bytes) {
     if (u.protocol !== 'http:' || !['melodee.local', '192.168.155.1'].includes(u.hostname.toLowerCase())) return resolve({ status: -1, text: 'dirección no permitida' });
     const body = bytes ? Buffer.from(bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes) : null, post = String(method).toUpperCase() === 'POST';
     const req = require('http').request({ host: u.hostname, port: u.port || 80, path: u.pathname + u.search, method: post ? 'POST' : 'GET', timeout: 4000,
-      headers: post ? { 'Content-Type': 'application/octet-stream', 'Content-Length': body ? body.length : 0 } : {} }, res => {
+      // X-Melodee: 1 → Melodee 0.10.8+ rechaza lo que no lo lleva («403 Not from Melodee's page»); su página lo manda en todo
+      headers: post ? { 'X-Melodee': '1', 'Content-Type': 'application/octet-stream', 'Content-Length': body ? body.length : 0 } : { 'X-Melodee': '1' } }, res => {
       const parts = []; res.on('data', d => parts.push(d)); res.on('end', () => { const t = Buffer.concat(parts); resolve({ status: res.statusCode, text: t.toString('utf8') }); });
     });
     req.on('timeout', () => { req.destroy(new Error('sin respuesta')); });
