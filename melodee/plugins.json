@@ -16,9 +16,9 @@
    "id": "crazyhead",
    "name": "CrazyHead",
    "icon": "crazyhead",
-   "file": "CrazyHead-1.0.0-melodee.zip",
-   "v": "1.0.0",
-   "size": 1326893,
+   "file": "CrazyHead-1.0.1-melodee.zip",
+   "v": "1.0.1",
+   "size": 1328634,
    "kind": "Instrumento",
    "desc": "Trocea un loop y lo toca al azar al tempo de Melodee con su tono original. Golpes fijos (rueda + pulsar), 5 páginas de 3 mandos. Pads A01–A16 = trozos."
   },
