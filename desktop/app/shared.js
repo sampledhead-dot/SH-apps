@@ -117,6 +117,72 @@ async function modelGet(wc, url, name, reqId) {
   return toAB(fs.readFileSync(f));
 }
 
+
+/* ---------------- 1.8.0: audio desde YouTube, SoundCloud, Bandcamp… (yt-dlp) ----------------
+   El ejecutable oficial de yt-dlp se descarga la primera vez a Motor/yt-dlp y se actualiza solo (como mucho una vez al día,
+   y siempre que una descarga falle). Para YouTube hace falta un motor de JavaScript: se usa el Node que lleva el propio
+   programa (ELECTRON_RUN_AS_NODE=1 → node 24). Se baja solo el audio original (m4a/opus), sin convertir: la página lo decodifica. */
+const YT = { busy: null, checked: 0 };
+const YTNAME = process.platform === 'win32' ? 'yt-dlp.exe' : process.platform === 'darwin' ? 'yt-dlp_macos' : (process.arch === 'arm64' ? 'yt-dlp_linux_aarch64' : 'yt-dlp_linux');
+const YTBIN = () => path.join(MOTOR, 'yt-dlp', YTNAME);
+function ytExec(args, opts) {
+  return new Promise(res => {
+    const p = spawn(YTBIN(), args, { windowsHide: true, env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' }) });
+    let out = '', err = '';
+    p.stdout.on('data', d => { out += d; if (opts && opts.onOut) opts.onOut(String(d)); });
+    p.stderr.on('data', d => { err += d; if (opts && opts.onErr) opts.onErr(String(d)); });
+    if (opts && opts.proc) opts.proc(p);
+    p.on('error', e => res({ code: -1, out, err: err + e.message }));
+    p.on('close', code => res({ code, out, err }));
+  });
+}
+async function ytEnsure(send, force) {
+  const bin = YTBIN();
+  if (!fs.existsSync(bin)) {
+    fs.mkdirSync(path.dirname(bin), { recursive: true });
+    send({ frac: 0, text: 'Instalando yt-dlp (solo la primera vez)…' });
+    await download('https://github.com/yt-dlp/yt-dlp/releases/latest/download/' + YTNAME, bin, p => send({ frac: p.frac * 0.3, text: 'Instalando yt-dlp… ' + Math.round(p.frac * 100) + ' %' }));
+    if (process.platform !== 'win32') fs.chmodSync(bin, 0o755);
+    step('yt-dlp instalado'); YT.checked = Date.now(); return;
+  }
+  if (force || Date.now() - YT.checked > 864e5) {      // actualizar (canal estable) una vez al día o tras un fallo
+    YT.checked = Date.now(); send({ frac: 0.02, text: 'Buscando actualización de yt-dlp…' });
+    const r = await ytExec(['-U']); step('yt-dlp -U: ' + (r.out + r.err).trim().split('\n').pop());
+  }
+}
+async function mediaGet(url, send) {
+  let u; try { u = new URL(url); } catch (e) { throw new Error('El enlace no es válido'); }
+  if (!/^https?:$/.test(u.protocol)) throw new Error('Solo enlaces http(s)');
+  if (/(^|\.)spotify\.com$/i.test(u.hostname)) throw new Error('Spotify no deja bajar su audio (está protegido)');
+  if (YT.busy) throw new Error('Ya hay una descarga en marcha');
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sh-media-'));
+  YT.busy = true;
+  try {
+    let tries = 0;
+    for (;;) {
+      await ytEnsure(send, tries > 0);
+      send({ frac: 0.32, text: 'Buscando el audio…' });
+      const args = ['--ignore-config', '--no-playlist', '--no-mtime', '--no-js-runtimes', '--js-runtimes', 'node:' + process.execPath,
+        '-f', 'bestaudio[ext=m4a]/bestaudio[acodec=opus]/bestaudio/best', '--max-filesize', '300M', '--newline', '--progress',
+        '--progress-template', 'download:[sh] %(progress._percent_str)s', '-o', path.join(tmp, 'audio.%(ext)s'),
+        '--print', 'after_move:[sh-file]%(filepath)s', '--print', 'after_move:[sh-title]%(title)s', '--print', 'after_move:[sh-dur]%(duration)s', url];
+      let last = 0;
+      const r = await ytExec(args, { onOut: t => { const m = /\[sh\]\s*([\d.]+)%/.exec(t); if (m && Date.now() - last > 200) { last = Date.now(); send({ frac: 0.35 + 0.6 * (+m[1] / 100), text: 'Descargando… ' + Math.round(+m[1]) + ' %' }); } } });
+      const file = (/\[sh-file\](.*)/.exec(r.out) || [])[1], title = ((/\[sh-title\](.*)/.exec(r.out) || [])[1] || '').trim();
+      if (r.code === 0 && file && fs.existsSync(file.trim())) {
+        const f = file.trim(), buf = fs.readFileSync(f), ext = path.extname(f).slice(1).toLowerCase();
+        step('Audio de ' + u.hostname + ': ' + (title || '?') + ' (' + ext + ', ' + Math.round(buf.length / 1024) + ' kB)');
+        send({ frac: 1, text: 'Listo' });
+        return { name: (title || u.hostname).slice(0, 120), ext, size: buf.length, data: toAB(buf) };
+      }
+      const why = (r.err.split('\n').filter(l => /ERROR/.test(l)).pop() || r.err.trim().split('\n').pop() || 'código ' + r.code).replace(/^ERROR:\s*/, '');
+      step('yt-dlp falló (' + u.hostname + '): ' + why.slice(0, 300));
+      if (tries++ === 0 && !/Unsupported URL|Private video|Sign in|not available|members-only|DRM/i.test(why)) { send({ frac: 0.3, text: 'Falló; actualizando yt-dlp y reintentando…' }); continue; }
+      throw new Error(/Unsupported URL/i.test(why) ? 'Esta web no está entre las que admite yt-dlp' : /Sign in|confirm your age|members-only|Private/i.test(why) ? 'Ese audio pide iniciar sesión o es privado' : 'No se pudo bajar: ' + why.slice(0, 160));
+    }
+  } finally { YT.busy = null; try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { } }
+}
+
 /* ---------------- Motor local de IA ---------------- */
 const ENG = { proc: null, port: 0, starting: null, lastErr: '' };
 const isWin = process.platform === 'win32', isMac = process.platform === 'darwin';
@@ -313,6 +379,8 @@ function setup(opts) {
   h('sh:info', wc => ({ appId: OPTS.appOf ? OPTS.appOf(wc) : CFG.id, platform: process.platform, folder: ROOT, version: CFG.wrapperVersion, suite: !!OPTS.appOf }));
   h('sh:bridge:put', (wc, to, items) => bridgePut(to, items));
   h('sh:net', (wc, method, url, bytes) => localHttp(method, url, bytes));
+  h('sh:media:get', (wc, url, reqId) => mediaGet(url, p => { if (!wc.isDestroyed()) wc.send('sh:progress', reqId, p); }));
+  h('sh:media:info', () => ({ installed: fs.existsSync(YTBIN()), bin: YTNAME }));
   h('sh:bridge:list', (wc, me) => bridgeList(me));
   h('sh:bridge:remove', (wc, me, ids) => bridgeRemove(me, ids));
   h('sh:bridge:watch', (wc, me) => bridgeWatch(wc, me));
@@ -358,4 +426,4 @@ function serial(ses, isInternal, log) {
   return { want: (wc, filters) => wanted.set(wc, filters) };
 }
 
-module.exports = { serial, setup, paths: () => ({ ROOT, BANDEJA, MODELOS, MOTOR }), engineStatus, download, run, readJson };
+module.exports = { mediaGet, serial, setup, paths: () => ({ ROOT, BANDEJA, MODELOS, MOTOR }), engineStatus, download, run, readJson };

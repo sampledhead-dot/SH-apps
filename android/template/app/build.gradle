@@ -33,10 +33,12 @@ android {
     buildTypes {
         release {
             minifyEnabled false
+            // (si algún día se activa: -keep class org.mozilla.javascript.** { *; } para NewPipeExtractor)
             signingConfig signingConfigs.release
         }
     }
     compileOptions {
+        coreLibraryDesugaringEnabled true   // NewPipeExtractor con minSdk < 33
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
@@ -46,4 +48,8 @@ android {
 
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
+    // Audio desde YouTube, SoundCloud, Bandcamp y PeerTube (MediaFetch.java). REGLA: en cada actualización de las apps de
+    // Android, mirar si hay versión nueva en github.com/TeamNewPipe/NewPipeExtractor/releases y subir este número.
+    implementation 'com.github.TeamNewPipe:NewPipeExtractor:v0.27.1'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
 }

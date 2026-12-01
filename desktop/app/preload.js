@@ -32,6 +32,8 @@ contextBridge.exposeInMainWorld('shDesktop', {
   backup: { pending: () => ipcRenderer.invoke('sh:backup:pending') },
   // 1.7.0: HTTP hacia Melodee (MPC Sample por USB-C); solo melodee.local y 192.168.155.1
   net: { req: (method, url, bytes) => ipcRenderer.invoke('sh:net', method, url, bytes) },
+  // 1.8.0: audio desde YouTube, SoundCloud, Bandcamp… con yt-dlp (se instala solo la primera vez)
+  media: { get: (url, cb) => withProg(id => ipcRenderer.invoke('sh:media:get', url, id), cb), info: () => ipcRenderer.invoke('sh:media:info') },
   engine: {
     status: () => ipcRenderer.invoke('sh:engine:status'),
     install: (parts, cb) => withProg(id => ipcRenderer.invoke('sh:engine:install', parts, id), cb),
