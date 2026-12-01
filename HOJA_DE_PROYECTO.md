@@ -1,5 +1,15 @@
 # Hoja de proyecto · SampledHead Portal
 
+
+## Versión común (desde 26.12.0, 01-12-2026) — REGLA
+- Petición del usuario: «hay un lío brutal de versiones». Todas las apps (las web, el programa de escritorio de cada app, la plataforma
+  SampledHead, Android y este portal) llevan **el mismo número AA.MM.N** (año, mes, entrega del mes).
+- **Cada entrega, en cualquier app, sube el número en todas**: `python3 scripts/version.py --next --base <carpeta con los repos>`
+  (cambia los números, las cachés de los sw y reconstruye FuzzHead, GlitchHead y el portal), luego commit y push de cada repo.
+  Eso también cambia `wrapperVersion`, `suiteVersion` (y `androidVersion` si existe): así el programa y la plataforma avisan de la actualización.
+  (Antes, cambiar solo `wrapperVersion` no avisaba a la plataforma: la 1.8.1/1.8.2 no le salía al usuario en su Mac.)
+- Los plugins (VST y MPC Sample) siguen con su número propio: se instalan aparte.
+
 ## Descripción
 Página índice (GitHub Pages) con todas las apps de SampledHead: logo arriba, una tarjeta por app (logo, nombre, descripción) que abre cada una en pestaña nueva, y enlaces a Instagram, correo y Bandcamp en el pie.
 
@@ -54,6 +64,7 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.0** (01-12-2026): **versión común de Sampled Head.** Todas las apps (web, escritorio, plataforma, Android y portal) llevan el mismo número AA.MM.N y avanza en todas con cada entrega (`SH-apps/scripts/version.py --next`). Los plugins VST y MPC siguen con su número.
 - **apps-v1.8.2 (01-12-2026): «Enviar a Melodee» otra vez.** Melodee 0.10.8+ exige la cabecera `X-Melodee: 1` (su página la manda) y si no contesta «403 Not from Melodee's page» (informe del usuario, SampledHead App 1.84 en Mac). Se añade en escritorio (`shared.js` localHttp) y Android (`LocalHttp.java`). **Regla: en cada actualización de Melodee, mirar `src/melodee/web/static/app.js` por cambios en cómo habla su página con la MPC.**
 - **apps-v1.8.1 (01-12-2026): guardar y exportar en escritorio.** `window.prompt()` no funciona en Electron: «Guardar proyecto», «Guardar kit», «Exportar…», presets y escenas no hacían nada en Mac y Windows (aviso del usuario). El preload lo cambia por un cuadro propio (IPC síncrono `sh:prompt`, ventana modal `askName` en `shared.js`); probado con Electron 45.3.4. Además SampledHead App 1.84 y CrazyHead 1.27 usan su propio cuadro (`shAsk`), que llega sin reinstalar. **Regla: no usar `prompt()` en las apps; usar `shAsk`.**
 - **apps-v1.8.0 · plataforma 1.0.13 · sh-core 1.7.0 (01-12-2026): audio desde YouTube, SoundCloud, Bandcamp y otras webs** (petición del usuario; estudio en el doc del proyecto `yt-dlp_estudio_descargar_de_YouTube.md`).
