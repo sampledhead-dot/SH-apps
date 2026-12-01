@@ -1,10 +1,10 @@
-/* SampledHead · Portal de apps · v26: VST para Mac que abren en macOS 12 (CrazyHead 1.1.1, FuzzHead 1.1.1, GlitchHead 1.0.1, TapeHead 1.0.1, Tuner 1.1.1) · v25: CrazyHead MPC 1.0.1 (arreglado el ruido al tocar un pad) · v24: CrazyHead para MPC Sample 1.0.0 (rehecho: tono original y golpes fijos) y VST 1.1.0 · v23: ScratchHead 1.0 (bancos en escala) · v22: iconos de Chuleta, CrazyHead, Editor, PocketHead, Sample Pack Builder, TonoPad y Tuner con el estilo del logo · v21: plugins para MPC Sample (Melodee): sección propia, ScratchHead y opción «MPC Sample» en CrazyHead, FuzzHead, GlitchHead y TapeHead · v20: nueva app PocketHead (presets por texto para Sonicake Pocket Master) · v18: la tarjeta «SampledHead» (todas las apps en una: Windows, Mac y Android) abre su hoja de descargas · v16 (cada tarjeta abre sus versiones: web, Windows, Mac, Android y VST)
+/* SampledHead · Portal de apps · v28: CrazyHead para MPC Sample 1.1.0 (manejo de la 0.2.0 con golpes fijos) · v26: VST para Mac que abren en macOS 12 (CrazyHead 1.1.1, FuzzHead 1.1.1, GlitchHead 1.0.1, TapeHead 1.0.1, Tuner 1.1.1) · v25: CrazyHead MPC 1.0.1 (arreglado el ruido al tocar un pad) · v24: CrazyHead para MPC Sample 1.0.0 (rehecho: tono original y golpes fijos) y VST 1.1.0 · v23: ScratchHead 1.0 (bancos en escala) · v22: iconos de Chuleta, CrazyHead, Editor, PocketHead, Sample Pack Builder, TonoPad y Tuner con el estilo del logo · v21: plugins para MPC Sample (Melodee): sección propia, ScratchHead y opción «MPC Sample» en CrazyHead, FuzzHead, GlitchHead y TapeHead · v20: nueva app PocketHead (presets por texto para Sonicake Pocket Master) · v18: la tarjeta «SampledHead» (todas las apps en una: Windows, Mac y Android) abre su hoja de descargas · v16 (cada tarjeta abre sus versiones: web, Windows, Mac, Android y VST)
    Añadir una app: copia un bloque de APPS.
    Logos: cada vez que se abre el portal se lee el icono ACTUAL de cada app
    (su manifest.webmanifest o su archivo de logo). Si no se puede leer, se usa la
    copia guardada en icons/, y si tampoco, el emoji. */
 
-const VERSION = "v27";
+const VERSION = "v28";
 const BASE = "https://sampledhead-dot.github.io/";
 const MAIN_LOGO = "logo.png";
 const EYE_WHITE = "eye-white.png";
@@ -23,7 +23,7 @@ const MPC_BASE = BASE + "SH-apps/melodee/";
 const APPS = [
   { name: "SampledHead App", dl: "SampledHead-App", url: BASE + "sampledhead-app/", manifest: "manifest.webmanifest", local: "icons/sampledhead-app.png",
     desc: "Sampler de pads en el navegador: graba, edita, haz loops y exporta a Koala, Ableton, MPC y SP-404.", emoji: "🥁" },
-  { name: "CrazyHead", dl: "CrazyHead", mpc: { file: "CrazyHead-1.0.1-melodee.zip", v: "1.0.1", size: 1328634, kind: "Instrumento", desc: "Trocea un loop y lo toca al azar al tempo de Melodee con su tono original. Golpes fijos (rueda + pulsar), 5 páginas de 3 mandos. Pads A01–A16 = trozos." }, vst: { repo: "CrazyHead-VST", tag: "vst-v1.1.1", file: "CrazyHead-VST-1.1.1-Windows.zip" }, url: BASE + "CrazyHead/", manifest: "manifest.webmanifest", local: "icons/crazyhead.png",
+  { name: "CrazyHead", dl: "CrazyHead", mpc: { file: "CrazyHead-1.1.0-melodee.zip", v: "1.1.0", size: 1339846, kind: "Instrumento", desc: "Trocea un loop y lo toca al azar al tempo de Melodee con su tono original. Todos los mandos del VST, golpes fijos y efectos al azar. Pads A01–A16 = trozos." }, vst: { repo: "CrazyHead-VST", tag: "vst-v1.1.1", file: "CrazyHead-VST-1.1.1-Windows.zip" }, url: BASE + "CrazyHead/", manifest: "manifest.webmanifest", local: "icons/crazyhead.png",
     desc: "Sampler con generador de secuencias aleatorias, cuatro pistas y efectos. También VST3/AU (una pista) para tu DAW.", emoji: "🌀" },
   { name: "SampledHead Editor", dl: "SampledHead-Editor", url: BASE + "sampledhead-editor/", manifest: "manifest.webmanifest", local: "icons/editor.png",
     desc: "Editor de audio y masterización: recorta, limpia, separa stems con IA y exporta en WAV o MP3.", emoji: "🎚️" },
