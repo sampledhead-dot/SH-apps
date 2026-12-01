@@ -16,11 +16,11 @@
    "id": "crazyhead",
    "name": "CrazyHead",
    "icon": "crazyhead",
-   "file": "CrazyHead-0.2.0-melodee.zip",
-   "v": "0.2.0",
-   "size": 681162,
+   "file": "CrazyHead-1.0.0-melodee.zip",
+   "v": "1.0.0",
+   "size": 1326893,
    "kind": "Instrumento",
-   "desc": "Trocea un loop de la tarjeta y toca un patrón al azar con el tempo de Melodee. Pads A01–A16 = trozos."
+   "desc": "Trocea un loop y lo toca al azar al tempo de Melodee con su tono original. Golpes fijos (rueda + pulsar), 5 páginas de 3 mandos. Pads A01–A16 = trozos."
   },
   {
    "id": "fuzzhead",

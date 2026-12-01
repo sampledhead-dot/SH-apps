@@ -1,10 +1,10 @@
-/* SampledHead · Portal de apps · v23: ScratchHead 1.0 (bancos en escala) · v22: iconos de Chuleta, CrazyHead, Editor, PocketHead, Sample Pack Builder, TonoPad y Tuner con el estilo del logo · v21: plugins para MPC Sample (Melodee): sección propia, ScratchHead y opción «MPC Sample» en CrazyHead, FuzzHead, GlitchHead y TapeHead · v20: nueva app PocketHead (presets por texto para Sonicake Pocket Master) · v18: la tarjeta «SampledHead» (todas las apps en una: Windows, Mac y Android) abre su hoja de descargas · v16 (cada tarjeta abre sus versiones: web, Windows, Mac, Android y VST)
+/* SampledHead · Portal de apps · v24: CrazyHead para MPC Sample 1.0.0 (rehecho: tono original y golpes fijos) y VST 1.1.0 · v23: ScratchHead 1.0 (bancos en escala) · v22: iconos de Chuleta, CrazyHead, Editor, PocketHead, Sample Pack Builder, TonoPad y Tuner con el estilo del logo · v21: plugins para MPC Sample (Melodee): sección propia, ScratchHead y opción «MPC Sample» en CrazyHead, FuzzHead, GlitchHead y TapeHead · v20: nueva app PocketHead (presets por texto para Sonicake Pocket Master) · v18: la tarjeta «SampledHead» (todas las apps en una: Windows, Mac y Android) abre su hoja de descargas · v16 (cada tarjeta abre sus versiones: web, Windows, Mac, Android y VST)
    Añadir una app: copia un bloque de APPS.
    Logos: cada vez que se abre el portal se lee el icono ACTUAL de cada app
    (su manifest.webmanifest o su archivo de logo). Si no se puede leer, se usa la
    copia guardada en icons/, y si tampoco, el emoji. */
 
-const VERSION = "v23";
+const VERSION = "v24";
 const BASE = "https://sampledhead-dot.github.io/";
 const MAIN_LOGO = "logo.png";
 const EYE_WHITE = "eye-white.png";
@@ -23,7 +23,7 @@ const MPC_BASE = BASE + "SH-apps/melodee/";
 const APPS = [
   { name: "SampledHead App", dl: "SampledHead-App", url: BASE + "sampledhead-app/", manifest: "manifest.webmanifest", local: "icons/sampledhead-app.png",
     desc: "Sampler de pads en el navegador: graba, edita, haz loops y exporta a Koala, Ableton, MPC y SP-404.", emoji: "🥁" },
-  { name: "CrazyHead", dl: "CrazyHead", mpc: { file: "CrazyHead-0.2.0-melodee.zip", v: "0.2.0", size: 681162, kind: "Instrumento", desc: "Trocea un loop de la tarjeta y toca un patrón al azar con el tempo de Melodee. Pads A01–A16 = trozos." }, vst: { repo: "CrazyHead-VST", tag: "vst-v1.0.0", file: "CrazyHead-VST-1.0.0-Windows.zip" }, url: BASE + "CrazyHead/", manifest: "manifest.webmanifest", local: "icons/crazyhead.png",
+  { name: "CrazyHead", dl: "CrazyHead", mpc: { file: "CrazyHead-1.0.0-melodee.zip", v: "1.0.0", size: 1326893, kind: "Instrumento", desc: "Trocea un loop y lo toca al azar al tempo de Melodee con su tono original. Golpes fijos (rueda + pulsar), 5 páginas de 3 mandos. Pads A01–A16 = trozos." }, vst: { repo: "CrazyHead-VST", tag: "vst-v1.1.0", file: "CrazyHead-VST-1.1.0-Windows.zip" }, url: BASE + "CrazyHead/", manifest: "manifest.webmanifest", local: "icons/crazyhead.png",
     desc: "Sampler con generador de secuencias aleatorias, cuatro pistas y efectos. También VST3/AU (una pista) para tu DAW.", emoji: "🌀" },
   { name: "SampledHead Editor", dl: "SampledHead-Editor", url: BASE + "sampledhead-editor/", manifest: "manifest.webmanifest", local: "icons/editor.png",
     desc: "Editor de audio y masterización: recorta, limpia, separa stems con IA y exporta en WAV o MP3.", emoji: "🎚️" },
