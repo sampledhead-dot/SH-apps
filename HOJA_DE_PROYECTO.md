@@ -76,6 +76,7 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.10 (03-12-2026): SP Live Head** cambia de proyecto a la vez que la SP, edita los pads en la SP al momento y guarda los patrones en la SP (con copia de seguridad). Las demás apps solo suben de número.
 - **26.12.9 (03-12-2026): SP Live Head** sigue a la SP por USB (el pad que tocas en la SP se elige en la app), tono según Vinyl y MIDI con repartos A/B. Las demás apps solo suben de número.
 - **26.12.8 (03-12-2026): SP Live Head**, el tono de los pads de la SP se lee bien (campo 16 = velocidad). Las demás apps solo suben de número.
 - **26.12.7 (03-12-2026): SP Live Head**, rejilla del móvil con columna de nombres estrecha y zoom con dos dedos. Las demás apps solo suben de número.
