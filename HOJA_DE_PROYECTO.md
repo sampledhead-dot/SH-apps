@@ -64,6 +64,7 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.6 (03-12-2026): SP Live Head en el móvil** con pestañas Pads · Patrones · Notas (en Android solo se veían los pads). Las demás apps solo suben de número.
 - **26.12.5 (03-12-2026): nueva app SP Live Head** (repo `sp-live-head`, id `splive`): abre proyectos de la SP-404MK2 (zip, carpeta o por USB), los edita como en la SP (pads con GATE y LOOP independientes, ONE SHOT por defecto) y exporta a Ableton Live 12, WAV y MP3. En el portal, Windows, Mac, Android y la app con todas. **sh-core 1.8.0** en todas las apps (SP Live Head en «Otras apps» y «Enviar a…»).
 - **26.12.0** (01-12-2026): **versión común de Sampled Head.** Todas las apps (web, escritorio, plataforma, Android y portal) llevan el mismo número AA.MM.N y avanza en todas con cada entrega (`SH-apps/scripts/version.py --next`). Los plugins VST y MPC siguen con su número.
 - **apps-v1.8.2 (01-12-2026): «Enviar a Melodee» otra vez.** Melodee 0.10.8+ exige la cabecera `X-Melodee: 1` (su página la manda) y si no contesta «403 Not from Melodee's page» (informe del usuario, SampledHead App 1.84 en Mac). Se añade en escritorio (`shared.js` localHttp) y Android (`LocalHttp.java`). **Regla: en cada actualización de Melodee, mirar `src/melodee/web/static/app.js` por cambios en cómo habla su página con la MPC.**
