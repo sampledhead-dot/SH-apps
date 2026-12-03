@@ -10,6 +10,18 @@
   (Antes, cambiar solo `wrapperVersion` no avisaba a la plataforma: la 1.8.1/1.8.2 no le salía al usuario en su Mac.)
 - Los plugins (VST y MPC Sample) siguen con su número propio: se instalan aparte.
 
+## Móvil y zoom (desde 26.12.7, 03-12-2026) — REGLA PARA TODAS LAS APPS
+Petición del usuario. Vale para todas las apps de Sampled Head (web, escritorio, Android y la app con todas):
+1. **Pellizcar para ampliar**: toda zona que se pueda ampliar (rejillas, piano roll, secuenciadores, formas de onda, editores de muestra, espectros, líneas de tiempo…) se amplía **pellizcando con dos dedos** y se desplaza **arrastrando con dos dedos**. Con un dedo se sigue editando como siempre. Si el primer dedo ya había hecho un cambio, se deshace al poner el segundo. Además se mantiene el control de zoom en pantalla y, con ratón, Ctrl/Cmd + rueda.
+2. **Bien estructurado y visible en la mayoría de los teléfonos** (en vertical, desde 360 px de ancho):
+   - una sola vista cada vez, con **pestañas grandes abajo** para cambiar (por ejemplo Pads · Patrones · Notas), en vez de apilar todo en una página larga;
+   - botones de al menos ~44 px de alto y textos de 12 px o más;
+   - columnas de nombres o etiquetas estrechas, para dejar el sitio al contenido (la rejilla, la onda…);
+   - lo que se usa poco, tras un botón «⋯ Más»;
+   - nada cortado ni fuera de la pantalla, y sin desplazamiento horizontal de la página entera.
+3. **Pruebas**: antes de entregar, probar en el navegador sin pantalla con tamaños de móvil (360×800 y 412×915) y con gestos de dos dedos, además del ordenador.
+4. Las apps que aún no lo cumplan se adaptan cuando se vuelvan a tocar. Referencia ya hecha: **SP Live Head 26.12.6–26.12.7**.
+
 ## Descripción
 Página índice (GitHub Pages) con todas las apps de SampledHead: logo arriba, una tarjeta por app (logo, nombre, descripción) que abre cada una en pestaña nueva, y enlaces a Instagram, correo y Bandcamp en el pie.
 
@@ -107,6 +119,7 @@ Si se cambia el logo, hay que volver a recortar las tres capas y revisar las med
 - v9 — versiones de escritorio (Windows/Mac) de las apps (el portal se queda solo como web, sin escritorio ni VST): carpeta `desktop/` + workflow `.github/workflows/desktop.yml` que las publica en Releases; enlace «Apps de escritorio (Windows / Mac)» en el pie. Detalles en `desktop/HOJA_DE_PROYECTO.md`.
 
 ## Reglas permanentes
+- **Móvil y zoom en todas las apps**: pellizcar con dos dedos para ampliar y vistas bien ordenadas y visibles en el móvil (ver «Móvil y zoom — REGLA» al principio).
 - Entrega en `nombre-vN.zip` con carpeta `nombre-vN`, versión visible en el pie.
 - Incluir siempre versión standalone de un solo archivo.
 - Informe de error .txt automático y botón "Descargar informe (.txt)".
