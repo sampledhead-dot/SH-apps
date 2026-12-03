@@ -1,5 +1,5 @@
 {
-  "wrapperVersion": "26.12.4",
+  "wrapperVersion": "26.12.5",
   "electronVersion": "45.3.4",
   "electronVersionMac": "43.8.12",
   "apps": [
@@ -171,9 +171,26 @@
         "mac",
         "android"
       ]
+    },
+    {
+      "id": "splive",
+      "name": "SP Live Head",
+      "productName": "SP Live Head",
+      "repo": "sp-live-head",
+      "color": "#1b1712",
+      "exclude": [
+        "tests",
+        "tools"
+      ],
+      "desc": "Proyectos de la SP-404MK2: ábrelos (archivo o USB), edita pads y patrones como en la SP, gestiona sus archivos y exporta a WAV/MP3 y a Ableton Live 12.",
+      "platforms": [
+        "windows",
+        "mac",
+        "android"
+      ]
     }
   ],
-  "suiteVersion": "26.12.4",
+  "suiteVersion": "26.12.5",
   "plugins": [
     {
       "id": "fuzzhead-vst",

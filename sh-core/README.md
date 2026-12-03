@@ -37,6 +37,7 @@ Para enviar se puede pasar `audio: AudioBuffer` en lugar de `wav` y sh-core lo c
 | spb | Sample Pack Builder | stem, loop |
 | tuner | SampledHead Tuner | stem, loop, notas |
 | tonopad | TonoPad | stem, loop, pad, notas |
+| splive | SP Live Head | pad, loop, stem, frase |
 
 Las claves antiguas (`toEditor`, `toSampler`, `toCrazyHead`, `fromCrazyHead`) se siguen leyendo en las apps
 que ya las usaban, para no romper nada.
@@ -87,3 +88,7 @@ proyectos. `SH.ui.menu(opts)` pinta el mismo menú lateral en todas las apps, co
 - `can()` → hay conexión directa (programa de escritorio `shDesktop.net` o app Android `SHNet`). En el navegador no se puede (http sin CORS): `howTo` explica la alternativa (zip + pestaña Files de la web de Melodee, o la tarjeta SD).
 - `status()`, `list(carpeta)`, `mkdirs('A/B/C')`, `upload(carpeta, nombre, bytes)`, `freeName(carpeta, base, [extensiones])` (nombre que no choca), `send(carpeta, [{name:'sub/archivo', data}], onProg)` (crea las subcarpetas y sube).
 - Subir nunca sustituye: si el nombre existe, Melodee pone otro. Por eso las apps eligen antes un nombre libre (`freeName`).
+
+## SP Live Head — sh-core 1.8.0 (03-12-2026)
+Nueva app `splive` (repo `sp-live-head`): recibe pad, loop, stem y frase (los carga en pads libres) y envía el pad elegido o el
+patrón como audio (loop). Copia de datos: base IndexedDB `splivehead` y claves `splive.*` de localStorage.

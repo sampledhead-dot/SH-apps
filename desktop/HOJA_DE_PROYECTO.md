@@ -22,6 +22,7 @@ usa el micrófono o la interfaz de audio, MIDI y descargas (WAV, ZIP…) igual q
 | `fuzzhead` | FuzzHead | FuzzHead |
 | `glitchhead` | GlitchHead | GlitchHead (desde paquetes 1.3.11 / plataforma 1.0.5) |
 | `pockethead` | PocketHead | pockethead (desde paquetes 1.7.2 / plataforma 1.0.10) |
+| `splive` | SP Live Head | sp-live-head (desde 26.12.5) |
 
 
 ## Versión de Electron y macOS mínimo (1.3.4, 19-11-2026)
@@ -53,6 +54,7 @@ usa el micrófono o la interfaz de audio, MIDI y descargas (WAV, ZIP…) igual q
 | GlitchHead | ✔ | ✔ | ✔ (repo GlitchHead, `vst/`; VST3 + AU + Standalone) |
 | Sample Pack Builder | ✔ | ✔ | — |
 | Chuleta Beat | ✔ | ✔ | — |
+| SP Live Head | ✔ | ✔ | — |
 
 ## Android
 - `android/template/` — proyecto Gradle (Java, sin Kotlin) con un WebView que sirve la web desde el APK en

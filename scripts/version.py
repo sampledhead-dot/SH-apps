@@ -40,6 +40,8 @@ RULES = [
     ('Chuleta-beat', 'sw.js', r"'chuleta-beat-v" + V + r"-c\d+'"),
     ('pockethead', 'index.html', r"VERSION='v" + V + "'"),
     ('pockethead', 'sw.js', r"'pockethead-v" + V + "'"),
+    ('sp-live-head', 'js/core.js', r"version: '" + V + "'"),
+    ('sp-live-head', 'sw.js', r"'splivehead-v" + V + "'"),
     ('Sampledhead-tuner', 'index.html', r"VER='" + V + "'"),
     ('Sampledhead-tuner', 'sw.js', r"'sampledhead-tuner-v" + V + r"-c\d+'"),
     ('FuzzHead', 'web/index.template.html', r"APP_VERSION = '" + V + "'"),

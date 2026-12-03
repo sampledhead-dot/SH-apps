@@ -59,6 +59,13 @@ I['crazyhead']=('CRAZYHEAD',f'''<rect x="140" y="62" width="232" height="320" rx
 <circle cx="256" cy="168" r="24" fill="{O}"/><circle cx="256" cy="168" r="6" fill="{C}"/>
 <g fill="{O}">{''.join(f'<rect x="{164+c*48}" y="{272+r*48}" width="40" height="40" rx="5"/>' for r in range(2) for c in range(4))}</g>
 <g fill="{K}"><rect x="212" y="272" width="40" height="40" rx="5"/><rect x="308" y="320" width="40" height="40" rx="5"/></g>''',40)
+# SP LIVE HEAD: la SP (aparato crema con pantalla y 4x4 pads) con la vista de clips de una sesión en la pantalla
+I['splive']=('SP LIVE HEAD',f'''<rect x="128" y="58" width="256" height="322" rx="14" fill="{C}"/>
+<rect x="150" y="80" width="212" height="104" rx="6" fill="{K}"/>
+<g>{''.join(f'<rect x="{164+c*48}" y="{94+r*26}" width="40" height="18" rx="3" fill="{[O,A,C,O][(r+c)%4] if (r,c) not in [(0,3),(2,1),(1,0)] else "#3a3632"}"/>' for r in range(3) for c in range(4))}</g>
+<g fill="{O}"><circle cx="160" cy="206" r="9"/><circle cx="188" cy="206" r="9"/></g><rect x="214" y="200" width="148" height="12" rx="3" fill="{K}"/>
+<g fill="{O}">{''.join(f'<rect x="{156+c*52}" y="{226+r*36}" width="42" height="28" rx="5"/>' for r in range(4) for c in range(4))}</g>
+<g fill="{K}"><rect x="208" y="226" width="42" height="28" rx="5"/><rect x="312" y="298" width="42" height="28" rx="5"/></g>''',34)
 import os
 for k,(lab,body,*fs) in I.items():
     f=fs[0] if fs else 44
