@@ -76,6 +76,7 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.8 (03-12-2026): SP Live Head**, el tono de los pads de la SP se lee bien (campo 16 = velocidad). Las demás apps solo suben de número.
 - **26.12.7 (03-12-2026): SP Live Head**, rejilla del móvil con columna de nombres estrecha y zoom con dos dedos. Las demás apps solo suben de número.
 - **26.12.6 (03-12-2026): SP Live Head en el móvil** con pestañas Pads · Patrones · Notas (en Android solo se veían los pads). Las demás apps solo suben de número.
 - **26.12.5 (03-12-2026): nueva app SP Live Head** (repo `sp-live-head`, id `splive`): abre proyectos de la SP-404MK2 (zip, carpeta o por USB), los edita como en la SP (pads con GATE y LOOP independientes, ONE SHOT por defecto) y exporta a Ableton Live 12, WAV y MP3. En el portal, Windows, Mac, Android y la app con todas. **sh-core 1.8.0** en todas las apps (SP Live Head en «Otras apps» y «Enviar a…»).
