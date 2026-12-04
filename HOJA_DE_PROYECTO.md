@@ -76,6 +76,7 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.15 (04-12-2026): SP Live Head**: copiar o mover pad (con o sin su secuencia) y canales para Ableton (agrupar pads en pistas: Baterías, Bajo, Samples u otro). Las demás apps solo suben de número.
 - **26.12.14 (03-12-2026): SP Live Head** graba en directo sin retraso (descuenta la latencia del audio del móvil). Las demás apps solo suben de número.
 - **26.12.13 (03-12-2026): SP Live Head** con CHROMATIC y 16 VELOCITY como en la SP (tocar y grabar). Las demás apps solo suben de número.
 - **26.12.12 (03-12-2026): SP Live Head** carga varios audios a la vez (gestor de archivos, carpeta o arrastrando) en pads seguidos. Las demás apps solo suben de número.
