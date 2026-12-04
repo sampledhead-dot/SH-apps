@@ -77,6 +77,7 @@ Si se cambia el logo, hay que volver a recortar las tres capas y revisar las med
 
 ## Historial de versiones
 - **26.12.17** (04-12-2026): **sh-core 1.8.1** — paquete «sonidos + secuencia» (varios elementos con el mismo `meta.pack`: pads con `slot`/`role`/`gate`/`pos`/`ref` y un elemento `notes` con `bpm`, `notes [{t,d,p,v}]` en pulsos y `meta.beats`); SP Live Head acepta `kit` y `notes`; «Recibido» enseña un paquete en una sola fila. Lo envían SampledHead App (generadores y banco) y CrazyHead (botón ⇢). Repartido a todas las apps.
+- **26.12.27 (04-12-2026): SP Live Head**: envolvente (ATTACK/HOLD/RELEASE) editable arrastrando sobre la onda, como en la SP. Las demás apps solo suben de número.
 - **26.12.26 (04-12-2026): SP Live Head + TonoPad + SampledHead App**: SP Live Head con lo sacado de la app de Roland (ENVELOPE, PING-PONG, guardar patrones rápido, MIDI); TonoPad y SampledHead App con el mismo `sp404link.js` (puerto nativo del programa de Mac). Las demás apps solo suben de número.
 - **26.12.25 (04-12-2026): SP Live Head**: espera a que la SP termine de cargar un proyecto antes de leer sus pads. Las demás apps solo suben de número.
 - **26.12.24 (04-12-2026): programa de escritorio (Mac/Linux) + SP Live Head**: `desktop/app/spserial.js` lee el puerto serie de la SP-404MKII en el proceso principal (`shDesktop.spSerial`: list/open/write/close; IPC `sh:sp:*`), como la app oficial de Roland; SP Live Head lo usa antes que Web Serial. Empaquetado en `prepare.js` y `prepare-suite.js`. Las demás apps solo suben de número.
