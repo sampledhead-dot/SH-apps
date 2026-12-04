@@ -77,6 +77,7 @@ Si se cambia el logo, hay que volver a recortar las tres capas y revisar las med
 
 ## Historial de versiones
 - **26.12.17** (04-12-2026): **sh-core 1.8.1** — paquete «sonidos + secuencia» (varios elementos con el mismo `meta.pack`: pads con `slot`/`role`/`gate`/`pos`/`ref` y un elemento `notes` con `bpm`, `notes [{t,d,p,v}]` en pulsos y `meta.beats`); SP Live Head acepta `kit` y `notes`; «Recibido» enseña un paquete en una sola fila. Lo envían SampledHead App (generadores y banco) y CrazyHead (botón ⇢). Repartido a todas las apps.
+- **26.12.22 (04-12-2026): SP Live Head**: conexión USB en el ordenador (Web Serial): un Break de la SP ya no corta la conexión, decodificador más rápido (abrir un proyecto en el Mac tardaba casi 2 minutos) y las lecturas con bytes perdidos se repiten. Las demás apps solo suben de número.
 - **26.12.21 (04-12-2026): SP Live Head**: 16 VELOCITY como en la SP (valores desde abajo a la izquierda). Las demás apps solo suben de número.
 - **26.12.20 (04-12-2026): SP Live Head**: CHROMATIC como en la SP (disposición de la escala desde abajo a la izquierda y tecla b3 = 141 para el tono original con el 0 en el pad 5). Las demás apps solo suben de número.
 - **26.12.19 (04-12-2026): SP Live Head**: enviar a la SP un proyecto de «Mis proyectos» o el abierto (hueco vacío o sustituyendo con copia); seguir a la SP también en pantallas de ajustes, con línea en vivo de lo que llega. Las demás apps solo suben de número.
