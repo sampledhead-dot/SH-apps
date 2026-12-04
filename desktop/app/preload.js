@@ -21,7 +21,24 @@ function withProg(fn, cb) {
   return fn(id).finally(() => prog.delete(id));
 }
 
+// 26.12.24: puerto serie de la SP-404MKII leído en el proceso principal (Mac), como la app de Roland
+const spData = new Map(), spClosed = new Map();
+ipcRenderer.on('sh:sp:data', (e, id, b) => { const f = spData.get(id); if (f) try { f(b); } catch (x) {} });
+ipcRenderer.on('sh:sp:closed', (e, id, why) => { const f = spClosed.get(id); spData.delete(id); spClosed.delete(id); if (f) try { f(why); } catch (x) {} });
+let spN = 0;
+const spSerial = (process.platform === 'darwin' || process.platform === 'linux') ? {
+  list: () => ipcRenderer.invoke('sh:sp:list'),
+  open: (path, onData, onClosed) => {
+    const id = 'sp' + (++spN) + '-' + Date.now();
+    spData.set(id, onData); spClosed.set(id, onClosed);
+    return ipcRenderer.invoke('sh:sp:open', id, path).then(r => ({ id, path: r.path }), e => { spData.delete(id); spClosed.delete(id); throw e; });
+  },
+  write: (id, u8) => ipcRenderer.invoke('sh:sp:write', id, u8),
+  close: id => { spData.delete(id); spClosed.delete(id); return ipcRenderer.invoke('sh:sp:close', id); }
+} : null;
+
 contextBridge.exposeInMainWorld('shDesktop', {
+  spSerial,
   platform: process.platform === 'darwin' ? 'mac' : process.platform === 'win32' ? 'windows' : process.platform,
   info: () => ipcRenderer.invoke('sh:info'),
   openFolder: () => ipcRenderer.invoke('sh:folder'),
