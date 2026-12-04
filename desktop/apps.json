@@ -1,5 +1,5 @@
 {
-  "wrapperVersion": "26.12.14",
+  "wrapperVersion": "26.12.15",
   "electronVersion": "45.3.4",
   "electronVersionMac": "43.8.12",
   "apps": [
@@ -190,7 +190,7 @@
       ]
     }
   ],
-  "suiteVersion": "26.12.14",
+  "suiteVersion": "26.12.15",
   "plugins": [
     {
       "id": "fuzzhead-vst",
