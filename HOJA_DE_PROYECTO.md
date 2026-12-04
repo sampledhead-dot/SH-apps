@@ -77,6 +77,7 @@ Si se cambia el logo, hay que volver a recortar las tres capas y revisar las med
 
 ## Historial de versiones
 - **26.12.17** (04-12-2026): **sh-core 1.8.1** — paquete «sonidos + secuencia» (varios elementos con el mismo `meta.pack`: pads con `slot`/`role`/`gate`/`pos`/`ref` y un elemento `notes` con `bpm`, `notes [{t,d,p,v}]` en pulsos y `meta.beats`); SP Live Head acepta `kit` y `notes`; «Recibido» enseña un paquete en una sola fila. Lo envían SampledHead App (generadores y banco) y CrazyHead (botón ⇢). Repartido a todas las apps.
+- **26.12.19 (04-12-2026): SP Live Head**: enviar a la SP un proyecto de «Mis proyectos» o el abierto (hueco vacío o sustituyendo con copia); seguir a la SP también en pantallas de ajustes, con línea en vivo de lo que llega. Las demás apps solo suben de número.
 - **26.12.18 (04-12-2026): SP Live Head**: cambiar el nombre de los proyectos (en «Mis proyectos» sin abrirlos, el abierto y los de la SP por USB). Las demás apps solo suben de número.
 - **26.12.16 (04-12-2026): SP Live Head**: tempo por banco como en la SP (cada banco A–J el suyo, también A y F; tempo del proyecto y TEMPO SEL), comprobado con Chuleta Beat y el manual v5.50. Regla: Chuleta Beat es la referencia de cómo funciona la SP. Las demás apps solo suben de número.
 - **26.12.15 (04-12-2026): SP Live Head**: copiar o mover pad (con o sin su secuencia) y canales para Ableton (agrupar pads en pistas: Baterías, Bajo, Samples u otro). Las demás apps solo suben de número.
