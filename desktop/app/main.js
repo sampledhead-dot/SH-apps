@@ -5,6 +5,8 @@
  */
 'use strict';
 const { app, BrowserWindow, protocol, shell, session, dialog, Menu, systemPreferences, screen, net } = require('electron');
+// 26.12.29: en macOS 13+ el audio del sistema para «grabar el sonido del ordenador» (ScreenCaptureKit)
+if (process.platform === 'darwin') app.commandLine.appendSwitch('enable-features', 'MacLoopbackAudioForScreenShare,MacSckSystemAudioLoopbackOverride');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -200,6 +202,7 @@ async function createWindow() {
   });
   ses.setPermissionCheckHandler((wc, perm, origin) => ALLOWED.has(perm) && (origin || '').startsWith(SCHEME + '://'));
   SHARED.serial(ses, o => o.startsWith(SCHEME + '://'), log);      // apps-v1.7.1: Web Serial (SP-404MKII por cable)
+  SHARED.sysAudio(ses, o => o.startsWith(SCHEME + '://'), log);    // 26.12.29: grabar el sonido del ordenador
 
   // Descargas (WAV, ZIP, informes…): diálogo "Guardar como" en Descargas
   ses.on('will-download', (e, item) => {

@@ -14,6 +14,8 @@
  */
 'use strict';
 const { app, BrowserWindow, WebContentsView, protocol, session, shell, dialog, Menu, ipcMain, net, screen, systemPreferences } = require('electron');
+// 26.12.29: en macOS 13+ el audio del sistema para «grabar el sonido del ordenador» (ScreenCaptureKit)
+if (process.platform === 'darwin') app.commandLine.appendSwitch('enable-features', 'MacLoopbackAudioForScreenShare,MacSckSystemAudioLoopbackOverride');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -207,6 +209,7 @@ function sessFor(id) {
   });
   ses.setPermissionCheckHandler((wc, perm, origin) => ALLOWED.has(perm) && String(origin || '').startsWith(SCHEME + '://'));
   SHARED.serial(ses, o => o.startsWith(SCHEME + '://'), (k, m) => log(k, id + ': ' + m));   // Web Serial (SP-404MKII por cable)
+  SHARED.sysAudio(ses, o => o.startsWith(SCHEME + '://'), (k, m) => log(k, id + ': ' + m));   // 26.12.29: sonido del ordenador
   ses.on('will-download', (e, item) => {
     if (SELFTEST) item.setSavePath(path.join(os.tmpdir(), 'sh-suite-dl-' + item.getFilename()));
     else item.setSaveDialogOptions({ defaultPath: path.join(app.getPath('downloads'), item.getFilename()) });

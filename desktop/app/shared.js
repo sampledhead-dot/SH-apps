@@ -404,7 +404,8 @@ function setup(opts) {
   CFG = opts.cfg; log = opts.log; step = opts.step; OPTS = opts;
   ensureDirs(); registerSelf();
   const h = (ch, fn) => ipcMain.handle(ch, async (e, ...a) => fn(e.sender, ...a));
-  ipcMain.on('sh:prompt', (e, msg, def) => askName(e, msg, def));   // apps-v1.8.1: window.prompt() de las páginas
+  ipcMain.on('sh:prompt', (e, msg, def) => askName(e, msg, def));
+  h('sh:sysaudio:info', () => sysAudioInfo());   // 26.12.29   // apps-v1.8.1: window.prompt() de las páginas
   h('sh:info', wc => ({ appId: OPTS.appOf ? OPTS.appOf(wc) : CFG.id, platform: process.platform, folder: ROOT, version: CFG.wrapperVersion, suite: !!OPTS.appOf }));
   h('sh:bridge:put', (wc, to, items) => bridgePut(to, items));
   h('sh:net', (wc, method, url, bytes) => localHttp(method, url, bytes));
@@ -435,6 +436,33 @@ function idIs(v, want) {         // Electron da el id en decimal («1410»); por
   const t = String(v).trim().replace(/^0x/i, '');
   return parseInt(t, 10) === want || parseInt(t, 16) === want;
 }
+/* 26.12.29: grabar el sonido del ordenador (lo que suene: otra app, una web…) con getDisplayMedia.
+ * Windows: audio «loopback» del sistema. macOS 13 o más: loopback de ScreenCaptureKit (pide el permiso de «Grabación de pantalla»).
+ * macOS 12 (el iMac del usuario): el sistema no lo permite; hace falta un dispositivo virtual (BlackHole) y grabar de esa entrada.
+ * Linux: loopback de PulseAudio/PipeWire si Chromium lo da. */
+function sysAudioInfo() {
+  const os = require('os');
+  if (process.platform === 'darwin') {
+    const maj = +String(process.getSystemVersion ? process.getSystemVersion() : os.release()).split('.')[0];
+    const v = process.getSystemVersion ? maj : (maj >= 22 ? 13 : 12);   // Darwin 22 = macOS 13
+    return v >= 13 ? { ok: true, how: 'mac', v } : { ok: false, how: 'blackhole', v };
+  }
+  return { ok: true, how: process.platform === 'win32' ? 'win' : 'linux' };
+}
+function sysAudio(ses, isInternal, log) {
+  const { desktopCapturer } = require('electron');
+  try {
+    ses.setDisplayMediaRequestHandler((req, cb) => {
+      const inf = sysAudioInfo();
+      if (!isInternal(String(req.securityOrigin || (req.frame && req.frame.url) || '')) || !inf.ok) { log('aviso', 'Sonido del ordenador no disponible (' + inf.how + ')'); cb({}); return; }
+      desktopCapturer.getSources({ types: ['screen'] }).then(src => {
+        if (!src.length) { cb({}); return; }
+        log('info', 'Grabando el sonido del ordenador (' + inf.how + ')');
+        cb({ video: src[0], audio: 'loopback' });
+      }).catch(e => { log('error', 'desktopCapturer: ' + e.message); cb({}); });
+    }, { useSystemPicker: false });
+  } catch (e) { log('aviso', 'setDisplayMediaRequestHandler: ' + e.message); }
+}
 function serial(ses, isInternal, log) {
   log = log || (() => {});
   const wanted = new WeakMap();   // webContents → filtros de la última petición
@@ -456,4 +484,4 @@ function serial(ses, isInternal, log) {
   return { want: (wc, filters) => wanted.set(wc, filters) };
 }
 
-module.exports = { mediaGet, serial, setup, paths: () => ({ ROOT, BANDEJA, MODELOS, MOTOR }), engineStatus, download, run, readJson };
+module.exports = { mediaGet, serial, sysAudio, sysAudioInfo, setup, paths: () => ({ ROOT, BANDEJA, MODELOS, MOTOR }), engineStatus, download, run, readJson };
