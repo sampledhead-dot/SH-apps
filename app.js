@@ -4,7 +4,7 @@
    (su manifest.webmanifest o su archivo de logo). Si no se puede leer, se usa la
    copia guardada en icons/, y si tampoco, el emoji. */
 
-const VERSION = "v26.12.32";
+const VERSION = "v26.12.33";
 const BASE = "https://sampledhead-dot.github.io/";
 const MAIN_LOGO = "logo.png";
 const EYE_WHITE = "eye-white.png";
@@ -45,6 +45,8 @@ const APPS = [
     desc: "Presets para el Sonicake Pocket Master describiendo el sonido: IA Gemini gratis, tu afinación y tu biblioteca de presets (.prst).", emoji: "📟" },
   { name: "SP Live Head", dl: "SP-Live-Head", url: BASE + "sp-live-head/", manifest: "manifest.webmanifest", local: "icons/splive.png",
     desc: "Proyectos de la SP-404MK2: ábrelos desde la tarjeta o por USB (también en el móvil), edita pads y patrones como en la SP, gestiona sus archivos y exporta a WAV/MP3 y a Ableton Live 12.", emoji: "🎛" },
+  { name: "MPC-Head", dl: "MPC-Head", url: BASE + "mpc-head/", manifest: "manifest.webmanifest", local: "icons/mpchead.png",
+    desc: "Proyectos de la MPC Sample: ábrelos desde la tarjeta o desde la MPC por USB-C con Melodee, edita pads y secuencias y exporta a WAV/MP3, MIDI y Ableton Live 12.", emoji: "🥁" },
   /* v15: TapeHead es solo plugin (sin web propia): la tarjeta abre la hoja con el VST y el enlace a TonoPad, que lo lleva dentro */
   { name: "TapeHead", dl: "TapeHead", vstOnly: true, mpc: { file: "TapeHead-0.2.0-melodee.zip", v: "0.2.0", size: 177502, kind: "Efecto", desc: "Previo de casete: satura y engorda pistas, buses o el master. 25 presets." }, vst: { repo: "TapeHead", tag: "vst-v1.0.1", file: "TapeHead-VST-1.0.1-Windows.zip" }, local: "icons/tapehead.png",
     alt: { url: BASE + "Tono-Pad/", t: "Probar en TonoPad (navegador)", s: "TapeHead va dentro de TonoPad como efecto de los pads. Sin instalar nada." },

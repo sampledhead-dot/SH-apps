@@ -1,5 +1,5 @@
 {
-  "wrapperVersion": "26.12.32",
+  "wrapperVersion": "26.12.33",
   "electronVersion": "45.3.4",
   "electronVersionMac": "43.8.12",
   "apps": [
@@ -188,9 +188,26 @@
         "mac",
         "android"
       ]
+    },
+    {
+      "id": "mpchead",
+      "name": "MPC-Head",
+      "productName": "MPC-Head",
+      "repo": "mpc-head",
+      "color": "#1b1712",
+      "exclude": [
+        "tests",
+        "tools"
+      ],
+      "desc": "Proyectos de la MPC Sample (Akai .xpj; Melodee por USB-C): ábrelos, edita pads y secuencias como en la SP Live Head y exporta a WAV/MP3, MIDI y Ableton Live 12.",
+      "platforms": [
+        "windows",
+        "mac",
+        "android"
+      ]
     }
   ],
-  "suiteVersion": "26.12.32",
+  "suiteVersion": "26.12.33",
   "plugins": [
     {
       "id": "fuzzhead-vst",

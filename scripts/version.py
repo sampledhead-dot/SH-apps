@@ -42,6 +42,8 @@ RULES = [
     ('pockethead', 'sw.js', r"'pockethead-v" + V + "'"),
     ('sp-live-head', 'js/core.js', r"version: '" + V + "'"),
     ('sp-live-head', 'sw.js', r"'splivehead-v" + V + "'"),
+    ('mpc-head', 'js/core.js', r"version: '" + V + "'"),
+    ('mpc-head', 'sw.js', r"'mpchead-v" + V + "'"),
     ('Sampledhead-tuner', 'index.html', r"VER='" + V + "'"),
     ('Sampledhead-tuner', 'sw.js', r"'sampledhead-tuner-v" + V + r"-c\d+'"),
     ('FuzzHead', 'web/index.template.html', r"APP_VERSION = '" + V + "'"),

@@ -66,6 +66,14 @@ I['splive']=('SP LIVE HEAD',f'''<rect x="128" y="58" width="256" height="322" rx
 <g fill="{O}"><circle cx="160" cy="206" r="9"/><circle cx="188" cy="206" r="9"/></g><rect x="214" y="200" width="148" height="12" rx="3" fill="{K}"/>
 <g fill="{O}">{''.join(f'<rect x="{156+c*52}" y="{226+r*36}" width="42" height="28" rx="5"/>' for r in range(4) for c in range(4))}</g>
 <g fill="{K}"><rect x="208" y="226" width="42" height="28" rx="5"/><rect x="312" y="298" width="42" height="28" rx="5"/></g>''',34)
+# MPC-HEAD: la MPC Sample (aparato crema: pantalla pequeña con forma de onda, perillas y 4x4 pads grandes, pad 1 abajo)
+I['mpchead']=('MPC-HEAD',f'''<rect x="124" y="60" width="264" height="320" rx="14" fill="{C}"/>
+<rect x="146" y="82" width="128" height="62" rx="5" fill="{K}"/>
+<g fill="{O}">{''.join(f'<rect x="{154+i*10}" y="{113-h}" width="6" height="{2*h}" rx="3"/>' for i,h in enumerate([5,12,20,9,16,24,11,7,14,4,10,6]))}</g>
+<g fill="{O}"><circle cx="300" cy="100" r="13"/><circle cx="338" cy="100" r="13"/><circle cx="300" cy="134" r="13"/><circle cx="338" cy="134" r="13"/></g>
+<g fill="{C}"><rect x="298" y="88" width="4" height="11"/><rect x="336" y="88" width="4" height="11"/><rect x="298" y="122" width="4" height="11"/><rect x="336" y="122" width="4" height="11"/></g>
+<g fill="{O}">{''.join(f'<rect x="{150+c*54}" y="{164+r*54}" width="46" height="46" rx="6"/>' for r in range(4) for c in range(4))}</g>
+<g fill="{K}"><rect x="204" y="218" width="46" height="46" rx="6"/><rect x="312" y="272" width="46" height="46" rx="6"/><rect x="150" y="326" width="46" height="46" rx="6"/></g>''',40)
 import os
 for k,(lab,body,*fs) in I.items():
     f=fs[0] if fs else 44

@@ -31,7 +31,7 @@ AJUSTE = {
     'crazyhead': {'dp': 72, 'fondo': '#D9600B'}, 'editor': {'dp': 72, 'fondo': '#D9600B'}, 'tonopad': {'dp': 72, 'fondo': '#D9600B'},
     'chuleta': {'dp': 72, 'fondo': '#D9600B'}, 'spb': {'dp': 72, 'fondo': '#D9600B'}, 'tuner': {'dp': 72, 'fondo': '#D9600B'},
     'pockethead': {'dp': 72, 'fondo': '#D9600B'},
-    'splive': {'dp': 72, 'fondo': '#D9600B'},
+    'splive': {'dp': 72, 'fondo': '#D9600B'}, 'mpchead': {'dp': 72, 'fondo': '#D9600B'},
     'glitchhead': {'dp': 68, 'fondo': 'borde'},
     'suite':     {'dp': 96, 'fondo': 'borde', 'src': 'icon-512.png'},   # app única SampledHead (Android): el icono del portal
 }
