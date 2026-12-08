@@ -37,8 +37,16 @@ const spSerial = (process.platform === 'darwin' || process.platform === 'linux')
   close: id => { spData.delete(id); spClosed.delete(id); return ipcRenderer.invoke('sh:sp:close', id); }
 } : null;
 
+const mpcCard = {      // apps-v26.12.34: la tarjeta de la MPC Sample en «SD Card Access» (firmware de Akai)
+  find: () => ipcRenderer.invoke('sh:mpc:find'),
+  list: (root, rel) => ipcRenderer.invoke('sh:mpc:list', root, rel),
+  read: (root, rel) => ipcRenderer.invoke('sh:mpc:read', root, rel),
+  write: (root, rel, bytes) => ipcRenderer.invoke('sh:mpc:write', root, rel, bytes),
+  exists: (root, rel) => ipcRenderer.invoke('sh:mpc:exists', root, rel)
+};
+
 contextBridge.exposeInMainWorld('shDesktop', {
-  spSerial,
+  spSerial, mpcCard,
   platform: process.platform === 'darwin' ? 'mac' : process.platform === 'win32' ? 'windows' : process.platform,
   info: () => ipcRenderer.invoke('sh:info'),
   openFolder: () => ipcRenderer.invoke('sh:folder'),

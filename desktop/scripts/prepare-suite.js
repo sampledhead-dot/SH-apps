@@ -41,7 +41,7 @@ const version = LIST.suiteVersion || '1.0.0';
 let self = ''; try { self = cp.execSync('git -C "' + ROOT + '" rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (e) {}
 for (const f of ['main.js', 'home-preload.js']) fs.copyFileSync(path.join(ROOT, 'suite', f), path.join(out, f));
 copy(path.join(ROOT, 'suite', 'home'), path.join(out, 'home'));
-for (const f of ['updater.js', 'shared.js', 'preload.js', 'spserial.js']) fs.copyFileSync(path.join(ROOT, 'app', f), path.join(out, f));
+for (const f of ['updater.js', 'shared.js', 'preload.js', 'spserial.js', 'mpccard.js']) fs.copyFileSync(path.join(ROOT, 'app', f), path.join(out, f));
 copy(path.join(ROOT, 'app', 'engine'), path.join(out, 'engine'));
 fs.copyFileSync(path.join(ROOT, '..', 'logo.png'), path.join(out, 'home', 'logo.png'));
 fs.copyFileSync(path.join(ROOT, '..', 'icon-512.png'), path.join(out, 'icon.png'));
@@ -53,7 +53,7 @@ fs.writeFileSync(path.join(out, 'package.json'), JSON.stringify({
   build: {
     appId: 'com.sampledhead.suite', publish: null, productName: 'SampledHead', electronVersion: LIST.electronVersion,
     directories: { output: 'dist', buildResources: '.' },
-    files: ['main.js', 'home-preload.js', 'updater.js', 'shared.js', 'preload.js', 'spserial.js', 'engine/**/*', 'home/**/*', 'config.json', 'icon.png', 'web/**/*'],
+    files: ['main.js', 'home-preload.js', 'updater.js', 'shared.js', 'preload.js', 'spserial.js', 'mpccard.js', 'engine/**/*', 'home/**/*', 'config.json', 'icon.png', 'web/**/*'],
     asarUnpack: ['engine/**/*'], asar: true,
     mac: { target: [{ target: 'dmg', arch: ['universal'] }], category: 'public.app-category.music', icon: 'icon.png', identity: '-', hardenedRuntime: false, artifactName: art + '-Mac.${ext}',
       extendInfo: { NSMicrophoneUsageDescription: 'Las apps de SampledHead usan el micrófono o tu interfaz de audio para grabar.' } },

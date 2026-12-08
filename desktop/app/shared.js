@@ -425,6 +425,7 @@ function setup(opts) {
   h('sh:engine:token', (wc, tok) => { const f = path.join(MOTOR, 'ajustes.json'), a = readJson(f, {}); a.hfToken = String(tok || '').trim(); fs.writeFileSync(f, JSON.stringify(a)); if (ENG.proc) { ENG.proc.kill(); } return true; });
   h('sh:folder', () => { shell.openPath(ROOT); return ROOT; });
   if (process.platform === 'darwin' || process.platform === 'linux') require('./spserial').ipc(h, log);   // apps-v26.12.24: SP-404MKII sin Web Serial
+  require('./mpccard').ipc(h);   // apps-v26.12.34: tarjeta de la MPC Sample en SD Card Access (MPC-Head)
   h('sh:backup:pending', wc => OPTS.pendingBackup ? OPTS.pendingBackup(OPTS.appOf ? OPTS.appOf(wc) : CFG.id) : null);
   app.on('before-quit', () => { if (ENG.proc) try { ENG.proc.kill(); } catch (e) {} });
 }
