@@ -1,5 +1,5 @@
 {
-  "wrapperVersion": "26.12.40",
+  "wrapperVersion": "26.12.41",
   "electronVersion": "45.3.4",
   "electronVersionMac": "43.8.12",
   "apps": [
@@ -10,7 +10,7 @@
       "repo": "sampledhead-app",
       "color": "#d65f00",
       "exclude": [],
-      "desc": "Sampler de pads: graba, edita, haz loops, extrae pistas con IA y exporta a tus máquinas.",
+      "desc": "Sampler de pads con 4 bancos: graba, recorta y afina, monta loops en el Looper, genera bajos y teclados, pasa tu voz a batería (mid-box), saca pistas con IA (Extractor) y exporta a MPC Sample, SP-404MKII, Move, Koala y Ableton.",
       "platforms": [
         "windows",
         "mac",
@@ -24,7 +24,7 @@
       "repo": "CrazyHead",
       "color": "#111111",
       "exclude": [],
-      "desc": "Sampler con generador de secuencias aleatorias, cuatro pistas y efectos.",
+      "desc": "Trocea hasta 4 loops y los toca al azar a tu tempo: golpes fijos, efectos, sidechain, stems con IA y grabador. Exporta a SP-404MKII, Ableton (Simpler) y Move.",
       "platforms": [
         "windows",
         "mac",
@@ -38,7 +38,7 @@
       "repo": "sampledhead-editor",
       "color": "#111111",
       "exclude": [],
-      "desc": "Editor de audio y masterización: recorta, limpia, separa stems con IA y exporta.",
+      "desc": "Editor de audio: recorta, limpia y masteriza con estilos; separa stems con IA; analiza tempo, tono, acordes y notas (riff, solo, tablatura y MIDI); graba el micro o lo que suene en el ordenador.",
       "platforms": [
         "windows",
         "mac",
@@ -54,7 +54,7 @@
       "exclude": [
         "spb-standalone.html"
       ],
-      "desc": "Sube una canción, separa stems y obtén breaks, loops, golpes, notas y acordes en un ZIP.",
+      "desc": "Packs de samples: de una canción saca breaks, loops, golpes, notas y acordes; de una pista larga (vinilo de scratch, breaks, notas) separa cada sonido sin repetidos. Exporta en ZIP, para MPC Sample, SP-404MKII y ScratchHead.",
       "platforms": [
         "windows",
         "mac",
@@ -68,7 +68,7 @@
       "repo": "poppads",
       "color": "#111111",
       "exclude": [],
-      "desc": "Beat maker de pads para niños.",
+      "desc": "Sampler y looper para niños: graba tu voz en un pad y toca ritmos con ajuste a la rejilla. Va aparte de las demás apps.",
       "platforms": [
         "android"
       ]
@@ -80,7 +80,7 @@
       "repo": "Chuleta-beat",
       "color": "#111111",
       "exclude": [],
-      "desc": "Buscador de atajos en castellano para SP-404MKII, MPC Sample (Akai y Melodee), Ableton Move, BOSS VE-22 y Sonicake Pocket Master.",
+      "desc": "Buscador de atajos y recetas en castellano para SP-404MKII, MPC Sample (Akai y Melodee), Ableton Move, BOSS VE-22 y Sonicake Pocket Master.",
       "platforms": [
         "windows",
         "mac",
@@ -94,7 +94,7 @@
       "repo": "Sampledhead-tuner",
       "color": "#111111",
       "exclude": [],
-      "desc": "Afinador y detector de acordes, con línea de bajo.",
+      "desc": "Afinador (guitarra, bajo, ukelele, banjo y cromático) y detector de acordes en directo o desde un archivo, con más de 60 escalas.",
       "platforms": [
         "windows",
         "mac",
@@ -108,7 +108,7 @@
       "repo": "Tono-Pad",
       "color": "#111111",
       "exclude": [],
-      "desc": "Detecta el tono y la escala de un audio y genera bancos de 16 pads afinados.",
+      "desc": "Detecta tempo, partes, tono y escala de un audio y crea bancos de 16 pads afinados para SP-404MKII, MPC Sample, Move y Ableton Live.",
       "platforms": [
         "windows",
         "mac",
@@ -128,7 +128,7 @@
         "dist",
         "build_web.js"
       ],
-      "desc": "Convierte tu guitarra o bajo en sintetizador: 5 motores y efectos.",
+      "desc": "Convierte tu guitarra o bajo en sintetizador en tiempo real: 5 motores, distorsión, bitcrush, ring mod y reverb con puerta.",
       "platforms": [
         "windows",
         "mac",
@@ -151,7 +151,7 @@
         "tools",
         "build_web.js"
       ],
-      "desc": "Tres efectos salvajes en cadena: Shred (wavesets al azar), Haze (memoria y granos) y Split (puerta partida).",
+      "desc": "Tres efectos salvajes en cadena: Shred trocea en wavesets, Haze hace texturas con memoria y granos, y Split corta con una puerta partida.",
       "platforms": [
         "windows",
         "mac",
@@ -165,7 +165,7 @@
       "repo": "pockethead",
       "color": "#121212",
       "exclude": [],
-      "desc": "Presets para el Sonicake Pocket Master describiendo el sonido: IA Gemini gratis, tu afinación y tu biblioteca de presets.",
+      "desc": "Crea presets del Sonicake Pocket Master describiendo el sonido (IA Gemini gratis), con tu afinación y tu biblioteca de presets (.prst).",
       "platforms": [
         "windows",
         "mac",
@@ -182,7 +182,7 @@
         "tests",
         "tools"
       ],
-      "desc": "Proyectos de la SP-404MK2: ábrelos (archivo o USB), edita pads y patrones como en la SP, gestiona sus archivos y exporta a WAV/MP3 y a Ableton Live 12.",
+      "desc": "Proyectos de la SP-404MKII: ábrelos desde la tarjeta o por USB, edita pads y patrones como en la máquina, gestiona sus archivos y exporta a WAV/MP3, MIDI y Ableton Live 12.",
       "platforms": [
         "windows",
         "mac",
@@ -199,7 +199,7 @@
         "tests",
         "tools"
       ],
-      "desc": "Proyectos de la MPC Sample (Akai .xpj; Melodee por USB-C): ábrelos, edita pads y secuencias como en la SP Live Head y exporta a WAV/MP3, MIDI y Ableton Live 12.",
+      "desc": "Proyectos de la MPC Sample (Akai .xpj y Melodee): ábrelos desde la tarjeta o por USB-C, edita pads y secuencias, pásalos a la SP-404MKII y exporta a WAV/MP3, MIDI y Ableton Live 12.",
       "platforms": [
         "windows",
         "mac",
@@ -207,7 +207,7 @@
       ]
     }
   ],
-  "suiteVersion": "26.12.40",
+  "suiteVersion": "26.12.41",
   "plugins": [
     {
       "id": "fuzzhead-vst",
@@ -215,7 +215,7 @@
       "repo": "FuzzHead",
       "app": "fuzzhead",
       "bundle": "FuzzHead",
-      "desc": "El sinte para guitarra y bajo en tiempo real dentro de tu DAW."
+      "desc": "FuzzHead dentro de tu DAW: guitarra o bajo a sintetizador en tiempo real."
     },
     {
       "id": "tapehead-vst",
@@ -223,7 +223,7 @@
       "repo": "TapeHead",
       "app": "tapehead",
       "bundle": "TapeHead",
-      "desc": "Previo de multipista de casete: de grosor cálido a fuzz aplastado, con presets de punk, grunge, post-punk, indie y noise."
+      "desc": "Previo de multipista de casete de los 80: de grosor cálido a fuzz aplastado, con presets de punk, grunge, post-punk, indie y noise."
     },
     {
       "id": "tuner-vst",
@@ -231,7 +231,7 @@
       "repo": "Sampledhead-tuner",
       "app": "tuner",
       "bundle": "SampledHead Tuner",
-      "desc": "El afinador dentro de tu DAW."
+      "desc": "El afinador de SampledHead dentro de tu DAW."
     },
     {
       "id": "glitchhead-vst",
@@ -239,7 +239,7 @@
       "repo": "GlitchHead",
       "app": "glitchhead",
       "bundle": "GlitchHead",
-      "desc": "Shred · Haze · Split en tiempo real dentro de tu DAW."
+      "desc": "Shred, Haze y Split en tiempo real dentro de tu DAW, con sus presets."
     },
     {
       "id": "crazyhead-vst",
@@ -247,7 +247,7 @@
       "repo": "CrazyHead-VST",
       "app": "crazyhead",
       "bundle": "CrazyHead",
-      "desc": "El sampler de una pista con generador al azar, sincronizado con tu DAW."
+      "desc": "CrazyHead de una pista dentro de tu DAW: trocea un loop y lo toca al azar sincronizado con el tempo."
     }
   ]
 }

@@ -1,56 +1,56 @@
 {
- "nota": "Lista de plugins para la MPC Sample (Melodee) que leen los programas de escritorio y Android (y su copia incluida al compilar). Al publicar una versión nueva de un plugin: copiar el zip aquí y cambiar file, v y size aquí y en app.js / portal-standalone.html.",
- "base": "https://sampledhead-dot.github.io/SH-apps/melodee/",
- "plugins": [
-  {
-   "id": "scratchhead",
-   "name": "ScratchHead",
-   "icon": "scratchhead",
-   "file": "ScratchHead-1.2.0-melodee.zip",
-   "v": "1.2.0",
-   "size": 40993107,
-   "kind": "Instrumento",
-   "desc": "Scratch de vinilo: el fader mueve el sonido del pad como un plato. Trae 4 kits de scratch de serie (Practice Yo, Skratch Fu Fingers). Bancos en escala para melodías scratcheadas (bajo, theremin, lead G-funk, Rhodes, piano o tu sample). Carga bancos completos de SP Bank Head (o una carpeta entera) de una vez. Pad 4 = corte del crossfader."
-  },
-  {
-   "id": "crazyhead",
-   "name": "CrazyHead",
-   "icon": "crazyhead",
-   "file": "CrazyHead-1.1.0-melodee.zip",
-   "v": "1.1.0",
-   "size": 1339846,
-   "kind": "Instrumento",
-   "desc": "Trocea un loop y lo toca al azar al tempo de Melodee con su tono original. Todos los mandos del VST, golpes fijos y efectos al azar. Pads A01–A16 = trozos."
-  },
-  {
-   "id": "fuzzhead",
-   "name": "FuzzHead",
-   "icon": "fuzzhead",
-   "file": "FuzzHead-0.2.0-melodee.zip",
-   "v": "0.2.0",
-   "size": 206027,
-   "kind": "Efecto",
-   "desc": "Guitarra o bajo a sintetizador: 5 motores, distorsión, crush, ring y reverb. El más pesado: úsalo en una sola pista."
-  },
-  {
-   "id": "glitchhead",
-   "name": "GlitchHead",
-   "icon": "glitchhead",
-   "file": "GlitchHead-0.2.0-melodee.zip",
-   "v": "0.2.0",
-   "size": 181355,
-   "kind": "Efecto",
-   "desc": "Shred, Haze y Split en cadena, con sus 20 presets."
-  },
-  {
-   "id": "tapehead",
-   "name": "TapeHead",
-   "icon": "tapehead",
-   "file": "TapeHead-0.2.0-melodee.zip",
-   "v": "0.2.0",
-   "size": 177502,
-   "kind": "Efecto",
-   "desc": "Previo de casete: satura y engorda pistas, buses o el master. 25 presets."
-  }
- ]
+  "nota": "Lista de plugins para la MPC Sample (Melodee) que leen los programas de escritorio y Android (y su copia incluida al compilar). Al publicar una versión nueva de un plugin: copiar el zip aquí y cambiar file, v y size aquí y en app.js / portal-standalone.html.",
+  "base": "https://sampledhead-dot.github.io/SH-apps/melodee/",
+  "plugins": [
+    {
+      "id": "scratchhead",
+      "name": "ScratchHead",
+      "icon": "scratchhead",
+      "file": "ScratchHead-1.2.0-melodee.zip",
+      "v": "1.2.0",
+      "size": 40993107,
+      "kind": "Instrumento",
+      "desc": "Scratch de vinilo: el fader mueve el sonido del pad como un plato. Trae kits de scratch, bancos en escala para melodías scratcheadas (bajo, theremin, lead G-funk, Rhodes, piano o tu sample) y carga de una vez bancos enteros de Sample Pack Builder o una carpeta. Pad 4 = corte del crossfader."
+    },
+    {
+      "id": "crazyhead",
+      "name": "CrazyHead",
+      "icon": "crazyhead",
+      "file": "CrazyHead-1.1.0-melodee.zip",
+      "v": "1.1.0",
+      "size": 1339846,
+      "kind": "Instrumento",
+      "desc": "Trocea un loop y lo toca al azar al tempo de Melodee, con su tono original: los mandos del VST, golpes fijos y efectos al azar. Pads A01–A16 = trozos."
+    },
+    {
+      "id": "fuzzhead",
+      "name": "FuzzHead",
+      "icon": "fuzzhead",
+      "file": "FuzzHead-0.2.0-melodee.zip",
+      "v": "0.2.0",
+      "size": 206027,
+      "kind": "Efecto",
+      "desc": "Guitarra o bajo a sintetizador: 5 motores, distorsión, crush, ring y reverb. Es el que más gasta: úsalo en una sola pista."
+    },
+    {
+      "id": "glitchhead",
+      "name": "GlitchHead",
+      "icon": "glitchhead",
+      "file": "GlitchHead-0.2.0-melodee.zip",
+      "v": "0.2.0",
+      "size": 181355,
+      "kind": "Efecto",
+      "desc": "Shred, Haze y Split en cadena, con 20 presets."
+    },
+    {
+      "id": "tapehead",
+      "name": "TapeHead",
+      "icon": "tapehead",
+      "file": "TapeHead-0.2.0-melodee.zip",
+      "v": "0.2.0",
+      "size": 177502,
+      "kind": "Efecto",
+      "desc": "Previo de casete: satura y engorda pistas, buses o el master. 25 presets."
+    }
+  ]
 }

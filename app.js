@@ -4,7 +4,7 @@
    (su manifest.webmanifest o su archivo de logo). Si no se puede leer, se usa la
    copia guardada en icons/, y si tampoco, el emoji. */
 
-const VERSION = "v26.12.40";
+const VERSION = "v26.12.41";
 const BASE = "https://sampledhead-dot.github.io/";
 const MAIN_LOGO = "logo.png";
 const EYE_WHITE = "eye-white.png";
@@ -22,40 +22,40 @@ const MPC_BASE = BASE + "SH-apps/melodee/";
 
 const APPS = [
   { name: "SampledHead App", dl: "SampledHead-App", url: BASE + "sampledhead-app/", manifest: "manifest.webmanifest", local: "icons/sampledhead-app.png",
-    desc: "Sampler de pads en el navegador: graba, edita, haz loops y exporta a Koala, Ableton, MPC y SP-404.", emoji: "🥁" },
-  { name: "CrazyHead", dl: "CrazyHead", mpc: { file: "CrazyHead-1.1.0-melodee.zip", v: "1.1.0", size: 1339846, kind: "Instrumento", desc: "Trocea un loop y lo toca al azar al tempo de Melodee con su tono original. Todos los mandos del VST, golpes fijos y efectos al azar. Pads A01–A16 = trozos." }, vst: { repo: "CrazyHead-VST", tag: "vst-v1.1.1", file: "CrazyHead-VST-1.1.1-Windows.zip" }, url: BASE + "CrazyHead/", manifest: "manifest.webmanifest", local: "icons/crazyhead.png",
-    desc: "Sampler con generador de secuencias aleatorias, cuatro pistas y efectos. También VST3/AU (una pista) para tu DAW.", emoji: "🌀" },
+    desc: "Sampler de pads con 4 bancos: graba, recorta y afina, monta loops en el Looper, genera bajos y teclados, pasa tu voz a batería (mid-box), saca pistas con IA (Extractor) y exporta a MPC Sample, SP-404MKII, Move, Koala y Ableton.", emoji: "🥁" },
+  { name: "CrazyHead", dl: "CrazyHead", mpc: { file: "CrazyHead-1.1.0-melodee.zip", v: "1.1.0", size: 1339846, kind: "Instrumento", desc: "Trocea un loop y lo toca al azar al tempo de Melodee, con su tono original: los mandos del VST, golpes fijos y efectos al azar. Pads A01–A16 = trozos." }, vst: { repo: "CrazyHead-VST", tag: "vst-v1.1.1", file: "CrazyHead-VST-1.1.1-Windows.zip" }, url: BASE + "CrazyHead/", manifest: "manifest.webmanifest", local: "icons/crazyhead.png",
+    desc: "Trocea hasta 4 loops y los toca al azar a tu tempo: golpes fijos, efectos, sidechain, stems con IA y grabador. Exporta a SP-404MKII, Ableton (Simpler) y Move. También VST3/AU (una pista) y plugin para la MPC Sample.", emoji: "🌀" },
   { name: "SampledHead Editor", dl: "SampledHead-Editor", url: BASE + "sampledhead-editor/", manifest: "manifest.webmanifest", local: "icons/editor.png",
-    desc: "Editor de audio y masterización: recorta, limpia, separa stems con IA y exporta en WAV o MP3.", emoji: "🎚️" },
+    desc: "Editor de audio: recorta, limpia y masteriza con estilos; separa stems con IA; analiza tempo, tono, acordes y notas (riff, solo, tablatura y MIDI); graba el micro o lo que suene en el ordenador.", emoji: "🎚️" },
   { name: "Sample Pack Builder", dl: "Sample-Pack-Builder", url: BASE + "spb-head/", manifest: "manifest.json", local: "icons/spb.png",
-    desc: "Sube una canción, separa stems y obtén breaks, loops, golpes, notas y acordes en un ZIP.", emoji: "📦" },
+    desc: "Packs de samples: de una canción saca breaks, loops, golpes, notas y acordes; de una pista larga (vinilo de scratch, breaks, notas) separa cada sonido sin repetidos. Exporta en ZIP, para MPC Sample, SP-404MKII y ScratchHead.", emoji: "📦" },
   { name: "Pop!Pads", dl: "PopPads", only: ["apk"], url: BASE + "poppads/", manifest: "manifest.webmanifest", local: "icons/poppads.png",
-    desc: "Beat maker de pads para el móvil: graba tu ritmo, cuantiza y toca con tu propia voz.", emoji: "🎤" },
+    desc: "Sampler y looper para niños: graba tu voz en un pad y toca ritmos con ajuste a la rejilla. Va aparte de las demás apps.", emoji: "🎤" },
   { name: "Chuleta Beat", dl: "Chuleta-Beat", url: BASE + "Chuleta-beat/", manifest: "manifest.webmanifest", local: "icons/chuleta-beat.png",
-    desc: "Buscador de atajos en castellano para SP-404MKII, MPC Sample (Akai y Melodee), Ableton Move, BOSS VE-22 y Sonicake Pocket Master.", emoji: "📋" },
+    desc: "Buscador de atajos y recetas en castellano para SP-404MKII, MPC Sample (Akai y Melodee), Ableton Move, BOSS VE-22 y Sonicake Pocket Master.", emoji: "📋" },
   { name: "SampledHead Tuner", dl: "SampledHead-Tuner", vst: { repo: "Sampledhead-tuner", tag: "vst-v1.1.1", file: "SampledHead-Tuner-VST-1.1.1-Windows.zip" }, url: BASE + "Sampledhead-tuner/", manifest: "manifest.webmanifest", local: "icons/tuner.png",
-    desc: "Afinador y acordes para tu instrumento, listo para usar desde el móvil.", emoji: "🎸" },
+    desc: "Afinador (guitarra, bajo, ukelele, banjo y cromático) y detector de acordes en directo o desde un archivo, con más de 60 escalas. También VST3/AU.", emoji: "🎸" },
   { name: "TonoPad", dl: "TonoPad", url: BASE + "Tono-Pad/", manifest: "manifest.webmanifest", local: "icons/tonopad.png",
-    desc: "Detecta el tono y la escala de un audio y genera bancos de 16 pads afinados para SP-404MKII, Move, MPC Sample y Live.", emoji: "🎹" },
-  { name: "FuzzHead", dl: "FuzzHead", mpc: { file: "FuzzHead-0.2.0-melodee.zip", v: "0.2.0", size: 206027, kind: "Efecto", desc: "Guitarra o bajo a sintetizador: 5 motores, distorsión, crush, ring y reverb. El más pesado: úsalo en una sola pista." }, vst: { repo: "FuzzHead", tag: "vst-v1.1.1", file: "FuzzHead-VST-1.1.1-Windows.zip" }, url: BASE + "FuzzHead/", manifest: "manifest.webmanifest", local: "icons/fuzzhead.png",
-    desc: "Convierte tu guitarra o bajo en sintetizador: 5 motores, distorsión, bitcrush, ring mod y gated reverb.", emoji: "🎛️" },
-  { name: "GlitchHead", dl: "GlitchHead", mpc: { file: "GlitchHead-0.2.0-melodee.zip", v: "0.2.0", size: 181355, kind: "Efecto", desc: "Shred, Haze y Split en cadena, con sus 20 presets." }, vst: { repo: "GlitchHead", tag: "vst-v1.0.1", file: "GlitchHead-VST-1.0.1-Windows.zip" }, url: BASE + "GlitchHead/", manifest: "manifest.webmanifest", local: "icons/glitchhead.png",
-    desc: "Tres efectos salvajes en cadena: Shred trocea en wavesets, Haze crea texturas con memoria y Split parte la señal con una puerta. También VST3/AU.", emoji: "⚡" },
+    desc: "Detecta tempo, partes, tono y escala de un audio y crea bancos de 16 pads afinados para SP-404MKII, MPC Sample, Move y Ableton Live.", emoji: "🎹" },
+  { name: "FuzzHead", dl: "FuzzHead", mpc: { file: "FuzzHead-0.2.0-melodee.zip", v: "0.2.0", size: 206027, kind: "Efecto", desc: "Guitarra o bajo a sintetizador: 5 motores, distorsión, crush, ring y reverb. Es el que más gasta: úsalo en una sola pista." }, vst: { repo: "FuzzHead", tag: "vst-v1.1.1", file: "FuzzHead-VST-1.1.1-Windows.zip" }, url: BASE + "FuzzHead/", manifest: "manifest.webmanifest", local: "icons/fuzzhead.png",
+    desc: "Convierte tu guitarra o bajo en sintetizador en tiempo real: 5 motores, distorsión, bitcrush, ring mod y reverb con puerta. También VST3/AU y plugin para la MPC Sample.", emoji: "🎛️" },
+  { name: "GlitchHead", dl: "GlitchHead", mpc: { file: "GlitchHead-0.2.0-melodee.zip", v: "0.2.0", size: 181355, kind: "Efecto", desc: "Shred, Haze y Split en cadena, con 20 presets." }, vst: { repo: "GlitchHead", tag: "vst-v1.0.1", file: "GlitchHead-VST-1.0.1-Windows.zip" }, url: BASE + "GlitchHead/", manifest: "manifest.webmanifest", local: "icons/glitchhead.png",
+    desc: "Tres efectos salvajes en cadena: Shred trocea en wavesets, Haze hace texturas con memoria y granos, y Split corta con una puerta partida. También VST3/AU y plugin para la MPC Sample.", emoji: "⚡" },
   { name: "PocketHead", dl: "PocketHead", url: BASE + "pockethead/", manifest: "manifest.webmanifest", local: "icons/pockethead.png",
-    desc: "Presets para el Sonicake Pocket Master describiendo el sonido: IA Gemini gratis, tu afinación y tu biblioteca de presets (.prst).", emoji: "📟" },
+    desc: "Crea presets del Sonicake Pocket Master describiendo el sonido (IA Gemini gratis), con tu afinación y tu biblioteca de presets (.prst).", emoji: "📟" },
   { name: "SP Live Head", dl: "SP-Live-Head", url: BASE + "sp-live-head/", manifest: "manifest.webmanifest", local: "icons/splive.png",
-    desc: "Proyectos de la SP-404MK2: ábrelos desde la tarjeta o por USB (también en el móvil), edita pads y patrones como en la SP, gestiona sus archivos y exporta a WAV/MP3 y a Ableton Live 12.", emoji: "🎛" },
+    desc: "Proyectos de la SP-404MKII: ábrelos desde la tarjeta o por USB, edita pads y patrones como en la máquina, gestiona sus archivos y exporta a WAV/MP3, MIDI y Ableton Live 12.", emoji: "🎛" },
   { name: "MPC-Head", dl: "MPC-Head", url: BASE + "mpc-head/", manifest: "manifest.webmanifest", local: "icons/mpchead.png",
-    desc: "Proyectos de la MPC Sample: ábrelos desde la tarjeta o desde la MPC por USB-C con Melodee, edita pads y secuencias y exporta a WAV/MP3, MIDI y Ableton Live 12.", emoji: "🥁" },
+    desc: "Proyectos de la MPC Sample (Akai .xpj y Melodee): ábrelos desde la tarjeta o por USB-C, edita pads y secuencias, pásalos a la SP-404MKII y exporta a WAV/MP3, MIDI y Ableton Live 12.", emoji: "🥁" },
   /* v15: TapeHead es solo plugin (sin web propia): la tarjeta abre la hoja con el VST y el enlace a TonoPad, que lo lleva dentro */
   { name: "TapeHead", dl: "TapeHead", vstOnly: true, mpc: { file: "TapeHead-0.2.0-melodee.zip", v: "0.2.0", size: 177502, kind: "Efecto", desc: "Previo de casete: satura y engorda pistas, buses o el master. 25 presets." }, vst: { repo: "TapeHead", tag: "vst-v1.0.1", file: "TapeHead-VST-1.0.1-Windows.zip" }, local: "icons/tapehead.png",
     alt: { url: BASE + "Tono-Pad/", t: "Probar en TonoPad (navegador)", s: "TapeHead va dentro de TonoPad como efecto de los pads. Sin instalar nada." },
-    desc: "Plugin VST3/AU: la entrada de una multipista de casete de los 80. Satura y engorda guitarras, bajos y baterías (presets punk, post-punk, grunge, noise…).", emoji: "📼" },
+    desc: "Plugin VST3/AU y para la MPC Sample: la entrada de una multipista de casete de los 80. Satura y engorda guitarras, bajos y baterías (presets de punk, post-punk, grunge, indie y noise).", emoji: "📼" },
   /* v21: ScratchHead es solo para la MPC Sample (Melodee): la tarjeta abre la hoja con su descarga */
   { name: "ScratchHead", dl: "ScratchHead", mpcOnly: true, local: "icons/scratchhead.png",
-    mpc: { file: "ScratchHead-1.2.0-melodee.zip", v: "1.2.0", size: 40993107, kind: "Instrumento", desc: "Scratch de vinilo: el fader mueve el sonido del pad como un plato. Trae 4 kits de scratch de serie (Practice Yo, Skratch Fu Fingers). Bancos en escala para melodías scratcheadas (bajo, theremin, lead G-funk, Rhodes, piano o tu sample). Carga bancos completos de SP Bank Head (o una carpeta entera) de una vez. Pad 4 = corte del crossfader." },
+    mpc: { file: "ScratchHead-1.2.0-melodee.zip", v: "1.2.0", size: 40993107, kind: "Instrumento", desc: "Scratch de vinilo: el fader mueve el sonido del pad como un plato. Trae kits de scratch, bancos en escala para melodías scratcheadas (bajo, theremin, lead G-funk, Rhodes, piano o tu sample) y carga de una vez bancos enteros de Sample Pack Builder o una carpeta. Pad 4 = corte del crossfader." },
     alt: { url: BASE + "Chuleta-beat/", t: "Guía en Chuleta Beat", s: "Busca «ScratchHead» en la MPC Sample con firmware Melodee: instalar, scratch, pad de corte, bancos en escala, bancos completos, recetas." },
-    desc: "Plugin para la MPC Sample (firmware Melodee): scratch de vinilo con el fader, melodías scratcheadas en escala, pad de corte tipo crossfader y sonidos de scratch de serie.", emoji: "💿" }
+    desc: "Plugin para la MPC Sample (firmware Melodee): scratch de vinilo con el fader, melodías scratcheadas en escala, pad de corte tipo crossfader, kits de scratch y bancos enteros desde Sample Pack Builder.", emoji: "💿" }
 ];
 
 /* ---------- Registro para el informe de error ---------- */
