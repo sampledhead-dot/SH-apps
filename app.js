@@ -4,7 +4,7 @@
    (su manifest.webmanifest o su archivo de logo). Si no se puede leer, se usa la
    copia guardada en icons/, y si tampoco, el emoji. */
 
-const VERSION = "v26.12.38";
+const VERSION = "v26.12.39";
 const BASE = "https://sampledhead-dot.github.io/";
 const MAIN_LOGO = "logo.png";
 const EYE_WHITE = "eye-white.png";
@@ -53,7 +53,7 @@ const APPS = [
     desc: "Plugin VST3/AU: la entrada de una multipista de casete de los 80. Satura y engorda guitarras, bajos y baterías (presets punk, post-punk, grunge, noise…).", emoji: "📼" },
   /* v21: ScratchHead es solo para la MPC Sample (Melodee): la tarjeta abre la hoja con su descarga */
   { name: "ScratchHead", dl: "ScratchHead", mpcOnly: true, local: "icons/scratchhead.png",
-    mpc: { file: "ScratchHead-1.1.0-melodee.zip", v: "1.1.0", size: 34438866, kind: "Instrumento", desc: "Scratch de vinilo: el fader mueve el sonido del pad como un plato. Bancos en escala para melodías scratcheadas (bajo, theremin, lead G-funk, Rhodes, piano o tu sample). Carga bancos completos de SP Bank Head (o una carpeta entera) de una vez. Pad 4 = corte del crossfader." },
+    mpc: { file: "ScratchHead-1.2.0-melodee.zip", v: "1.2.0", size: 40993107, kind: "Instrumento", desc: "Scratch de vinilo: el fader mueve el sonido del pad como un plato. Trae 4 kits de scratch de serie (Practice Yo, Skratch Fu Fingers). Bancos en escala para melodías scratcheadas (bajo, theremin, lead G-funk, Rhodes, piano o tu sample). Carga bancos completos de SP Bank Head (o una carpeta entera) de una vez. Pad 4 = corte del crossfader." },
     alt: { url: BASE + "Chuleta-beat/", t: "Guía en Chuleta Beat", s: "Busca «ScratchHead» en la MPC Sample con firmware Melodee: instalar, scratch, pad de corte, bancos en escala, bancos completos, recetas." },
     desc: "Plugin para la MPC Sample (firmware Melodee): scratch de vinilo con el fader, melodías scratcheadas en escala, pad de corte tipo crossfader y sonidos de scratch de serie.", emoji: "💿" }
 ];
