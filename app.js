@@ -4,7 +4,7 @@
    (su manifest.webmanifest o su archivo de logo). Si no se puede leer, se usa la
    copia guardada en icons/, y si tampoco, el emoji. */
 
-const VERSION = "v26.12.42";
+const VERSION = "v26.12.43";
 const BASE = "https://sampledhead-dot.github.io/";
 const MAIN_LOGO = "logo.png";
 const EYE_WHITE = "eye-white.png";
@@ -55,7 +55,12 @@ const APPS = [
   { name: "ScratchHead", dl: "ScratchHead", mpcOnly: true, local: "icons/scratchhead.png",
     mpc: { file: "ScratchHead-1.2.0-melodee.zip", v: "1.2.0", size: 40993107, kind: "Instrumento", desc: "Scratch de vinilo con el fader de la MPC." },
     alt: { url: BASE + "Chuleta-beat/", t: "Guía en Chuleta Beat", s: "Busca «ScratchHead» en la MPC Sample con firmware Melodee: instalar, scratch, pad de corte, bancos en escala, bancos completos, recetas." },
-    desc: "Plugin para la MPC Sample (Melodee): scratch de vinilo con el fader.", emoji: "💿" }
+    desc: "Plugin para la MPC Sample (Melodee): scratch de vinilo con el fader.", emoji: "💿" },
+  /* 26.12.43: BoomHead, bus de batería al estilo del Drum Buss de Live: MPC Sample (Melodee y firmware de Akai) y web */
+  { name: "BoomHead", dl: "BoomHead", mpcOnly: true, url: BASE + "SH-apps/boomhead/", local: "icons/boomhead.png",
+    mpc: { file: "BoomHead-1.0.0-melodee.zip", v: "1.0.0", size: 182124, kind: "Efecto", desc: "Bus de batería con los mandos del Drum Buss de Live.",
+      akai: { file: "BoomHead-1.0.0-mpc-akai.zip", size: 193625 } },
+    desc: "Plugin para la MPC Sample y versión web: bus de batería que da pegada y graves afinados, como el Drum Buss de Live.", emoji: "🥁" }
 ];
 
 /* ---------- Registro para el informe de error ---------- */
@@ -411,6 +416,9 @@ function showMpc(app) {
   if (!app.mpc) return;
   list.appendChild(optEl({ ico: "🎚️", t: app.mpc.kind + " para MPC Sample · Melodee", s: app.mpc.desc + " Copia el zip, sin descomprimir, en Melodee/Plugins de la tarjeta.",
     url: MPC_BASE + app.mpc.file, download: true, meta: ["v" + app.mpc.v, fmtSize(app.mpc.size)].filter(Boolean).join(" · "), primary: !!app.mpcOnly }));
+  /* 26.12.43: versión para la MPC Sample con el firmware de Akai (sin Melodee; SDK oficial, 6 mandos) */
+  if (app.mpc.akai) list.appendChild(optEl({ ico: "🎛️", t: app.mpc.kind + " para MPC Sample · firmware de Akai (sin Melodee)", s: "Firmware 1.4 o posterior con Custom Plug-In Support. Copia la carpeta del zip en «VST2 Plugins» de la microSD. 6 mandos.",
+    url: MPC_BASE + app.mpc.akai.file, download: true, meta: ["v" + app.mpc.v, fmtSize(app.mpc.akai.size)].join(" · ") }));
 }
 function closeSheet() {
   const dlg = document.getElementById("sheet");

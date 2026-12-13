@@ -13,6 +13,16 @@
       "desc": "Scratch de vinilo con el fader de la MPC."
     },
     {
+      "id": "boomhead",
+      "name": "BoomHead",
+      "icon": "boomhead",
+      "file": "BoomHead-1.0.0-melodee.zip",
+      "v": "1.0.0",
+      "size": 182124,
+      "kind": "Efecto",
+      "desc": "Bus de batería con los mandos del Drum Buss de Live."
+    },
+    {
       "id": "crazyhead",
       "name": "CrazyHead",
       "icon": "crazyhead",
