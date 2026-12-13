@@ -4,7 +4,7 @@
    (su manifest.webmanifest o su archivo de logo). Si no se puede leer, se usa la
    copia guardada en icons/, y si tampoco, el emoji. */
 
-const VERSION = "v26.12.43";
+const VERSION = "v26.12.44";
 const BASE = "https://sampledhead-dot.github.io/";
 const MAIN_LOGO = "logo.png";
 const EYE_WHITE = "eye-white.png";
@@ -230,11 +230,15 @@ function initEye() {
 /* ---------- Instalación como app (PWA) ---------- */
 function initInstall() {
   const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
-  if (standalone || !/^https?:/.test(location.protocol)) return;     // ya instalada, o abierta como archivo local
+  if (!/^https?:/.test(location.protocol)) return;                   // abierta como archivo local
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").then(() => console.log("service worker registrado"))
+    /* 26.12.43: si llega una versión nueva del portal, se recarga una vez sola (antes había que recargar dos veces) */
+    const had = !!navigator.serviceWorker.controller; let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => { console.log("service worker registrado"); reg.update().catch(() => {}); })
       .catch(e => console.warn("service worker no registrado: " + (e && e.message ? e.message : e)));
   }
+  if (standalone) return;                                                // ya instalada
   const box = document.getElementById("install");
   const btn = document.getElementById("install-btn");
   const ios = document.getElementById("install-ios");
