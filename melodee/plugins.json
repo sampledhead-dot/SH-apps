@@ -23,6 +23,16 @@
       "desc": "Bus de batería con los mandos del Drum Buss de Live."
     },
     {
+      "id": "pumphead",
+      "name": "PumpHead",
+      "icon": "pumphead",
+      "file": "PumpHead-1.0.0-melodee.zip",
+      "v": "1.0.0",
+      "size": 177844,
+      "kind": "Efecto",
+      "desc": "Bombo con secuenciador y sidechain: el bombeo, con o sin bombo."
+    },
+    {
       "id": "crazyhead",
       "name": "CrazyHead",
       "icon": "crazyhead",

@@ -4,7 +4,7 @@
    (su manifest.webmanifest o su archivo de logo). Si no se puede leer, se usa la
    copia guardada en icons/, y si tampoco, el emoji. */
 
-const VERSION = "v26.12.44";
+const VERSION = "v26.12.45";
 const BASE = "https://sampledhead-dot.github.io/";
 const MAIN_LOGO = "logo.png";
 const EYE_WHITE = "eye-white.png";
@@ -60,7 +60,12 @@ const APPS = [
   { name: "BoomHead", dl: "BoomHead", mpcOnly: true, url: BASE + "SH-apps/boomhead/", local: "icons/boomhead.png",
     mpc: { file: "BoomHead-1.0.0-melodee.zip", v: "1.0.0", size: 182124, kind: "Efecto", desc: "Bus de batería con los mandos del Drum Buss de Live.",
       akai: { file: "BoomHead-1.0.0-mpc-akai.zip", size: 193625 } },
-    desc: "Plugin para la MPC Sample y versión web: bus de batería que da pegada y graves afinados, como el Drum Buss de Live.", emoji: "🥁" }
+    desc: "Plugin para la MPC Sample y versión web: bus de batería que da pegada y graves afinados, como el Drum Buss de Live.", emoji: "🥁" },
+  /* 26.12.45: PumpHead, bombo + secuenciador + sidechain (idea inspirada en BLEASS Sidekick): MPC Sample (Melodee y Akai) y web */
+  { name: "PumpHead", dl: "PumpHead", mpcOnly: true, url: BASE + "SH-apps/pumphead/", local: "icons/pumphead.png",
+    mpc: { file: "PumpHead-1.0.0-melodee.zip", v: "1.0.0", size: 177844, kind: "Efecto", desc: "Bombo con secuenciador y sidechain: el bombeo, con o sin bombo.",
+      akai: { file: "PumpHead-1.0.0-mpc-akai.zip", size: 186747 } },
+    desc: "Plugin para la MPC Sample y versión web: bombo con secuenciador que hace «bombear» lo que pasa por él, al tempo.", emoji: "💓" }
 ];
 
 /* ---------- Registro para el informe de error ---------- */
