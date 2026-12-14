@@ -26,9 +26,9 @@
       "id": "pumphead",
       "name": "PumpHead",
       "icon": "pumphead",
-      "file": "PumpHead-1.0.0-melodee.zip",
-      "v": "1.0.0",
-      "size": 177844,
+      "file": "PumpHead-1.1.0-melodee.zip",
+      "v": "1.1.0",
+      "size": 177626,
       "kind": "Efecto",
       "desc": "Bombo con secuenciador y sidechain: el bombeo, con o sin bombo."
     },
