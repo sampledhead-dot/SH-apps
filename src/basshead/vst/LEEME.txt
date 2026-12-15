@@ -1,0 +1,40 @@
+BassHead — instrumento VST3 / AU / Standalone (Sampled Head)
+============================================================
+Generador de bajos redondos para hip hop, trip hop y nu soul: profundos, sin un sub que lo tape todo.
+Es el mismo BassHead de la MPC Sample (Melodee): mismo sonido, mismos ajustes. Un proyecto de Melodee pasado a
+Ableton con MPC-Head abre con este plugin y con todos los ajustes que tenías en la MPC.
+
+INSTALAR
+- Windows: copia la carpeta  VST3/BassHead.vst3  a
+      C:\Program Files\Common Files\VST3\
+  La app independiente (sin DAW, con teclado o controlador MIDI) es  Standalone/BassHead.exe
+  Si Windows avisa («Windows protegió su PC»): Más información → Ejecutar de todas formas.
+- Mac: copia  VST3/BassHead.vst3  a  /Library/Audio/Plug-Ins/VST3/
+       y  AU/BassHead.component  a  /Library/Audio/Plug-Ins/Components/
+  La app independiente es  Standalone/BassHead.app
+  Si macOS dice que está dañado o no se abre, en Terminal:
+      xattr -cr "/Library/Audio/Plug-Ins/VST3/BassHead.vst3"
+      xattr -cr "/Library/Audio/Plug-Ins/Components/BassHead.component"
+Abre de nuevo el DAW para que lo detecte (en Ableton: Instrumentos › Plug-ins › Sampled Head › BassHead).
+
+USAR
+- Cuatro bajos, uno por banco: A Moog, B Rhodes, C Reese y D FM. Cada banco tiene 16 pads con las notas de su escala.
+- Las notas MIDI son las de los pads de la MPC y de un Drum Rack: 36–51 = A01–A16 (C1–D#2), 52–67 = B01–B16,
+  68–83 = C01–C16 y 84–99 = D01–D16. Pad 1 = la raíz, y sube por la escala.
+- Es MONO: una nota corta a la anterior. Con GLIDE, la nota siguiente del mismo banco se desliza.
+- En la ventana: las pestañas A–D eligen qué banco ves (y a cuál van los presets); los pads se pueden tocar con el ratón.
+- PRESET: 12 sonidos (3 por bajo). Cargar un preset no cambia la escala, la raíz ni la octava.
+- Cajas de mandos (las mismas páginas que en la pantalla de la MPC):
+   SONIDO ...... Bajo · Tono · Carácter
+   NOTAS ....... Escala · Raíz · Octava
+   TOCAR ....... Modo (One shot = suena entera / Gate = mientras pulsas) · Decay · Glide
+   SATURACIÓN .. Saturación · Tipo (cinta, válvula, fuzz) · Compresión
+   WAH ......... Wah (off, envolvente que se abre en cada nota, LFO al tempo) · Ritmo · Profundidad
+   SALIDA ...... Sub (0 corta en 70 Hz, 100 % deja hasta 28 Hz) · Resonancia del wah · Volumen
+  Doble clic en una rueda = su valor de serie.
+- El wah al tempo sigue el tempo y la posición del DAW.
+- Todos los ajustes (72: 18 por banco) se pueden automatizar: «A Tono», «C Wah»…
+
+ACTUALIZACIONES
+Al abrir la ventana del plugin, como mucho una vez al día, se comprueba en GitHub si hay una versión nueva.
+Si la hay, aparece abajo una franja «Nueva versión… · Descargar». Con «✕» no vuelve a avisar de esa versión.

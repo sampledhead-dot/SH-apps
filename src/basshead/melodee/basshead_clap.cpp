@@ -6,6 +6,7 @@
 //   − / +   cambian de página (SONIDO, NOTAS, TOCAR, SATURACION, WAH, SALIDA)
 //   rueda   recorre los presets del banco · pulsar = cargar el preset (no cambia la escala, la raíz ni la octava)
 #include "../core/basshead.h"
+#include "../core/basshead_state.h"
 #include "third_party/clap/clap.h"
 #include "third_party/sample_screen.h"
 #include <atomic>
@@ -143,28 +144,19 @@ const clap_plugin_params_t PARAMS = {params_count, params_info, params_value, pa
 
 // ---- estado: texto «basshead 1» + una línea por valor
 bool state_save(const clap_plugin_t* p, const clap_ostream_t* os) {
-  Plug* s = self(p); char buf[8192]; int n = snprintf(buf, sizeof buf, "basshead 1\n");
-  for (int b = 0; b < NBANKS; b++) {
-    n += snprintf(buf + n, sizeof buf - n, "b %d %d", b, s->presetOf[b]);
-    for (int i = 0; i < NP_BANK; i++) n += snprintf(buf + n, sizeof buf - n, " %.5f", s->get(b, i));
-    n += snprintf(buf + n, sizeof buf - n, "\n");
-  }
+  Plug* s = self(p); char buf[8192]; float v[NBANKS][NP_BANK];
+  for (int b = 0; b < NBANKS; b++) for (int i = 0; i < NP_BANK; i++) v[b][i] = s->get(b, i);
+  int n = stateWrite(buf, sizeof buf, v, s->presetOf);
   int off = 0; while (off < n) { int64_t w = os->write(os, buf + off, n - off); if (w <= 0) return false; off += (int)w; }
   return true;
 }
 bool state_load(const clap_plugin_t* p, const clap_istream_t* is) {
   Plug* s = self(p); char buf[8192]; int n = 0;
   for (;;) { int64_t r = is->read(is, buf + n, sizeof buf - 1 - n); if (r < 0) return false; if (r == 0) break; n += (int)r; if (n >= (int)sizeof buf - 1) break; }
-  buf[n] = 0; if (strncmp(buf, "basshead", 8)) return false;
-  char* line = strchr(buf, '\n');
-  while (line && *line) {
-    line++; int b, pr, used = 0;
-    if (sscanf(line, "b %d %d%n", &b, &pr, &used) >= 2 && b >= 0 && b < NBANKS) {
-      s->presetOf[b] = pr; char* q = line + used;
-      for (int i = 0; i < NP_BANK; i++) { char* e; float v = strtof(q, &e); if (e == q) break; s->set(b, i, v); q = e; }
-    }
-    line = strchr(line, '\n');
-  }
+  buf[n] = 0; float v[NBANKS][NP_BANK];
+  for (int b = 0; b < NBANKS; b++) for (int i = 0; i < NP_BANK; i++) v[b][i] = s->get(b, i);
+  if (!stateRead(buf, v, s->presetOf)) return false;
+  for (int b = 0; b < NBANKS; b++) for (int i = 0; i < NP_BANK; i++) s->set(b, i, v[b][i]);
   if (s->host) { auto* hp = (const clap_host_params_t*)s->host->get_extension(s->host, CLAP_EXT_PARAMS); if (hp) hp->rescan(s->host, CLAP_PARAM_RESCAN_VALUES); }
   if (s->scr) s->scr->redraw(s->host, 0);
   return true;
