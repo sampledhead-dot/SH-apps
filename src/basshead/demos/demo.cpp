@@ -31,22 +31,9 @@ static float drums(double t, double bpm, unsigned& rs) {   // bombo, caja y char
 }
 int main() {
   const int SR = 48000; const double BPM = 88;
-  struct Pre { int model; int scale, root, oct; float tone, decay, ch, sub, drive; int sat; float comp; int wah, wrate; float wdepth, wres; int mode; float glide; const char* name; };
-  Pre pr[8] = {
-    {bh::UPRIGHT, 0, 4, 1, 0.4f, 0.55f, 0.5f, 0.35f, 0.15f, 1, 0.35f, 0, 3, .5f, .5f, 0, 0, "A_contrabajo"},
-    {bh::FINGER, 2, 5, 1, 0.45f, 0.55f, 0.5f, 0.35f, 0.2f, 0, 0.4f, 0, 3, .5f, .5f, 1, 0, "B_electrico_dedos"},
-    {bh::PICK, 0, 2, 1, 0.55f, 0.35f, 0.5f, 0.3f, 0.3f, 0, 0.45f, 0, 3, .5f, .5f, 1, 0, "C_electrico_pua_apagado"},
-    {bh::MOOG, 0, 7, 1, 0.35f, 0.6f, 0.45f, 0.4f, 0.25f, 1, 0.35f, 0, 3, .5f, .5f, 1, 0.25f, "D_moog"},
-    {bh::RHODES, 2, 9, 1, 0.5f, 0.6f, 0.5f, 0.35f, 0.2f, 1, 0.3f, 1, 3, .6f, .55f, 1, 0, "E_rhodes_con_wah"},
-    {bh::REESE, 1, 4, 1, 0.3f, 0.7f, 0.4f, 0.3f, 0.35f, 0, 0.4f, 2, 2, .45f, .4f, 1, 0, "F_reese_wah_al_tempo"},
-    {bh::FM, 0, 2, 1, 0.45f, 0.45f, 0.4f, 0.35f, 0.15f, 0, 0.35f, 0, 3, .5f, .5f, 1, 0, "G_fm"},
-    {bh::LOFI, 0, 5, 1, 0.45f, 0.55f, 0.5f, 0.3f, 0.3f, 0, 0.5f, 0, 3, .5f, .5f, 1, 0, "H_lofi_sp1200"}};
-  for (int k = 0; k < 8; k++) {
-    bh::Engine E; E.setSampleRate(SR); auto& B = E.bank[k]; Pre& q = pr[k];
-    B.p[bh::P_MODEL] = q.model; B.p[bh::P_SCALE] = q.scale; B.p[bh::P_ROOT] = q.root; B.p[bh::P_OCT] = q.oct; B.p[bh::P_TONE] = q.tone;
-    B.p[bh::P_DECAY] = q.decay; B.p[bh::P_CHAR] = q.ch; B.p[bh::P_SUB] = q.sub; B.p[bh::P_DRIVE] = q.drive; B.p[bh::P_SATTYPE] = q.sat;
-    B.p[bh::P_COMP] = q.comp; B.p[bh::P_WAH] = q.wah; B.p[bh::P_WAHRATE] = q.wrate; B.p[bh::P_WAHDEPTH] = q.wdepth; B.p[bh::P_WAHRES] = q.wres;
-    B.p[bh::P_MODE] = q.mode; B.p[bh::P_GLIDE] = q.glide;
+  const char* names[4] = {"A_moog_redondo", "B_rhodes_grave", "C_reese_oscuro", "D_fm_electrico"};
+  for (int k = 0; k < 4; k++) {
+    bh::Engine E; E.setSampleRate(SR); struct { const char* name; } q = {names[k]};
     double spb = 60.0 / BPM; int total = (int)(16 * 2 * spb * SR) + SR;
     std::vector<float> out(total), mix(total); int nEv = sizeof(LINE) / sizeof(LINE[0]);
     std::vector<std::pair<int,int>> ev;   // (muestra, pad o -1-pad para soltar)

@@ -1,10 +1,10 @@
 // BassHead — motor de sonido común (Melodee, VST3/AU y web por WebAssembly).
 // Sampled Head, 2026. Cabecera única, sin reservas de memoria en el hilo de audio.
 //
-// 8 bancos (A–H), uno por bajo, cada uno con 16 pads repartidos en una escala. Voz mono: un pad corta al anterior
+// 4 bancos (A–D), uno por bajo, cada uno con 16 pads repartidos en una escala. Voz mono: un pad corta al anterior
 // (fundido de 4 ms). Modo One shot (suena entero) o Gate (suena mientras se mantiene el pad).
-// Bajos con modelado físico (cuerdas por guía de onda, Rhodes por modos) para que no suenen a sintetizador; los «sintes»
-// (Moog, Reese, FM) llevan deriva analógica, ruido y no linealidades.
+// Cuatro bajos redondos (decisión del usuario, 15-12-2026): Moog, Rhodes, Reese y FM, con deriva analógica, ruido y
+// no linealidades. Los bajos «tocados» (contrabajo, eléctrico…) quedan para una versión con muestras de bajo real.
 // Cadena de cada banco: bajo → quitar sub (paso alto) → wah (envolvente o LFO al tempo) → saturación → compresor → volumen.
 #pragma once
 #include <stdint.h>
@@ -97,7 +97,7 @@ struct Ladder {                  // filtro de 4 polos tipo Moog (no lineal, Huov
 
 // ------------------------------------------------------------------ escalas
 static const int NSCALES = 10;
-static const char* SCALE_NAMES[NSCALES] = {"Menor pentatonica", "Menor", "Dorica", "Blues", "Mayor pentatonica", "Mayor",
+[[maybe_unused]] static const char* SCALE_NAMES[NSCALES] = {"Menor pentatonica", "Menor", "Dorica", "Blues", "Mayor pentatonica", "Mayor",
                                           "Mixolidia", "Menor armonica", "Frigia", "Cromatica"};
 static const int SCALE_STEPS[NSCALES][12] = {
   {0, 3, 5, 7, 10, -1}, {0, 2, 3, 5, 7, 8, 10, -1}, {0, 2, 3, 5, 7, 9, 10, -1}, {0, 3, 5, 6, 7, 10, -1}, {0, 2, 4, 7, 9, -1},
@@ -110,8 +110,9 @@ static inline int padNote(int sc, int root, int octave, int pad) {   // pad 0 = 
 }
 
 // ------------------------------------------------------------------ parámetros
-enum Model { UPRIGHT = 0, FINGER, PICK, MOOG, RHODES, REESE, FM, LOFI, NMODELS };
-static const char* MODEL_NAMES[NMODELS] = {"Contrabajo", "Electrico dedos", "Electrico pua", "Moog", "Rhodes", "Reese", "FM", "Lo-fi SP"};
+static const int NBANKS = 4;
+enum Model { MOOG = 0, RHODES, REESE, FM, NMODELS };
+[[maybe_unused]] static const char* MODEL_NAMES[NMODELS] = {"Moog", "Rhodes", "Reese", "FM"};
 
 // Parámetros de un banco, en el orden fijo de las versiones (no reordenar nunca: solo añadir al final).
 enum P {
@@ -133,57 +134,73 @@ static const ParamInfo PINFO[NP_BANK] = {
   {"sattype", "Tipo sat", 0, 2, 0, 3}, {"comp", "Compresion", 0, 1, 0.35f, 0}, {"wah", "Wah", 0, 2, 0, 3},
   {"wahrate", "Wah ritmo", 0, 8, 3, 9}, {"wahdepth", "Wah prof", 0, 1, 0.5f, 0}, {"wahres", "Wah reso", 0, 1, 0.5f, 0},
   {"level", "Volumen", 0, 1, 0.8f, 0}, {"glide", "Glide", 0, 1, 0, 0}};
-static const char* WAHRATE_NAMES[9] = {"1/1", "1/2", "1/4", "1/8", "1/16", "1/4T", "1/8T", "1/16T", "1/4."};
+[[maybe_unused]] static const char* WAHRATE_NAMES[9] = {"1/1", "1/2", "1/4", "1/8", "1/16", "1/4T", "1/8T", "1/16T", "1/4."};
 static const float WAHRATE_BEATS[9] = {4.f, 2.f, 1.f, 0.5f, 0.25f, 2.f / 3.f, 1.f / 3.f, 1.f / 6.f, 1.5f};
-static const char* SATTYPE_NAMES[3] = {"Cinta", "Valvula", "Fuzz"};
-static const char* MODE_NAMES[2] = {"One shot", "Gate"};
-static const char* ROOT_NAMES[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+[[maybe_unused]] static const char* SATTYPE_NAMES[3] = {"Cinta", "Valvula", "Fuzz"};
+[[maybe_unused]] static const char* MODE_NAMES[2] = {"One shot", "Gate"};
+[[maybe_unused]] static const char* ROOT_NAMES[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+
+// ------------------------------------------------------------------ presets (solo el sonido: la escala, la raíz y la octava no cambian)
+struct Preset { const char* name; float v[NP_BANK]; };
+// orden: model, scale, root, oct, mode, tone, decay, char, sub, drive, sattype, comp, wah, wahrate, wahdepth, wahres, level, glide
+static const int NPRESETS = 12;
+static const Preset PRESETS[NPRESETS] = {
+  {"Moog redondo",     {MOOG,   0, 0, 0, 1, 0.35f, 0.60f, 0.45f, 0.40f, 0.25f, 1, 0.35f, 0, 3, 0.50f, 0.50f, 0.80f, 0.25f}},
+  {"Moog G-funk",      {MOOG,   0, 0, 0, 1, 0.55f, 0.70f, 0.60f, 0.45f, 0.30f, 1, 0.40f, 0, 3, 0.50f, 0.50f, 0.80f, 0.45f}},
+  {"Moog seco",        {MOOG,   0, 0, 0, 0, 0.30f, 0.30f, 0.35f, 0.35f, 0.20f, 0, 0.45f, 0, 3, 0.50f, 0.50f, 0.80f, 0.00f}},
+  {"Rhodes grave",     {RHODES, 0, 0, 0, 1, 0.45f, 0.60f, 0.40f, 0.35f, 0.15f, 1, 0.30f, 0, 3, 0.50f, 0.50f, 0.80f, 0.00f}},
+  {"Rhodes con wah",   {RHODES, 0, 0, 0, 1, 0.50f, 0.60f, 0.50f, 0.35f, 0.20f, 1, 0.30f, 1, 3, 0.60f, 0.55f, 0.80f, 0.00f}},
+  {"Rhodes sucio",     {RHODES, 0, 0, 0, 1, 0.55f, 0.55f, 0.55f, 0.35f, 0.45f, 1, 0.40f, 0, 3, 0.50f, 0.50f, 0.75f, 0.00f}},
+  {"Reese oscuro",     {REESE,  0, 0, 0, 1, 0.30f, 0.70f, 0.40f, 0.30f, 0.30f, 0, 0.40f, 0, 3, 0.50f, 0.50f, 0.80f, 0.00f}},
+  {"Reese wah al tempo",{REESE, 0, 0, 0, 1, 0.30f, 0.70f, 0.40f, 0.30f, 0.35f, 0, 0.40f, 2, 2, 0.45f, 0.40f, 0.80f, 0.00f}},
+  {"Reese corto",      {REESE,  0, 0, 0, 0, 0.35f, 0.35f, 0.30f, 0.30f, 0.30f, 2, 0.45f, 0, 3, 0.50f, 0.50f, 0.75f, 0.00f}},
+  {"FM electrico",     {FM,     0, 0, 0, 1, 0.45f, 0.45f, 0.40f, 0.35f, 0.15f, 0, 0.35f, 0, 3, 0.50f, 0.50f, 0.80f, 0.00f}},
+  {"FM con pegada",    {FM,     0, 0, 0, 0, 0.65f, 0.35f, 0.25f, 0.35f, 0.20f, 1, 0.45f, 0, 3, 0.50f, 0.50f, 0.80f, 0.00f}},
+  {"FM suave",         {FM,     0, 0, 0, 1, 0.25f, 0.65f, 0.50f, 0.40f, 0.10f, 0, 0.30f, 1, 3, 0.35f, 0.40f, 0.80f, 0.10f}}};
+static const int BANK_PRESET[4] = {0, 3, 6, 9};          // de serie: A Moog redondo, B Rhodes grave, C Reese oscuro, D FM eléctrico
+static const int BANK_SCALE[4][3] = {{0, 4, 1}, {2, 9, 1}, {1, 4, 1}, {0, 2, 1}};   // escala, raíz, octava de serie
 
 // ------------------------------------------------------------------ voz de bajo (un bajo, una nota a la vez)
-static const int MAXDELAY = 4096;          // hasta ~20 Hz a 48 kHz y ~41 Hz a 96 kHz (E1); se dobla el paso si hace falta
 struct Voice {
   // estado general
   int model = 0; bool on = false, held = false; float sr = 48000, f0 = 55, vel = 1, t = 0, gateOff = -1;
   float env = 0, rel = 0;                  // envolvente de amplitud común (para wah y fin de nota)
   Rng rng;
-  // guía de onda (cuerdas)
-  float dl[MAXDELAY]; int w = 0; float N = 100, ap = 0, apz = 0, loopG = 0.999f, lpA = 0.5f, lpDel = 0, lpY = 0, exc = 0, excLen = 0;
-  float pluckPos = 0.2f, pickPos = 0.15f, tensDrop = 0, relG = 0.9f; OnePole excLp; Biquad body[3]; float thump = 0; OnePole thumpLp;
+  float thump = 0; OnePole thumpLp;
   // modos (Rhodes) / osciladores
   float ph[4] = {0, 0, 0, 0}, amp[4] = {0, 0, 0, 0}, dec[4] = {0, 0, 0, 0}, drift = 0, driftT = 0; Ladder lad; float fenv = 0, fm1 = 0;
-  // lo-fi
-  float holdV = 0, holdC = 0;
   // glide
   float fCur = 55, fTarget = 55, glideK = 0;
 
-  void reset() { for (int i = 0; i < MAXDELAY; i++) dl[i] = 0; lpY = 0; apz = 0; on = false; env = 0; lad.reset(); for (auto& b : body) b.reset(); }
+  void reset() { on = false; env = 0; lad.reset(); thumpLp.reset(); }
 };
 
 struct Bank {
   float p[NP_BANK];
   void defaults() { for (int i = 0; i < NP_BANK; i++) p[i] = PINFO[i].def; }
+  void preset(int k) { if (k < 0 || k >= NPRESETS) return; for (int i = 0; i < NP_BANK; i++) if (i != P_SCALE && i != P_ROOT && i != P_OCT) p[i] = PRESETS[k].v[i]; }
   int ip(int i) const { return (int)(p[i] + 0.5f); }
 };
 
 // ------------------------------------------------------------------ el motor
 class Engine {
 public:
-  Bank bank[8];
+  Bank bank[NBANKS];
   float sr = 48000;
   // transporte del anfitrión
   float bpm = 90; double beat = 0; bool playing = false;
 
-  Engine() { for (int b = 0; b < 8; b++) bank[b].defaults(); }
-  void setSampleRate(float s) { sr = s; for (auto& v : vc) { v.sr = s; v.reset(); } for (int b = 0; b < 8; b++) resetFx(b); }
+  Engine() { for (int b = 0; b < NBANKS; b++) { bank[b].defaults(); bank[b].preset(BANK_PRESET[b]); bank[b].p[P_SCALE] = (float)BANK_SCALE[b][0]; bank[b].p[P_ROOT] = (float)BANK_SCALE[b][1]; bank[b].p[P_OCT] = (float)BANK_SCALE[b][2]; } }
+  void setSampleRate(float s) { sr = s; for (auto& v : vc) { v.sr = s; v.reset(); } for (int b = 0; b < NBANKS; b++) resetFx(b); }
   void setTransport(float tempo, double beatPos, bool play) { if (tempo > 20 && tempo < 400) bpm = tempo; beat = beatPos; playing = play; }
 
   // nota del anfitrión: 36 + 16·banco + pad (como la MPC y los Drum Rack de Ableton)
   void noteOn(int note, float velocity) {
-    int idx = note - 36; if (idx < 0 || idx >= 128) return;
+    int idx = note - 36; if (idx < 0 || idx >= 16 * NBANKS) return;
     int b = idx / 16, pad = idx % 16; padOn(b, pad, velocity);
   }
   void noteOff(int note) {
-    int idx = note - 36; if (idx < 0 || idx >= 128) return;
+    int idx = note - 36; if (idx < 0 || idx >= 16 * NBANKS) return;
     if (idx == curIdx) padOff();
   }
   void padOn(int b, int pad, float velocity) {
@@ -229,9 +246,9 @@ private:
   Voice vc[2]; int active = 0, fadeV = 1; float fadeG = 0; int bankOfVoice[2] = {0, 0};
   int curBankOf(int k) { return bankOfVoice[k]; }
   // efectos por banco (solo suena un banco a la vez, pero cada uno guarda su estado)
-  Biquad hp1[8], hp2[8], lowmid[8]; Svf wah[8]; float wahEnv[8] = {0}, compEnv[8] = {0}, compGain[8] = {1, 1, 1, 1, 1, 1, 1, 1};
-  OnePole satPre[8], satPost[8]; float freeLfo[8] = {0}; float lastSub[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
-  void resetFx(int b) { hp1[b].reset(); hp2[b].reset(); lowmid[b].reset(); wah[b].reset(); compEnv[b] = 0; compGain[b] = 1; lastSub[b] = -1; }
+  Biquad hp1[NBANKS], hp2[NBANKS], lowmid[NBANKS]; Svf wah[NBANKS]; float wahEnv[NBANKS] = {0}, compEnv[NBANKS] = {0};
+  float freeLfo[NBANKS] = {0}; float lastSub[NBANKS] = {-1, -1, -1, -1};
+  void resetFx(int b) { hp1[b].reset(); hp2[b].reset(); lowmid[b].reset(); wah[b].reset(); compEnv[b] = 0; lastSub[b] = -1; }
 
   void startVoice(Voice& v, const Bank& B, int note, float vel) {
     v.model = B.ip(P_MODEL); bankOfVoice[&v - vc] = curBankFor(B);
@@ -240,99 +257,9 @@ private:
     v.glideK = 1.f - BHEXP(-1.f / (sr * (0.005f + 0.25f * B.p[P_GLIDE])));
     v.rng.s = 0x9e3779b9u ^ (uint32_t)(note * 2654435761u) ^ (uint32_t)(vel * 1000);
     float tone = B.p[P_TONE], dec = B.p[P_DECAY], ch = B.p[P_CHAR];
-    switch (v.model) {
-      case UPRIGHT: case FINGER: case PICK: case LOFI: startString(v, v.model, tone, dec, ch); break;
-      case RHODES: startRhodes(v, tone, dec, ch); break;
-      default: startSynth(v, v.model, tone, dec, ch); break;
-    }
+    if (v.model == RHODES) startRhodes(v, tone, dec, ch); else startSynth(v, v.model, tone, dec, ch);
   }
   int curBankFor(const Bank& B) { return (int)(&B - bank); }
-
-  // ---------------- cuerdas: guía de onda con pulsación, posición de la pastilla, cuerpo y caída de tensión
-  void startString(Voice& v, int m, float tone, float dec, float ch) {
-    float f = v.f0, fs = sr;
-    v.N = fs / f; while (v.N > MAXDELAY - 8) v.N *= 0.5f;  // (no debería pasar en el rango del bajo)
-    for (int i = 0; i < MAXDELAY; i++) v.dl[i] *= 0.f;
-    v.w = 0; v.lpY = 0; v.apz = 0; v.ap = 0;
-    // duración (T60) según el bajo: contrabajo y eléctrico con dedos largos; púa apagada corta
-    float t60 = m == PICK ? lerp(0.18f, 1.1f, dec) : m == UPRIGHT ? lerp(0.6f, 3.2f, dec) : lerp(0.8f, 4.5f, dec);
-    t60 *= clampf(1.6f - f / 220.f, 0.6f, 1.6f);       // las graves duran más
-    v.loopG = BHPOW(10.f, -3.f / (f * t60));
-    // brillo del lazo (cuanto más bajo, más oscuro y más «madera»)
-    // pérdidas de agudos en el lazo: lo que tarda en apagarse la zona de 1 kHz (en una cuerda real los agudos se van mucho antes)
-    float thf = m == UPRIGHT ? lerp(0.12f, 0.6f, tone) : m == PICK ? lerp(0.08f, 0.45f, tone) : m == LOFI ? lerp(0.15f, 0.8f, tone) : lerp(0.18f, 1.1f, tone);
-    float L = 60.f / (thf * f);                         // dB que pierde 1 kHz en cada vuelta
-    float G2 = BHPOW(10.f, -clampf(L, 0.05f, 40.f) / 10.f), c1 = BHCOS(2.f * PI * 1000.f / fs);
-    float qa = 1.f - G2, qb = 1.f - G2 * c1, disc = qb * qb - qa * qa;
-    v.lpA = qa > 1e-6f ? clampf((qb - BHSQRT(disc > 0 ? disc : 0)) / qa, 0.f, 0.995f) : 0.f;   // coeficiente del paso bajo de un polo
-    { float wf = 2.f * PI * f / fs, a = v.lpA; v.lpDel = (a > 0 ? BHATAN2(a * BHSIN(wf), 1.f - a * BHCOS(wf)) / wf : 0.f); }   // su retardo a la fundamental
-    v.relG = BHPOW(10.f, -3.f / (f * (m == PICK ? 0.05f : 0.09f)));     // al soltar en Gate: el dedo apaga la cuerda
-    // pulsación: dedo = ancho y blando; púa = estrecho y brillante; carácter = dónde se pulsa (cerca del puente = más nasal)
-    v.pluckPos = m == PICK ? lerp(0.06f, 0.16f, ch) : m == UPRIGHT ? lerp(0.12f, 0.3f, 1 - ch) : lerp(0.08f, 0.25f, 1 - ch);
-    v.excLen = (m == PICK ? 0.0018f : m == UPRIGHT ? 0.012f : 0.007f) * fs;
-    v.excLp.setHz(m == PICK ? 5500.f : m == UPRIGHT ? 900.f + 1400.f * tone : 1400.f + 2600.f * tone, fs);
-    v.excLp.reset(); v.exc = 0;
-    // pastilla (eléctricos): un peine en la salida; el contrabajo no tiene, tiene cuerpo
-    v.pickPos = m == UPRIGHT ? 0 : lerp(0.08f, 0.22f, m == PICK ? 0.4f : ch);
-    // caída de tensión al pulsar: la nota empieza un poco alta y baja (muy típico de un bajo real)
-    v.tensDrop = (m == UPRIGHT ? 0.35f : m == PICK ? 0.18f : 0.22f) * v.vel;   // semitonos
-    // cuerpo del contrabajo: aire y tapa
-    if (m == UPRIGHT) {
-      v.body[0].set(3, 98.f, 2.5f, fs, 5.f); v.body[1].set(3, 210.f, 3.f, fs, 3.5f); v.body[2].set(3, 520.f, 2.f, fs, -3.f);
-    } else if (m == LOFI) {
-      v.body[0].set(3, 120.f, 1.2f, fs, 3.f); v.body[1].set(0, 3200.f + 2500.f * tone, 0.7f, fs); v.body[2].set(3, 800.f, 1.f, fs, -2.f);
-    } else {
-      v.body[0].set(3, 90.f + 40.f * ch, 1.f, fs, m == PICK ? 1.5f : 2.5f); v.body[1].set(3, 750.f, 0.9f, fs, m == PICK ? 2.f : -1.5f);
-      v.body[2].set(0, (m == PICK ? 3500.f : 2600.f) + 3500.f * tone, 0.7f, fs);
-    }
-    for (auto& b : v.body) b.reset();
-    v.thump = (m == UPRIGHT ? 0.5f : m == PICK ? 0.35f : 0.25f) * v.vel; v.thumpLp.setHz(m == PICK ? 2500.f : 400.f, fs); v.thumpLp.reset();
-    v.holdV = 0; v.holdC = 0;
-  }
-  inline float stringSample(Voice& v, const Bank& B) {
-    float fs = sr;
-    // glide
-    v.fCur += (v.fTarget - v.fCur) * v.glideK;
-    // caída de tensión (50–90 ms)
-    float drop = v.tensDrop * BHEXP(-v.t / (0.06f * fs));
-    float f = v.fCur * BHPOW(2.f, drop / 12.f);
-    float Nf = fs / f; while (Nf > MAXDELAY - 8) Nf *= 0.5f;
-    // retardo fraccionario con paso todo (Thiran 1.er orden) — se descuenta el medio paso del promediador
-    float D = Nf - v.lpDel; int Di = (int)D; float fr = D - Di; if (fr < 0.1f) { fr += 1.f; Di -= 1; }
-    float apC = (1.f - fr) / (1.f + fr);
-    // excitación: forma de pulsación (seno medio) con ruido, filtrada; peine en la posición de pulsación
-    float e = 0;
-    if (v.t < v.excLen) {
-      float x = v.t / v.excLen, shape = BHSIN(PI * x);
-      float nz = v.rng.next() * (v.model == PICK ? 0.9f : 0.35f);
-      e = v.excLp.lp(shape * (1.f - 0.4f) + nz * shape) * v.vel;
-    }
-    // lazo
-    int rd = v.w - Di; while (rd < 0) rd += MAXDELAY;
-    int rd1 = rd - 1; if (rd1 < 0) rd1 += MAXDELAY;
-    float x0 = v.dl[rd], x1 = v.dl[rd1];
-    float y = apC * x0 + x1 - apC * v.apz; v.apz = y;   // (aproximación estable del todo paso)
-    // promediador con brillo + pérdidas
-    float lp = (1.f - v.lpA) * y + v.lpA * v.lpY; v.lpY = lp;     // paso bajo de un polo en el lazo
-    float g = v.loopG;
-    if (v.gateOff >= 0) { float k = clampf((v.t - v.gateOff) / (0.02f * fs), 0.f, 1.f); g = lerp(g, v.relG, k); }  // dedo que apaga
-    // posición de la pulsación: se inyecta e y su reflejo
-    int pp = (int)(v.pluckPos * Nf); int rp = v.w - pp; while (rp < 0) rp += MAXDELAY;
-    float in = lp * g + e;
-    v.dl[v.w] = in; v.dl[rp] -= e * 0.6f;
-    v.w = (v.w + 1) % MAXDELAY;
-    // salida: pastilla (peine) o cuerpo
-    float out = in;
-    if (v.pickPos > 0) { int q = (int)(v.pickPos * Nf); int rq = v.w - 1 - q; while (rq < 0) rq += MAXDELAY; out = in - 0.8f * v.dl[rq]; }
-    // golpe del dedo/púa contra la cuerda (ruido grave muy corto)
-    if (v.thump > 0.0005f) { out += v.thumpLp.lp(v.rng.next()) * v.thump * 2.f; v.thump *= BHEXP(-1.f / (0.012f * fs)); }
-    for (auto& b : v.body) out = b.run(out);
-    if (v.model == LOFI) {                                       // SP-1200: 26 kHz sin filtro y 12 bits
-      v.holdC += 26040.f / fs; if (v.holdC >= 1.f) { v.holdC -= 1.f; v.holdV = (float)((int)(clampf(out * 0.9f, -1.f, 1.f) * 2048.f)) / 2048.f; }
-      out = v.holdV * 1.1f;
-    }
-    return out * 1.6f;
-  }
 
   // ---------------- Rhodes grave: púa de metal (modos) + martillo + pastilla asimétrica
   void startRhodes(Voice& v, float tone, float dec, float ch) {
@@ -417,10 +344,8 @@ private:
 
   inline float voiceSample(Voice& v, const Bank& B) {
     float y;
-    if (v.model == RHODES) y = rhodesSample(v);
-    else if (v.model >= MOOG && v.model != LOFI) y = synthSample(v, B);
-    else y = stringSample(v, B);
-    if (v.model == RHODES || (v.model >= MOOG && v.model != LOFI)) { float at = v.t / (0.0015f * sr); if (at < 1.f) y *= at; }   // sin clic al empezar
+    y = v.model == RHODES ? rhodesSample(v) : synthSample(v, B);
+    { float at = v.t / (0.0015f * sr); if (at < 1.f) y *= at; }   // sin clic al empezar
     // fin de nota: en Gate se apaga al soltar; en One shot, cuando se ha callado
     float a = y < 0 ? -y : y; v.env = v.env * 0.9995f + a * 0.0005f;
     if (v.gateOff >= 0 && v.t - v.gateOff > 0.6f * sr) v.on = false;

@@ -10,9 +10,11 @@ Bajos profundos sin sub potente, que no suenen a sintetizador.
   - **Web y apps**, con bancos exportables a Ableton, Koala, MPC Sample, SP-404MK2 y Move.
   - Podrá **sustituir al bajo de SampledHead App**.
   - El firmware de Akai no admite instrumentos: allí no se puede.
-- **8 bajos, uno por banco (A–H)**:
-  - A contrabajo · B eléctrico con dedos · C eléctrico con púa apagado · D Moog · E Rhodes · F Reese · G FM · H lo-fi SP-1200.
-  - Todos se pueden cambiar. Ninguno debe sonar sintético.
+- **4 bajos, uno por banco (A–D)** (decisión del 15-12-2026, tras escuchar las demos de 8):
+  - A Moog · B Rhodes · C Reese · D FM, los «más redondos».
+  - Los bajos tocados (contrabajo, eléctrico con dedos o púa, lo-fi) **no le convencieron**: quedan para una versión con
+    **muestras de bajo real**. El modelo de cuerda (guía de onda) está en el historial de git (commit «BassHead: motor de sonido…»).
+  - Con 4 bancos encaja con Melodee (el modo Drums solo da A–D).
 - **16 pads por banco en una escala**: pad 1 (abajo a la izquierda) = raíz, y sube por la escala.
 - **Voz mono**: un pad corta al anterior. **One shot** o **Gate**.
 - **Efectos**: saturación, compresión y wah con las **dos** opciones, envolvente por nota y LFO al tempo.
@@ -21,7 +23,7 @@ Bajos profundos sin sub potente, que no suenen a sintetizador.
 - `core/basshead.h`: el motor común (C++ de cabecera única). Lo usarán Melodee, VST3/AU y la web (compilado a WebAssembly con clang; las funciones matemáticas las da JavaScript con `BH_WASM`).
 - **Notas**: 36 + 16·banco + pad (como la MPC y los Drum Rack de Ableton).
 - **Parámetros por banco** (`enum P`, **no reordenar nunca**, solo añadir al final): Bajo, Escala, Raíz, Octava, Modo, Tono, Decay, Carácter, Sub, Saturación, Tipo sat, Compresión, Wah, Wah ritmo, Wah prof, Wah reso, Volumen, Glide.
-- **Cuerdas** (A, B, C, H):
+- **Cuerdas** (ya no están; descripción para la versión futura):
   - Guía de onda con retardo fraccionario (paso todo de Thiran).
   - Paso bajo de un polo en el lazo, calculado para que la zona de 1 kHz se apague en un tiempo dado: los agudos se van antes que la fundamental, como en una cuerda real. Su retardo a la fundamental se descuenta para que afine.
   - Excitación de dedo o de púa, filtrada, con peine en el punto de pulsación.
@@ -44,14 +46,25 @@ Bajos profundos sin sub potente, que no suenen a sintetizador.
   5. Compresor.
   6. Volumen.
 
+## Melodee (`melodee/`)
+- `basshead_clap.cpp`: CLAP instrumento, 72 parámetros (id = banco·32 + parámetro; 18 por banco), estado de texto `basshead 1`
+  (línea `b <banco> <preset> <18 valores>`), puerto de notas CLAP + MIDI (preferido MIDI), salida estéreo (mono duplicado).
+- Pantalla (Sample Plugin SDK, `sample.screen/1`): banco que se ve (`frame->bank`, A–D), preset, escala, 16 pads con su nota
+  (pad 1 abajo a la izquierda; raíz resaltada; el que suena en el color del banco), página de K1–K3 (SONIDO, NOTAS, TOCAR,
+  SATURACION, WAH, SALIDA) con la marca del potenciómetro si no ha llegado. − / + páginas, rueda = preset, pulsar = cargarlo.
+  Luces de los pads (`pads()`): raíz encendida, resto tenue, el que suena en blanco. Colores de banco: naranja SH, turquesa, violeta, amarillo.
+- `build.sh`: `aarch64-linux-gnu-g++` (paquete de Ubuntu), libstdc++/libgcc estáticas, comprueba glibc ≤ 2.38. `test/host.cpp`:
+  host de prueba (notas MIDI, transporte, estado, que suene en los 4 bancos): pasa en x86 y en aarch64 con qemu.
+  Pantalla comprobada con `sample-preview` del SDK.
+- Uso: pista de plugin › BassHead › Keys, K3 en DRUMS (notas 36–99 = A01–D16).
+
 ## Estado
 - 15-12-2026: motor y demos (`demos/demo.cpp`: línea de 4 compases a 88 BPM con cada bajo, sola y con batería).
   - Afinación medida correcta en los 8 bajos.
   - Sin clics al empezar ni al soltar notas.
-  - Pendiente de que el usuario apruebe el sonido antes de hacer los formatos.
+  - El usuario se queda con los 4 redondos (15-12-2026).
+  - 1.0.0 para Melodee hecha y entregada (zip), sin publicar en el portal hasta tener la web. Sin probar en la MPC real.
 - **Pendiente**:
-  - Melodee: CLAP aarch64 con pantalla.
-  - En Melodee, el modo Drums solo da los bancos A–D (notas 36–99). Para los bajos E–H hace falta otra forma (decidir con el usuario).
   - VST3/AU.
   - Web y WebAssembly.
   - Exportar bancos.
