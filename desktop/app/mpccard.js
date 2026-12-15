@@ -8,7 +8,11 @@
 const fs = require('fs'), path = require('path'), os = require('os');
 const roots = new Set();
 
-function isCard(dir) { try { return fs.statSync(path.join(dir, 'MPC-Sample')).isDirectory(); } catch (e) { return false; } }
+// la tarjeta de la MPC: con la carpeta «MPC-Sample» (firmware de Akai) o «Melodee» (26.12.53: una tarjeta solo con Melodee, en un lector)
+function isCard(dir) {
+  for (const f of ['MPC-Sample', 'Melodee']) { try { if (fs.statSync(path.join(dir, f)).isDirectory()) return true; } catch (e) { } }
+  return false;
+}
 function candidates() {
   const out = [];
   const sub = d => { try { return fs.readdirSync(d).map(n => path.join(d, n)); } catch (e) { return []; } };
@@ -47,6 +51,15 @@ function write(root, rel, bytes) {
   fs.writeFileSync(p, Buffer.from(bytes));
   return true;
 }
+/* 26.12.53: cambiar el nombre de un archivo o carpeta de la tarjeta (proyectos de MPC-Head). Nunca sustituye: si el nombre nuevo
+   existe, da error; y nunca sale de la tarjeta. */
+function rename(root, from, to) {
+  const a = inside(root, from), b = inside(root, to);
+  if (!fs.existsSync(a)) throw new Error('No está en la tarjeta: ' + from);
+  if (fs.existsSync(b) && a.toLowerCase() !== b.toLowerCase()) throw new Error('Ya existe en la tarjeta: ' + to);
+  fs.renameSync(a, b);
+  return true;
+}
 function exists(root, rel) { try { return fs.existsSync(inside(root, rel)); } catch (e) { return false; } }
 function ipc(handle) {
   handle('sh:mpc:find', () => find());
@@ -54,5 +67,6 @@ function ipc(handle) {
   handle('sh:mpc:read', (wc, root, rel) => read(root, rel));
   handle('sh:mpc:write', (wc, root, rel, bytes) => write(root, rel, bytes));
   handle('sh:mpc:exists', (wc, root, rel) => exists(root, rel));
+  handle('sh:mpc:rename', (wc, root, from, to) => rename(root, from, to));
 }
-module.exports = { find, list, read, write, exists, ipc };
+module.exports = { find, list, read, write, exists, rename, ipc };

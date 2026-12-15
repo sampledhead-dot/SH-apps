@@ -42,7 +42,8 @@ const mpcCard = {      // apps-v26.12.34: la tarjeta de la MPC Sample en «SD Ca
   list: (root, rel) => ipcRenderer.invoke('sh:mpc:list', root, rel),
   read: (root, rel) => ipcRenderer.invoke('sh:mpc:read', root, rel),
   write: (root, rel, bytes) => ipcRenderer.invoke('sh:mpc:write', root, rel, bytes),
-  exists: (root, rel) => ipcRenderer.invoke('sh:mpc:exists', root, rel)
+  exists: (root, rel) => ipcRenderer.invoke('sh:mpc:exists', root, rel),
+  rename: (root, from, to) => ipcRenderer.invoke('sh:mpc:rename', root, from, to)      // 26.12.53: cambiar el nombre de proyectos
 };
 
 contextBridge.exposeInMainWorld('shDesktop', {
