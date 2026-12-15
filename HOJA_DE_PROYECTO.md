@@ -76,6 +76,7 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.56 (15-12-2026): SP Live Head y MPC-Head abren proyectos de Koala (.koala)** con bancos y secuencias, para pasarlos a la SP-404MK2, la MPC Sample o Ableton. Las demás apps solo suben de número.
 - **26.12.54 (15-12-2026): Chuleta Beat con Melodee 0.18.0** (fichas de 0.11.0 a 0.18.0). Las demás apps solo suben de número.
 - **26.12.53 (15-12-2026): MPC-Head cambia el nombre de proyectos de la MPC**. Escritorio: `mpccard.js` gana `rename` (IPC `sh:mpc:rename`, `shDesktop.mpcCard.rename`; nunca sustituye ni sale de la tarjeta) y reconoce tarjetas con la carpeta «Melodee» además de «MPC-Sample». Cambio del envoltorio: hay que **bajar el programa nuevo** para renombrar en la tarjeta. Las demás apps solo suben de número.
 - **26.12.52 (15-12-2026): colores de los pads en MPC-Head y SP Live Head** (de Melodee y la MPC, a Ableton). Las demás apps solo suben de número.
