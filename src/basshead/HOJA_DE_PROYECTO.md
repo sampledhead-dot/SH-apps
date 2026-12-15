@@ -77,6 +77,22 @@ Bajos profundos sin sub potente, que no suenen a sintetizador.
   con el VST3 BassHead y su estado de la MPC (`ProcessorState`), y sus clips. Opción para exportar solo las notas.
 - Sin probar en Ableton Live de verdad (el formato del dispositivo sale de la plantilla de Live 12 y de Ableton-Plugin-Fixer).
 
+## Web (`web/` → `SH-apps/basshead/`) — 1.0.0
+- `core/basshead_wasm.cpp`: el motor en WebAssembly (clang `--target=wasm32 -nostdlib`, 14 KB; seno, exp, tanh… las da JS). **Sin objetos
+  globales con constructor**: wasm-ld trataría el módulo como «command» y los reconstruiría en cada llamada (el motor se reiniciaba entre
+  una nota y otra; pasó). El motor vive en un búfer y se construye en `init()`.
+- `web/build.py` → `basshead.js` (el .wasm en base64 y las tablas — parámetros, presets, escalas, páginas — sacadas de `basshead.h`) y lo
+  copia a `SH-apps/basshead/` y a `sampledhead-app/basshead/`. API: `BH.ready`, `BH.Engine` (síncrono), `BH.render` (sin tiempo real),
+  `BH.node(ctx)` (AudioWorklet con las notas a su hora; el worklet carga por blob y, en file://, por data:), `BH.stateWrite/stateRead`.
+  `playNote(b, nota MIDI, vel, idx)` en el motor: cualquier nota con el sonido de un banco (SampledHead App pone su escala).
+- `SH-apps/basshead/index.html`: pestañas A–D, preset, BPM, pads (teclado 1234/QWER/ASDF/ZXCV, MIDI 36–99), 6 cajas de mandos, exportar
+  WAV (banco o los 4, 48 kHz 16 bits, duración por nota), «Enviar a otra app…» (16 pads), guardar/abrir el sonido (.basshead = el texto de
+  Melodee), autoguardado, informe de error. Móvil: pestañas abajo (Pads · Sonido · Exportar). `basshead-standalone.html` (un archivo).
+- Pruebas: `tests/web_test.py` (escritorio y 360/412 px) y `tests/shapp_test.py` (SampledHead App).
+
+## SampledHead App (26.12.57)
+- BassHead es el bajo de serie (`BP.bh`); los presets clásicos y los bajos reales siguen. Ver la hoja de SampledHead App.
+
 ## Estado
 - 15-12-2026: motor y demos (`demos/demo.cpp`: línea de 4 compases a 88 BPM con cada bajo, sola y con batería).
   - Afinación medida correcta en los 8 bajos.
@@ -84,7 +100,7 @@ Bajos profundos sin sub potente, que no suenen a sintetizador.
   - El usuario se queda con los 4 redondos (15-12-2026).
   - 1.0.0 para Melodee hecha y entregada (zip), sin publicar en el portal hasta tener la web. Sin probar en la MPC real.
   - VST3/AU/Standalone 1.0.0 y MPC-Head 26.12.55 (BassHead de Melodee → Live). Sin probar en Live ni en el Mac del usuario.
+  - 26.12.57: web 1.0.0, BassHead dentro de SampledHead App y publicado en el portal y la plataforma (web, MPC, VST).
 - **Pendiente**:
-  - Web y WebAssembly.
-  - Exportar bancos.
-  - Sustituir el bajo de SampledHead App.
+  - Versión con muestras de bajo real (los bajos «tocados»).
+  - App de escritorio/Android propia (necesita un repositorio «BassHead»).

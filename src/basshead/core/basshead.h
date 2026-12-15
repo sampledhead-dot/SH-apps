@@ -205,15 +205,20 @@ public:
   }
   void padOn(int b, int pad, float velocity) {
     Bank& B = bank[b];
-    int note = padNote(B.ip(P_SCALE), B.ip(P_ROOT), B.ip(P_OCT), pad);
+    playNote(b, padNote(B.ip(P_SCALE), B.ip(P_ROOT), B.ip(P_OCT), pad), velocity, b * 16 + pad);
+  }
+  // una nota MIDI cualquiera con el sonido del banco b (SampledHead App y la web: la escala la pone la app); idx = quién la toca
+  void playNote(int b, int note, float velocity, int idx) {
+    if (b < 0 || b >= NBANKS) b = 0;
+    Bank& B = bank[b];
     // mono: la voz que sonaba pasa a «saliendo» (fundido de 4 ms) salvo que haya glide en el mismo banco
     Voice* cur = &vc[active];
     bool doGlide = cur->on && curBank == b && B.p[P_GLIDE] > 0.01f && cur->held;
-    if (doGlide) { cur->fTarget = mtof(note); cur->vel = clampf(velocity, 0.05f, 1.f); curIdx = b * 16 + pad; lastNote = note; return; }
+    if (doGlide) { cur->fTarget = mtof((float)note); cur->vel = clampf(velocity, 0.05f, 1.f); curIdx = idx; lastNote = note; return; }
     if (cur->on) { fadeV = active; fadeG = 1.f; }
     active ^= 1; Voice& v = vc[active];
     startVoice(v, B, note, clampf(velocity, 0.05f, 1.f));
-    curBank = b; curIdx = b * 16 + pad; lastNote = note;
+    curBank = b; curIdx = idx; lastNote = note;
     wahEnv[b] = 1.f;
   }
   void padOff() {
@@ -221,6 +226,7 @@ public:
     if (bank[curBank].ip(P_MODE) == 1) v.gateOff = v.t;      // Gate: empieza a apagarse
     curIdx = -1;
   }
+  void releaseIdx(int idx) { if (idx == curIdx) padOff(); }
   void allOff() { vc[0].on = vc[1].on = false; curIdx = -1; }
 
   // proceso: mezcla mono en out (se copia a los dos canales fuera)

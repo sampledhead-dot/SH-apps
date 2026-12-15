@@ -4,7 +4,7 @@
    (su manifest.webmanifest o su archivo de logo). Si no se puede leer, se usa la
    copia guardada en icons/, y si tampoco, el emoji. */
 
-const VERSION = "v26.12.56";
+const VERSION = "v26.12.57";
 const BASE = "https://sampledhead-dot.github.io/";
 const MAIN_LOGO = "logo.png";
 const EYE_WHITE = "eye-white.png";
@@ -65,7 +65,13 @@ const APPS = [
   { name: "PumpHead", dl: "PumpHead", mpcOnly: true, url: BASE + "SH-apps/pumphead/", local: "icons/pumphead.png",
     mpc: { file: "PumpHead-1.1.0-melodee.zip", v: "1.1.0", size: 177626, kind: "Efecto", desc: "Bombo con secuenciador y sidechain: el bombeo, con o sin bombo.",
       akai: { file: "PumpHead-1.1.0-mpc-akai.zip", size: 186828 } },
-    desc: "Plugin para la MPC Sample y versión web: bombo con secuenciador que hace «bombear» lo que pasa por él, al tempo.", emoji: "💓" }
+    desc: "Plugin para la MPC Sample y versión web: bombo con secuenciador que hace «bombear» lo que pasa por él, al tempo.", emoji: "💓" },
+  /* 26.12.57: BassHead, generador de bajos (4 bajos redondos en los pads): web, MPC Sample (Melodee) y VST3/AU (releases «basshead-vst-v» de SH-apps).
+     Sin app de escritorio/Android propia (noApps): la hoja enseña la web, el plugin de la MPC y el VST. También va dentro de SampledHead App. */
+  { name: "BassHead", dl: "BassHead", noApps: true, url: BASE + "SH-apps/basshead/", local: "icons/basshead.png",
+    mpc: { file: "BassHead-1.0.0-melodee.zip", v: "1.0.0", size: 123705, kind: "Instrumento", desc: "Cuatro bajos redondos en los pads, en la escala que elijas." },
+    vst: { repo: "SH-apps", prefix: "basshead-vst-v", tag: "basshead-vst-v1.0.0", file: "BassHead-VST-1.0.0-Windows.zip" },
+    desc: "Generador de bajos redondos para hip hop, trip hop y nu soul. También VST3/AU y para la MPC Sample.", emoji: "🎸" }
 ];
 
 /* ---------- Registro para el informe de error ---------- */
@@ -330,9 +336,10 @@ function appsRelease() {
     .catch(e => { console.warn("descargas: no se pudo consultar GitHub (" + (e && e.message || e) + ")"); return { live: false, tag: "", assets: null }; });
 }
 function vstRelease(app) {
-  return cachedJSON("sh-rel-vst-" + app.vst.repo, GH_API + app.vst.repo + "/releases?per_page=20")
+  const pre = app.vst.prefix || "vst-v";   // 26.12.57: BassHead publica en SH-apps con «basshead-vst-v»
+  return cachedJSON("sh-rel-vst-" + app.vst.repo + "-" + pre, GH_API + app.vst.repo + "/releases?per_page=100")
     .then(list => {
-      const r = (list || []).filter(x => /^vst-v/.test(x.tag_name) && !x.draft)[0];
+      const r = (list || []).filter(x => x.tag_name.indexOf(pre) === 0 && !x.draft)[0];
       const a = r && (r.assets || []).filter(x => /VST.*\.zip$/i.test(x.name));
       if (!a || !a.length) throw new Error("sin release VST");
       return a.map(x => ({ name: x.name, url: x.browser_download_url, size: x.size, tag: r.tag_name }));
@@ -376,14 +383,14 @@ async function openSheet(app) {
   const web = document.getElementById("sh-web"); web.innerHTML = "";
   if (app.url) web.appendChild(optEl({ ico: "🌐", t: "Abrir versión web", s: "En el navegador, sin instalar nada. Funciona en móvil, tablet y ordenador.", url: app.url, primary: true, mine: OS === "ios" || OS === "linux" }));
   else if (app.alt) web.appendChild(optEl({ ico: "🌐", t: app.alt.t, s: app.alt.s, url: app.alt.url, primary: true }));
-  document.getElementById("sh-dlh").style.display = (app.vstOnly || app.mpcOnly) ? "none" : "";
+  document.getElementById("sh-dlh").style.display = (app.vstOnly || app.mpcOnly || app.noApps) ? "none" : "";
   showMpc(app);
 
   const list = document.getElementById("sh-dl"), state = document.getElementById("sh-state");
   list.innerHTML = ""; state.textContent = "Buscando las últimas versiones…"; state.hidden = false;
   document.getElementById("sh-vst").hidden = !app.vst;
   const vbox = document.getElementById("sh-vstlist"); vbox.innerHTML = "";
-  document.getElementById("sh-all").href = app.mpcOnly ? GH + "SH-apps/tree/main/melodee" : GH + (app.vstOnly ? app.vst.repo : "SH-apps") + "/releases/latest";
+  document.getElementById("sh-all").href = app.mpcOnly ? GH + "SH-apps/tree/main/melodee" : app.noApps && app.vst ? GH + app.vst.repo + "/releases/tag/" + app.vst.tag : GH + (app.vstOnly ? app.vst.repo : "SH-apps") + "/releases/latest";
   location.hash = "app=" + slug(app);
   if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
   document.body.classList.add("sheet-open");
@@ -391,6 +398,7 @@ async function openSheet(app) {
   const opts = [];
   if (app.vstOnly) { state.hidden = true; await showVst(app); return; }
   if (app.mpcOnly) { state.hidden = true; return; }
+  if (app.noApps) { state.hidden = true; if (app.vst) await showVst(app); return; }
   const rel = await appsRelease();
   if (sheetApp !== app) return;
   KINDS.forEach(k => {
@@ -415,7 +423,7 @@ async function showVst(app) {
     const os = plat === "Mac" ? "mac" : plat === "Windows" ? "windows" : "linux";
     vbox.appendChild(optEl({ ico: "🎛️", t: (plat === "Mac" ? "Plugin VST3 + AU + Standalone · " : "Plugin VST3 + Standalone · ") + plat,
       s: "Para tu DAW (Ableton, Logic, Reaper, FL…) y app de escritorio con baja latencia (.zip)", url: a.url, download: true,
-      meta: [a.tag.replace("vst-", ""), fmtSize(a.size)].filter(Boolean).join(" · "), mine: !!app.vstOnly && os === OS }));
+      meta: [a.tag.replace(/^.*vst-/, ""), fmtSize(a.size)].filter(Boolean).join(" · "), mine: !!(app.vstOnly || app.noApps) && os === OS }));
   });
 }
 /* v21: plugin para la MPC Sample (Melodee) */

@@ -9,7 +9,7 @@
  *   sueltas, así sus proyectos, kits y ajustes se pueden importar copiando sus carpetas.
  * - Cada app se actualiza sola y por separado desde su repositorio (updater.js), sin reinstalar el programa.
  * - El propio programa también se actualiza solo (checkProgram): descarga el instalador nuevo y lo instala al reiniciar o al cerrar.
- * - Al instalar se eligen las apps y los plugins VST/AU (Tuner, FuzzHead, TapeHead, GlitchHead y CrazyHead). Se puede cambiar después desde el inicio.
+ * - Al instalar se eligen las apps y los plugins VST/AU (Tuner, FuzzHead, TapeHead, GlitchHead, CrazyHead y BassHead). Se puede cambiar después desde el inicio.
  * - Comparte con las apps sueltas la carpeta Documentos/SampledHead (bandeja, modelos, motor de IA) vía shared.js.
  */
 'use strict';
@@ -335,9 +335,11 @@ function pluginInstalled(p) {
 function findBundles(dir, ext, out) { out = out || []; for (const n of fs.readdirSync(dir)) { const p = path.join(dir, n); if (n.toLowerCase().endsWith(ext)) out.push(p); else if (fs.statSync(p).isDirectory()) findBundles(p, ext, out); } return out; }
 async function installPlugin(p, prog) {
   prog({ stage: 'Buscando la última versión de ' + p.name, frac: 0.05 });
-  const r = await net.fetch('https://api.github.com/repos/sampledhead-dot/' + p.repo + '/releases', { headers: { Accept: 'application/vnd.github+json' } });
+  // 26.12.57: `tag` = prefijo de la etiqueta de sus releases (de serie «vst-v»; BassHead vive en SH-apps: «basshead-vst-v»)
+  const pre = p.tag || 'vst-v';
+  const r = await net.fetch('https://api.github.com/repos/sampledhead-dot/' + p.repo + '/releases?per_page=100', { headers: { Accept: 'application/vnd.github+json' } });
   const rels = await r.json(), sys = process.platform === 'darwin' ? 'Mac' : 'Windows';
-  const rel = (rels || []).find(x => /^vst-v/.test(x.tag_name) && (x.assets || []).some(a => a.name.endsWith('-' + sys + '.zip')));
+  const rel = (rels || []).find(x => x.tag_name.startsWith(pre) && (x.assets || []).some(a => a.name.endsWith('-' + sys + '.zip')));
   if (!rel) throw new Error('No hay versión de ' + p.name + ' para ' + sys);
   const asset = rel.assets.find(a => a.name.endsWith('-' + sys + '.zip'));
   const tmp = path.join(os.tmpdir(), 'sh-plugin-' + Date.now()); fs.mkdirSync(tmp, { recursive: true });
@@ -372,7 +374,7 @@ async function installPlugin(p, prog) {
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {}
   prog({ stage: 'Listo', frac: 1 });
   step('Plugin instalado: ' + p.id + ' en ' + where);
-  return { version: rel.tag_name.replace(/^vst-v/, ''), where };
+  return { version: rel.tag_name.slice(pre.length), where };
 }
 
 /* ---------------- IPC del inicio ---------------- */

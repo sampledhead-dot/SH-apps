@@ -1,5 +1,5 @@
 {
-  "wrapperVersion": "26.12.56",
+  "wrapperVersion": "26.12.57",
   "electronVersion": "45.3.4",
   "electronVersionMac": "43.8.12",
   "apps": [
@@ -207,7 +207,7 @@
       ]
     }
   ],
-  "suiteVersion": "26.12.56",
+  "suiteVersion": "26.12.57",
   "plugins": [
     {
       "id": "fuzzhead-vst",
@@ -248,6 +248,15 @@
       "app": "crazyhead",
       "bundle": "CrazyHead",
       "desc": "CrazyHead de una pista dentro de tu DAW."
+    },
+    {
+      "id": "basshead-vst",
+      "name": "BassHead (VST3/AU)",
+      "repo": "SH-apps",
+      "tag": "basshead-vst-v",
+      "app": "basshead",
+      "bundle": "BassHead",
+      "desc": "Generador de bajos redondos dentro de tu DAW."
     }
   ]
 }

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BassHead · Sampled Head</title>
+<meta name="theme-color" content="#101114">
+<meta name="description" content="Generador de bajos redondos para hip hop, trip hop y nu soul.">
+<style>
+:root { --bg:#101114; --panel:#1a1c21; --panel2:#23262d; --line:#30343c; --txt:#f2efe8; --dim:#8a8f99; --sh:#d9600b; --acc:#d9600b; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+body { min-height:100vh; display:flex; flex-direction:column; }
+header { display:flex; align-items:center; gap:10px; padding:10px 14px; background:#16171b; border-bottom:2px solid var(--acc); position:sticky; top:0; z-index:5; }
+header .logo { width:34px; height:34px; border-radius:50%; background:var(--sh); display:grid; place-items:center; font-weight:800; color:#fff; flex:none; }
+header h1 { margin:0; font-size:21px; letter-spacing:.5px; }
+header .sub { margin-left:auto; text-align:right; font-size:11px; color:var(--dim); letter-spacing:1.2px; }
+header .sub b { color:var(--acc); display:block; letter-spacing:2px; }
+main { flex:1; width:100%; max-width:1080px; margin:0 auto; padding:12px; display:grid; grid-template-columns:400px 1fr; gap:14px; align-items:start; }
+.top { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--panel); border-radius:10px; padding:8px; }
+.tabs { display:flex; gap:6px; }
+.tab { width:48px; height:44px; border-radius:8px; border:none; font:800 20px system-ui; cursor:pointer; background:var(--panel2); }
+.tab.on { color:var(--bg) !important; }
+select, .btn, input[type=number] { min-height:44px; border-radius:8px; border:1px solid #3a3d43; background:#16171b; color:var(--txt); font-size:14px; }
+select { padding:0 8px; max-width:100%; }
+.btn { padding:0 14px; cursor:pointer; }
+.btn:hover { border-color:var(--acc); }
+.btn.pri { background:var(--acc); color:#111; border-color:var(--acc); font-weight:700; }
+.btn.sm { min-height:36px; font-size:13px; padding:0 10px; }
+label.l { font-size:12px; color:var(--dim); font-weight:700; letter-spacing:1px; }
+.bpm { display:flex; align-items:center; gap:6px; }
+.bpm input { width:76px; padding:0 8px; }
+.grow { flex:1; }
+#padsView .info { margin:2px 2px 8px; }
+#padsView .info b { color:var(--acc); font-size:16px; }
+#padsView .info div { color:var(--dim); font-size:13px; }
+.pads { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; touch-action:none; user-select:none; -webkit-user-select:none; }
+.pad { aspect-ratio:1; border-radius:10px; border:1.5px solid color-mix(in srgb, var(--acc) 35%, transparent); background:var(--panel2); color:var(--txt); position:relative; display:grid; place-items:center; font:800 20px system-ui; cursor:pointer; }
+.pad.root { background:color-mix(in srgb, var(--acc) 85%, black); color:var(--bg); border-color:transparent; }
+.pad.lit { background:var(--txt) !important; color:var(--bg) !important; }
+.pad small { position:absolute; left:7px; bottom:5px; font-size:11px; font-weight:500; opacity:.75; }
+.pad kbd { position:absolute; right:7px; top:5px; font:500 11px system-ui; opacity:.55; }
+.boxes { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.box { background:var(--panel); border-radius:10px; padding:10px 8px 8px; }
+.box h3 { margin:0 0 6px 6px; font-size:13px; letter-spacing:.5px; border-left:3px solid var(--acc); padding-left:8px; }
+.ctrls { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
+.ctrl { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; }
+.ctrl .n { font-size:12px; font-weight:700; color:var(--dim); letter-spacing:.5px; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+.ctrl .v { font-size:13px; min-height:18px; }
+.ctrl select { width:100%; min-height:40px; margin-top:12px; font-size:13px; }
+.knob { width:58px; height:58px; touch-action:none; cursor:ns-resize; }
+.exp { grid-column:1 / -1; background:var(--panel); border-radius:10px; padding:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.exp h3 { width:100%; margin:0; font-size:13px; letter-spacing:.5px; color:var(--dim); }
+.note { color:var(--dim); font-size:12px; width:100%; }
+#status { color:var(--dim); font-size:13px; min-height:18px; }
+#status.err { color:#ff6b5a; }
+footer { padding:10px 14px; color:var(--dim); font-size:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; border-top:1px solid #222; }
+nav.bottom { display:none; }
+.sheet { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:flex-end; justify-content:center; z-index:20; }
+.sheet.on { display:flex; }
+.sheet .in { background:var(--panel); width:min(640px,100%); max-height:86vh; overflow:auto; border-radius:14px 14px 0 0; padding:16px; }
+.sheet h2 { margin:0 0 8px; font-size:18px; }
+.sheet p, .sheet li { color:#cfcac0; font-size:14px; }
+@media (max-width: 860px) {
+  main { grid-template-columns:1fr; padding:10px 10px 84px; }
+  header .sub { display:none; }
+  .view { display:none; }
+  .view.on { display:block; }
+  .exp.view.on { display:flex; }
+  .boxes { grid-template-columns:1fr; }
+  nav.bottom { display:grid; grid-template-columns:repeat(3,1fr); position:fixed; left:0; right:0; bottom:0; background:#16171b; border-top:1px solid var(--line); z-index:10; padding-bottom:env(safe-area-inset-bottom); }
+  nav.bottom button { min-height:56px; background:none; border:none; color:var(--dim); font:700 14px system-ui; }
+  nav.bottom button.on { color:var(--acc); box-shadow:inset 0 3px 0 var(--acc); }
+  .pad { font-size:18px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">SH</div>
+  <h1>BASSHEAD</h1>
+  <div class="sub"><b>MOOG · RHODES · REESE · FM</b>SAMPLED HEAD · v<span class="ver"></span></div>
+</header>
+<main>
+  <div class="top">
+    <div class="tabs" id="tabs"></div>
+    <label class="l" for="preset">PRESET</label>
+    <select id="preset" aria-label="Preset del banco"></select>
+    <div class="bpm"><label class="l" for="bpm">BPM</label><input id="bpm" type="number" min="40" max="240" step="1" value="90" inputmode="numeric" aria-label="Tempo para el wah al tempo y los tiempos"></div>
+    <span class="grow"></span>
+    <button class="btn sm" id="midiBtn" title="Usar un teclado o controlador MIDI (notas 36–99 = A01–D16)">MIDI</button>
+    <button class="btn sm" id="helpBtn">Ayuda</button>
+  </div>
+  <section class="view on" id="padsView">
+    <div class="info"><b id="bankInfo"></b><div id="scaleInfo"></div></div>
+    <div class="pads" id="pads" aria-label="Pads del banco"></div>
+    <div class="note" style="margin-top:8px">Pad 1 (abajo a la izquierda) = raíz. Teclado: 1 2 3 4 / Q W E R / A S D F / Z X C V. Es mono: un pad corta al anterior.</div>
+  </section>
+  <section class="view boxes" id="ctrlView"></section>
+  <section class="exp view" id="expView">
+    <h3>EXPORTAR EL BANCO <span id="expBank"></span></h3>
+    <label class="l" for="dur">DURACIÓN DE CADA NOTA</label>
+    <select id="dur"><option value="0.5">½ s</option><option value="1" selected>1 s</option><option value="2">2 s</option><option value="b1">1 tiempo</option><option value="b2">2 tiempos</option><option value="b4">1 compás</option></select>
+    <button class="btn pri" id="wavBtn">WAV del banco (.zip)</button>
+    <button class="btn" id="wavAllBtn">Los 4 bancos (.zip)</button>
+    <button class="btn" id="sendBtn" title="Los 16 pads del banco, a SampledHead App, SP Live Head o MPC-Head">Enviar a otra app…</button>
+    <div class="note">Para pasar el banco a Koala, Ableton, MPC Sample, SP-404 o Move: «Enviar a otra app…» → SampledHead App (o usa BassHead dentro de SampledHead App, en Bajo), y desde allí «Exportar».</div>
+    <h3>SONIDO</h3>
+    <button class="btn" id="saveBtn">Guardar sonido (.basshead)</button>
+    <button class="btn" id="openBtn">Abrir sonido…</button>
+    <input type="file" id="fileIn" accept=".basshead,.txt,text/plain" hidden>
+    <button class="btn" id="resetBtn">Volver a los de serie</button>
+    <div class="note">El sonido guardado es el mismo que guardan la MPC (Melodee) y el VST: los 4 bancos con todos sus ajustes. Se guarda solo en este navegador al cambiar algo.</div>
+  </section>
+</main>
+<nav class="bottom" id="nav"><button data-v="padsView" class="on">Pads</button><button data-v="ctrlView">Sonido</button><button data-v="expView">Exportar</button></nav>
+<footer>
+  <span id="status">Toca un pad para empezar.</span>
+  <span>BassHead web v<span class="ver"></span> · también para la MPC Sample (Melodee) y VST3/AU · <button class="btn sm" id="reportBtn">Descargar informe (.txt)</button></span>
+</footer>
+<div class="sheet" id="help"><div class="in">
+  <h2>BassHead</h2>
+  <p>Generador de bajos redondos: cuatro bajos (A Moog, B Rhodes, C Reese y D FM), uno por banco, con sus 16 notas repartidas en la escala que elijas.</p>
+  <ul>
+    <li><b>Pads</b>: pad 1 = raíz y sube por la escala. Mono: un pad corta al anterior. <b>One shot</b> suena entero; <b>Gate</b>, mientras lo pulsas. Con <b>Glide</b> las notas del mismo banco se deslizan.</li>
+    <li><b>Preset</b>: 12 sonidos (3 por bajo). No cambian la escala, la raíz ni la octava.</li>
+    <li><b>Mandos</b>: arrastra arriba/abajo; doble toque = valor de serie. Las mismas páginas que la pantalla de la MPC: Sonido, Notas, Tocar, Saturación, Wah, Salida.</li>
+    <li><b>Wah</b>: envolvente (se abre en cada nota) o LFO al tempo (BPM de arriba).</li>
+    <li><b>MIDI</b>: notas 36–99 = A01–D16, como en la MPC y en un Drum Rack.</li>
+    <li><b>Exportar</b>: WAV de cada pad (48 kHz, 16 bits) o enviar el banco a otra app de Sampled Head para llevarlo a tus máquinas.</li>
+    <li>También está como plugin para la <b>MPC Sample con Melodee</b> y como <b>VST3/AU</b> (portal de Sampled Head), con el mismo sonido y los mismos ajustes.</li>
+  </ul>
+  <button class="btn" id="helpClose">Cerrar</button>
+</div></div>
+<script src="basshead.js"></script>
+<script src="../sh-core/sh-core.js"></script>
+<script>
+'use strict';
+const APP_VERSION = '1.0.0';
+const $ = id => document.getElementById(id);
+for (const e of document.querySelectorAll('.ver')) e.textContent = APP_VERSION;
+const BANKCOL = ['#d9600b', '#2fb5a8', '#7c5cff', '#e6b422'];
+const KEYS = ['z', 'x', 'c', 'v', 'a', 's', 'd', 'f', 'q', 'w', 'e', 'r', '1', '2', '3', '4'];   // pad 1 = Z (abajo a la izquierda)
+
+// ---------- registro, errores e informe ----------
+const LOG = [], STEPS = []; let lastError = null, lastPartial = null, fileMeta = null, stage = 'inicio', progress = 0;
+for (const k of ['log', 'warn', 'error']) { const o = console[k].bind(console); console[k] = (...a) => { LOG.push(new Date().toISOString().slice(11, 23) + ' ' + k + ' ' + a.map(x => x instanceof Error ? x.message : typeof x === 'object' ? safeJSON(x) : String(x)).join(' ')); if (LOG.length > 300) LOG.shift(); o(...a); }; }
+function safeJSON(x) { try { return JSON.stringify(x); } catch (e) { return String(x); } }
+function step(s) { stage = s; STEPS.push(new Date().toISOString().slice(11, 19) + ' ' + s); if (STEPS.length > 200) STEPS.shift(); console.log('paso:', s); }
+function setStatus(t, err) { const s = $('status'); s.textContent = t; s.classList.toggle('err', !!err); }
+function buildReport() {
+  const n = navigator, scr = window.screen || {}, L = [];
+  const mem = performance && performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(1) + ' / ' + (performance.memory.jsHeapSizeLimit / 1048576).toFixed(0) + ' MB' : 'no disponible';
+  L.push('INFORME DE ERROR — BassHead (web)', 'Versión: v' + APP_VERSION + ' · plataforma ' + (window.SH_SUITE_VERSION || '?'), 'Fecha: ' + new Date().toString(), '', '== Error ==');
+  if (lastError) L.push('Dónde: ' + lastError.where, 'Etapa: ' + lastError.stage + '  (progreso ' + Math.round(lastError.progress * 100) + '%)', 'Mensaje: ' + lastError.message, 'Stack:\n' + (lastError.stack || '(sin stack)'));
+  else L.push('(no se ha registrado ningún error; informe manual)');
+  L.push('', '== Entorno ==', 'Navegador/UA: ' + n.userAgent, 'Plataforma: ' + (n.userAgentData && n.userAgentData.platform || n.platform || '?'),
+    'Núcleos: ' + (n.hardwareConcurrency || '?') + ' · RAM aprox: ' + (n.deviceMemory ? n.deviceMemory + ' GB' : 'no disponible'),
+    'Pantalla: ' + scr.width + 'x' + scr.height + ' @' + (window.devicePixelRatio || 1) + 'x · ventana ' + innerWidth + 'x' + innerHeight,
+    'URL: ' + location.href.split('?')[0] + ' · protocolo ' + location.protocol,
+    'Contexto seguro: ' + window.isSecureContext + ' · COOP/COEP (crossOriginIsolated): ' + window.crossOriginIsolated,
+    'WebGPU: ' + ('gpu' in n) + ' · AudioWorklet: ' + !!window.AudioWorkletNode + ' · WebAssembly: ' + (typeof WebAssembly === 'object') + ' · Web MIDI: ' + !!n.requestMIDIAccess,
+    'Memoria JS: ' + mem, 'AudioContext: ' + (actx ? actx.sampleRate + ' Hz, ' + actx.state : 'sin crear') + ' · motor: ' + (node ? 'worklet' : 'sin crear'),
+    '', '== Opciones elegidas ==', 'Banco: ' + 'ABCD'[bank] + ' · BPM: ' + bpm() + ' · duración de exportar: ' + $('dur').value + ' · MIDI: ' + (midiOn ? 'sí' : 'no'), stateText(),
+    '', '== Archivo (sin contenido) ==', fileMeta ? 'Nombre: ' + fileMeta.name + '\nTamaño: ' + fileMeta.size + ' bytes\nTipo: ' + fileMeta.type : '(ninguno)',
+    '', '== Resultado parcial ==', lastPartial ? safeJSON(lastPartial) : '(ninguno)',
+    '', '== Cronología de pasos ==', STEPS.join('\n') || '(vacía)', '', '== Consola (últimas ' + LOG.length + ' líneas) ==', LOG.join('\n'));
+  return L.join('\n');
+}
+function downloadBlob(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+function downloadReport() { downloadBlob('basshead-v' + APP_VERSION + '-informe-' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '.txt', new Blob([buildReport()], { type: 'text/plain;charset=utf-8' })); }
+function reportError(where, err) {
+  lastError = { where, stage, progress, message: err && err.message ? err.message : String(err), stack: err && err.stack || '' };
+  console.error(where, lastError.message);
+  setStatus('⚠ Error: ' + lastError.message + ' — se ha descargado un informe (.txt).', true);
+  try { downloadReport(); } catch (e) {}
+}
+window.onerror = (msg, src, line, col, err) => { reportError('window.onerror ' + (src || '') + ':' + line + ':' + col, err || msg); };
+window.addEventListener('unhandledrejection', e => reportError('unhandledrejection', e.reason || 'promesa rechazada'));
+$('reportBtn').onclick = downloadReport;
+
+// ---------- estado: 4 bancos × 18 valores (el mismo texto que Melodee y el VST) ----------
+const P = BH.P, LS = 'basshead.state';
+let banks = [0, 1, 2, 3].map(BH.defaults), presetOf = BH.BANK_PRESET.slice(), bank = 0;
+try { const s = BH.stateRead(localStorage.getItem(LS)); if (s) { banks = s.banks; presetOf = s.presetOf; } } catch (e) {}
+try { bank = Math.max(0, Math.min(3, +localStorage.getItem(LS + '.bank') || 0)); $('bpm').value = localStorage.getItem(LS + '.bpm') || 90; } catch (e) {}
+const stateText = () => BH.stateWrite(banks, presetOf);
+let saveT = 0;
+function persist() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS, stateText()); localStorage.setItem(LS + '.bank', bank); localStorage.setItem(LS + '.bpm', bpm()); } catch (e) {} }, 300); }
+const bpm = () => Math.max(40, Math.min(240, +$('bpm').value || 90));
+const ival = (b, i) => Math.round(banks[b][i]);
+const noteName = m => BH.ROOTS[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+const padNote = (b, k) => BH.padNote(ival(b, P.scale), ival(b, P.root), ival(b, P.oct), k);
+
+// ---------- audio: el motor en un AudioWorklet ----------
+let actx = null, node = null, starting = null, lit = -1;
+async function ensureAudio() {
+  if (node) { if (actx.state === 'suspended') await actx.resume(); return; }
+  if (starting) return starting;
+  starting = (async () => {
+    step('crear audio');
+    actx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    await BH.ready(); step('motor listo');
+    const n = await BH.node(actx);
+    for (let b = 0; b < 4; b++) n.bank(b, banks[b]);
+    n.tempo(bpm(), null, true);
+    n.connect(actx.destination);
+    n.onsounding = s => { lit = s; drawPads(); };
+    node = n; if (actx.state === 'suspended') await actx.resume();
+    step('audio listo (' + actx.sampleRate + ' Hz)');
+  })();
+  try { await starting; } finally { starting = null; }
+}
+const held = new Map();   // quién toca → índice del pad
+async function padDown(b, k, who, vel) {
+  try { await ensureAudio(); } catch (e) { reportError('audio', e); return; }
+  const idx = b * 16 + k; held.set(who, idx);
+  node.on(actx.currentTime, b, padNote(b, k), vel == null ? 0.85 : vel, idx);
+  lit = idx; drawPads();
+  setStatus('Banco ' + 'ABCD'[b] + ' · pad ' + (k + 1) + ' · ' + noteName(padNote(b, k)));
+}
+function padUp(who) {
+  const idx = held.get(who); if (idx == null || !node) return; held.delete(who);
+  node.off(actx.currentTime, padNote(idx >> 4, idx & 15), idx);
+}
+
+// ---------- interfaz ----------
+function setAccent() { document.documentElement.style.setProperty('--acc', BANKCOL[bank]); }
+function buildTabs() {
+  const t = $('tabs'); t.replaceChildren();
+  for (let b = 0; b < 4; b++) {
+    const e = document.createElement('button'); e.className = 'tab' + (b === bank ? ' on' : ''); e.textContent = 'ABCD'[b];
+    e.style.color = BANKCOL[b]; if (b === bank) e.style.background = BANKCOL[b];
+    e.setAttribute('aria-label', 'Banco ' + 'ABCD'[b]); e.onclick = () => showBank(b); t.appendChild(e);
+  }
+}
+function buildPresets() {
+  const s = $('preset'); s.replaceChildren(...BH.PRESETS.map((p, k) => new Option(p.name, k)));
+  s.value = presetOf[bank];
+}
+$('preset').onchange = () => {
+  const k = +$('preset').value; banks[bank] = BH.applyPreset(banks[bank], k); presetOf[bank] = k;
+  if (node) node.bank(bank, banks[bank]); refreshCtrls(); drawPads(); persist(); setStatus('Preset: ' + BH.PRESETS[k].name);
+};
+const padEls = [];
+(function buildPads() {
+  const g = $('pads');
+  for (let r = 3; r >= 0; r--) for (let c = 0; c < 4; c++) {
+    const k = r * 4 + c, e = document.createElement('button'); e.className = 'pad'; e.dataset.k = k;
+    e.innerHTML = '<span class="nn"></span><small></small><kbd>' + KEYS[k].toUpperCase() + '</kbd>';
+    e.addEventListener('pointerdown', ev => { ev.preventDefault(); e.setPointerCapture && e.setPointerCapture(ev.pointerId); padDown(bank, k, 'p' + ev.pointerId); });
+    for (const t of ['pointerup', 'pointercancel']) e.addEventListener(t, ev => padUp('p' + ev.pointerId));
+    g.appendChild(e); padEls[k] = e;
+  }
+})();
+function drawPads() {
+  const sc = ival(bank, P.scale), L = BH.SCALES[sc].steps.length;
+  for (let k = 0; k < 16; k++) {
+    const e = padEls[k], m = padNote(bank, k);
+    e.querySelector('.nn').textContent = noteName(m);
+    e.querySelector('small').textContent = 'ABCD'[bank] + String(k + 1).padStart(2, '0');
+    e.classList.toggle('root', k % L === 0); e.classList.toggle('lit', lit === bank * 16 + k);
+  }
+  $('bankInfo').textContent = 'BANCO ' + 'ABCD'[bank] + ' · ' + BH.MODELS[ival(bank, P.model)];
+  $('scaleInfo').textContent = BH.SCALES[sc].name + ' de ' + BH.ROOTS[ival(bank, P.root)] + ' · octava ' + ival(bank, P.oct);
+  $('expBank').textContent = 'ABCD'[bank] + ' (' + BH.PRESETS[presetOf[bank]].name + ')';
+}
+// mandos
+const CTRL = [];
+function knobDraw(cv, i, v) {
+  const d = devicePixelRatio || 1, W = 58 * d; if (cv.width !== W) { cv.width = cv.height = W; }
+  const g = cv.getContext('2d'), c = W / 2, r = W / 2 - 5 * d, a0 = Math.PI * 0.75, a1 = Math.PI * 2.25;
+  const pi = BH.PARAMS[i], pos = (v - pi.min) / (pi.max - pi.min), a = a0 + pos * (a1 - a0);
+  g.clearRect(0, 0, W, W); g.lineCap = 'round'; g.lineWidth = 4 * d;
+  g.strokeStyle = '#30343c'; g.beginPath(); g.arc(c, c, r, a0, a1); g.stroke();
+  g.strokeStyle = BANKCOL[bank]; g.beginPath(); g.arc(c, c, r, a0, a); g.stroke();
+  g.fillStyle = '#23262d'; g.beginPath(); g.arc(c, c, r - 7 * d, 0, 7); g.fill();
+  g.strokeStyle = '#f2efe8'; g.lineWidth = 2.5 * d; g.beginPath(); g.moveTo(c, c); g.lineTo(c + (r - 9 * d) * Math.cos(a), c + (r - 9 * d) * Math.sin(a)); g.stroke();
+}
+function setParam(i, v, silent) {
+  v = BH.clamp(i, v); banks[bank][i] = v; if (node) node.set(bank, i, v); persist();
+  const c = CTRL[i]; if (c) { if (c.cv) { knobDraw(c.cv, i, v); c.v.textContent = BH.valueText(i, v); } else c.sel.value = Math.round(v); }
+  if (i === P.scale || i === P.root || i === P.oct || i === P.model) drawPads();
+  if (!silent) lastPartial = { cambio: BH.PARAMS[i].id, banco: 'ABCD'[bank], valor: v };
+}
+(function buildCtrls() {
+  const host = $('ctrlView');
+  for (const [title, ids] of BH.PAGES) {
+    const box = document.createElement('div'); box.className = 'box';
+    box.innerHTML = '<h3>' + title + '</h3><div class="ctrls"></div>';
+    const row = box.querySelector('.ctrls');
+    for (const id of ids) {
+      const i = P[id], pi = BH.PARAMS[i], el = document.createElement('div'); el.className = 'ctrl';
+      el.innerHTML = '<span class="n">' + BH.LABELS[i] + '</span>';
+      if (pi.steps > 0) {
+        const s = document.createElement('select'); s.setAttribute('aria-label', BH.LABELS[i]);
+        for (let k = 0; k < pi.steps; k++) s.appendChild(new Option(BH.valueText(i, k), k));
+        s.onchange = () => setParam(i, +s.value); el.appendChild(s); CTRL[i] = { sel: s };
+      } else {
+        const cv = document.createElement('canvas'), v = document.createElement('span'); cv.className = 'knob'; v.className = 'v';
+        cv.setAttribute('role', 'slider'); cv.setAttribute('aria-label', BH.LABELS[i]); cv.tabIndex = 0;
+        let y0 = 0, v0 = 0, lastTap = 0;
+        cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); y0 = e.clientY; v0 = banks[bank][i];
+          const now = Date.now(); if (now - lastTap < 320) setParam(i, BH.defaults(bank)[i]); lastTap = now; });
+        cv.addEventListener('pointermove', e => { if (!cv.hasPointerCapture(e.pointerId)) return; setParam(i, v0 + (y0 - e.clientY) / 160 * (pi.max - pi.min)); });
+        cv.addEventListener('keydown', e => { const d = e.key === 'ArrowUp' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowDown' || e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); setParam(i, banks[bank][i] + d * 0.02 * (pi.max - pi.min)); } });
+        el.appendChild(cv); el.appendChild(v); CTRL[i] = { cv, v };
+      }
+      row.appendChild(el);
+    }
+    host.appendChild(box);
+  }
+})();
+function refreshCtrls() { for (let i = 0; i < BH.NP; i++) if (CTRL[i]) setParam(i, banks[bank][i], true); }
+function showBank(b) { bank = b; setAccent(); buildTabs(); $('preset').value = presetOf[bank]; refreshCtrls(); drawPads(); persist(); }
+$('bpm').onchange = () => { if (node) node.tempo(bpm(), null, true); persist(); };
+// vistas (móvil)
+$('nav').onclick = e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; for (const s of document.querySelectorAll('.view')) s.classList.toggle('on', s.id === v); for (const x of $('nav').children) x.classList.toggle('on', x.dataset.v === v); scrollTo(0, 0); };
+// teclado del ordenador
+addEventListener('keydown', e => { if (e.repeat || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey) return; const k = KEYS.indexOf(e.key.toLowerCase()); if (k >= 0) { e.preventDefault(); padDown(bank, k, 'k' + e.key.toLowerCase()); } });
+addEventListener('keyup', e => padUp('k' + e.key.toLowerCase()));
+// MIDI: notas 36–99 = A01–D16
+let midiOn = false;
+$('midiBtn').onclick = async () => {
+  if (!navigator.requestMIDIAccess) { setStatus('Este navegador no tiene MIDI (prueba con Chrome o Edge).', true); return; }
+  try {
+    const acc = await navigator.requestMIDIAccess(); step('MIDI listo');
+    const hook = () => { let n = 0; acc.inputs.forEach(inp => { n++; inp.onmidimessage = ev => { const [st, k, v] = ev.data, t = st & 0xf0, idx = k - 36;
+      if (idx < 0 || idx >= 64) return;
+      if (t === 0x90 && v > 0) { padDown(idx >> 4, idx & 15, 'm' + k, v / 127); if ((idx >> 4) !== bank) showBank(idx >> 4); }
+      else if (t === 0x80 || (t === 0x90 && v === 0)) padUp('m' + k); }; }); midiOn = n > 0; $('midiBtn').classList.toggle('pri', midiOn); setStatus(n ? 'MIDI: ' + n + ' entrada(s). Notas 36–99 = A01–D16.' : 'MIDI: no hay ningún teclado conectado.'); };
+    acc.onstatechange = hook; hook();
+  } catch (e) { setStatus('MIDI no permitido: ' + e.message, true); }
+};
+$('helpBtn').onclick = () => $('help').classList.add('on');
+$('helpClose').onclick = () => $('help').classList.remove('on');
+$('help').onclick = e => { if (e.target.id === 'help') $('help').classList.remove('on'); };
+
+// ---------- exportar ----------
+function durSec() { const v = $('dur').value; if (v[0] === 'b') return 60 / bpm() * (+v.slice(1)); return +v; }
+function wav16(f32, sr) {
+  const n = f32.length, b = new ArrayBuffer(44 + n * 2), d = new DataView(b), w = (o, s) => { for (let i = 0; i < s.length; i++) d.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+  d.setUint32(24, sr, true); d.setUint32(28, sr * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, 'data'); d.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) d.setInt16(44 + i * 2, Math.max(-32768, Math.min(32767, Math.round(f32[i] * 32767))), true);
+  return new Uint8Array(b);
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xffffffff; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function zip(files) {   // sin comprimir (los WAV casi no se comprimen)
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const f of files) {
+    const nm = enc.encode(f.name), crc = crc32(f.data), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true); h.setUint32(14, crc, true); h.setUint32(18, f.data.length, true); h.setUint32(22, f.data.length, true); h.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(h.buffer), nm, f.data);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x800, true); c.setUint32(16, crc, true); c.setUint32(20, f.data.length, true); c.setUint32(24, f.data.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    cen.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + f.data.length;
+  }
+  const size = cen.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: 'application/zip' });
+}
+/** Las 16 notas de un banco: [{k, name, data (Float32Array), sr}] */
+async function bakeBank(b) {
+  await BH.ready();
+  const sr = 48000, dur = durSec(), out = [];
+  for (let k = 0; k < 16; k++) {
+    progress = (k + 1) / 16;
+    const note = padNote(b, k), frames = Math.round((dur + 2.5) * sr);
+    let x = BH.render({ sr, frames, bpm: bpm(), banks: { [b]: banks[b] }, events: [{ t: 0, on: true, b, note, vel: 0.85, idx: k }, { t: dur, on: false, idx: k }] });
+    let end = x.length; while (end > dur * sr && Math.abs(x[end - 1]) < 3e-4) end--;
+    end = Math.min(x.length, end + Math.round(0.01 * sr)); x = x.slice(0, end);
+    const fd = Math.min(x.length, Math.round(0.01 * sr)); for (let i = 0; i < fd; i++) x[x.length - 1 - i] *= i / fd;
+    let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v)); if (pk > 0.98) { const g = 0.98 / pk; for (let i = 0; i < x.length; i++) x[i] *= g; }
+    out.push({ k, name: 'BassHead ' + 'ABCD'[b] + String(k + 1).padStart(2, '0') + ' ' + noteName(note), data: x, sr });
+  }
+  return out;
+}
+const kitName = b => 'BassHead ' + 'ABCD'[b] + ' ' + BH.PRESETS[presetOf[b]].name;
+$('wavBtn').onclick = async () => {
+  try { step('exportar WAV banco ' + 'ABCD'[bank]); setStatus('Exportando…'); const it = await bakeBank(bank);
+    downloadBlob(kitName(bank) + '.zip', zip(it.map(x => ({ name: x.name + '.wav', data: wav16(x.data, x.sr) })))); setStatus('Exportado: ' + kitName(bank) + '.zip (16 WAV)'); }
+  catch (e) { reportError('exportar WAV', e); }
+};
+$('wavAllBtn').onclick = async () => {
+  try { step('exportar WAV 4 bancos'); setStatus('Exportando los 4 bancos…'); const files = [];
+    for (let b = 0; b < 4; b++) for (const x of await bakeBank(b)) files.push({ name: kitName(b) + '/' + x.name + '.wav', data: wav16(x.data, x.sr) });
+    downloadBlob('BassHead.zip', zip(files)); setStatus('Exportado: BassHead.zip (64 WAV)'); }
+  catch (e) { reportError('exportar 4 bancos', e); }
+};
+$('sendBtn').onclick = async () => {
+  if (!window.SH || !SH.ui) { setStatus('Enviar a otras apps necesita sh-core (abre BassHead desde el portal).', true); return; }
+  try {
+    SH.ui.sendSheet({ from: 'basshead', kinds: ['pad'], count: 16, getItems: async () => {
+      step('enviar banco ' + 'ABCD'[bank]); const it = await bakeBank(bank);
+      return it.map(x => {
+        const ab = new AudioBuffer({ length: x.data.length, sampleRate: x.sr, numberOfChannels: 1 }); ab.copyToChannel(x.data, 0);
+        return { name: x.name, kind: 'pad', audio: ab, meta: { pack: kitName(bank), slot: x.k, label: x.name, gate: ival(bank, P.mode) === 1 } };
+      });
+    } });
+  } catch (e) { reportError('enviar', e); }
+};
+$('saveBtn').onclick = () => { downloadBlob('BassHead ' + new Date().toISOString().slice(0, 10) + '.basshead', new Blob([stateText()], { type: 'text/plain' })); setStatus('Sonido guardado (.basshead)'); };
+$('openBtn').onclick = () => $('fileIn').click();
+$('fileIn').onchange = async () => {
+  const f = $('fileIn').files[0]; if (!f) return; fileMeta = { name: f.name, size: f.size, type: f.type }; step('abrir ' + f.name);
+  try { const s = BH.stateRead(await f.text()); if (!s) throw new Error('no es un sonido de BassHead');
+    banks = s.banks; presetOf = s.presetOf; if (node) for (let b = 0; b < 4; b++) node.bank(b, banks[b]); showBank(bank); setStatus('Sonido abierto: ' + f.name); }
+  catch (e) { setStatus('No se pudo abrir: ' + e.message, true); }
+  $('fileIn').value = '';
+};
+$('resetBtn').onclick = () => { if (!confirm('¿Volver a los 4 bajos de serie? Se pierden los cambios que no hayas guardado.')) return;
+  banks = [0, 1, 2, 3].map(BH.defaults); presetOf = BH.BANK_PRESET.slice(); if (node) for (let b = 0; b < 4; b++) node.bank(b, banks[b]); showBank(bank); setStatus('Bajos de serie'); };
+
+// ---------- arranque ----------
+setAccent(); buildTabs(); buildPresets(); refreshCtrls(); drawPads();
+BH.ready().then(() => step('motor compilado')).catch(e => reportError('motor', e));
+try { if (window.SH && SH.ui && SH.ui.menu) {} } catch (e) {}
+window.BassHeadApp = { get banks() { return banks; }, get presetOf() { return presetOf; }, get bank() { return bank; }, showBank, setParam, bakeBank, stateText, padDown, padUp, ensureAudio, get node() { return node; }, buildReport };
+step('listo');
+</script>
+</body>
+</html>

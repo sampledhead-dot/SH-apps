@@ -3,6 +3,16 @@
   "base": "https://sampledhead-dot.github.io/SH-apps/melodee/",
   "plugins": [
     {
+      "id": "basshead",
+      "name": "BassHead",
+      "icon": "basshead",
+      "file": "BassHead-1.0.0-melodee.zip",
+      "v": "1.0.0",
+      "size": 123705,
+      "kind": "Instrumento",
+      "desc": "Cuatro bajos redondos en los pads, en la escala que elijas."
+    },
+    {
       "id": "scratchhead",
       "name": "ScratchHead",
       "icon": "scratchhead",
