@@ -58,14 +58,33 @@ Bajos profundos sin sub potente, que no suenen a sintetizador.
   Pantalla comprobada con `sample-preview` del SDK.
 - Uso: pista de plugin › BassHead › Keys, K3 en DRUMS (notas 36–99 = A01–D16).
 
+## VST3 / AU / Standalone (`vst/`) — 1.0.0
+- JUCE 9.0.5 (como los otros plugins). `PLUGIN_MANUFACTURER_CODE Smhd`, `PLUGIN_CODE Bshd`: **no cambiarlos nunca** (de ahí sale
+  el identificador VST3 que MPC-Head escribe en el .als: ABCDEF01 9182FAEB 536D6864 42736864 → campos −1412567295, −1853687061,
+  1399679076, 1114859620).
+- 72 parámetros (`a_model`… `d_glide`, grupos «Banco A–D»); los de valores fijos son `AudioParameterChoice`. Estado = el mismo texto
+  que Melodee (`core/basshead_state.h`, común con el CLAP); al leerlo se corta en el primer `\0` (detrás va lo que añade JUCE).
+- Programas = los 12 presets, en el banco que se ve. Notas 36–99 como en la MPC. Pads tocables con el ratón (`MidiKeyboardState`).
+- Ventana 980×600: pestañas A–D (color del banco), preset, 4×4 pads con su nota (raíz resaltada, el que suena en blanco) y las
+  6 cajas de mandos (mismas páginas que la pantalla de la MPC). Aviso de versión nueva (`UpdateBanner.h` con prefijo
+  «basshead-vst-v» en las releases de SH-apps; **esas releases nunca son «latest»**: la latest es la de las apps).
+- `tests/TestMain.cpp`: parámetros, sonido de los 4 bancos, mono, estado (también el de Melodee y con cola de JUCE), presets,
+  rendimiento (10 s en ~0,1 s) y captura de la ventana. CI: `.github/workflows/basshead-vst.yml` (Linux pruebas; Windows y Mac
+  universal, macOS ≥ 10.13 Intel / 11 Apple, firma ad-hoc).
+
+## MPC-Head / SP Live Head (26.12.55)
+- Un proyecto de Melodee con pistas de BassHead se abre con ellas (`PLGT` + `PLUG`) y al exportar a Live cada una es una pista MIDI
+  con el VST3 BassHead y su estado de la MPC (`ProcessorState`), y sus clips. Opción para exportar solo las notas.
+- Sin probar en Ableton Live de verdad (el formato del dispositivo sale de la plantilla de Live 12 y de Ableton-Plugin-Fixer).
+
 ## Estado
 - 15-12-2026: motor y demos (`demos/demo.cpp`: línea de 4 compases a 88 BPM con cada bajo, sola y con batería).
   - Afinación medida correcta en los 8 bajos.
   - Sin clics al empezar ni al soltar notas.
   - El usuario se queda con los 4 redondos (15-12-2026).
   - 1.0.0 para Melodee hecha y entregada (zip), sin publicar en el portal hasta tener la web. Sin probar en la MPC real.
+  - VST3/AU/Standalone 1.0.0 y MPC-Head 26.12.55 (BassHead de Melodee → Live). Sin probar en Live ni en el Mac del usuario.
 - **Pendiente**:
-  - VST3/AU.
   - Web y WebAssembly.
   - Exportar bancos.
   - Sustituir el bajo de SampledHead App.
