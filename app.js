@@ -4,7 +4,7 @@
    (su manifest.webmanifest o su archivo de logo). Si no se puede leer, se usa la
    copia guardada en icons/, y si tampoco, el emoji. */
 
-const VERSION = "v26.12.64";
+const VERSION = "v26.12.65";
 const BASE = "https://sampledhead-dot.github.io/";
 const MAIN_LOGO = "logo.png";
 const EYE_WHITE = "eye-white.png";
@@ -37,7 +37,7 @@ const APPS = [
      con el nombre nuevo salen en la próxima compilación de las apps; mientras, dlOld encuentra los de siempre. */
   { name: "TunerHead", dl: "TunerHead", dlOld: "SampledHead-Tuner", vst: { repo: "Sampledhead-tuner", tag: "vst-v1.2.0", file: "TunerHead-VST-1.2.0-Windows.zip" }, url: BASE + "Sampledhead-tuner/", manifest: "manifest.webmanifest", local: "icons/tuner.png",
     mpc: { file: "TunerHead-1.0.0-melodee.zip", v: "1.0.0", size: 632771, kind: "Efecto", desc: "Afinador y detector de nota, acorde y escala; guarda la escala para BassHead.",
-      akai: { file: "TunerHead-1.0.0-mpc-akai.zip", size: 221939 } },
+      akai: { file: "TunerHead-1.0.1-mpc-akai.zip", size: 216894 } },
     desc: "Afinador y detector de nota, acorde y escala (también solo el bajo). Antes SampledHead Tuner. También VST3/AU y para la MPC Sample.", emoji: "🎸" },
   { name: "TonoPad", dl: "TonoPad", url: BASE + "Tono-Pad/", manifest: "manifest.webmanifest", local: "icons/tonopad.png",
     desc: "Detecta el tono y la escala de un audio y crea pads afinados.", emoji: "🎹" },
