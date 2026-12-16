@@ -76,6 +76,7 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.62 (16-12-2026): SP Live Head y MPC-Head escriben los colores de los pads en el proyecto de la MPC Sample** (antes salían todos azules). Las demás apps solo suben de número.
 - **26.12.60 (16-12-2026): SP Live Head y MPC-Head conservan el sitio de cada pad** al pasar entre la SP/Koala (pad 1 arriba) y la MPC/Melodee (pad 1 abajo): cambia el número, no la posición; las notas lo siguen. Las demás apps solo suben de número.
 - **26.12.61 (16-12-2026): ScratchHead 1.3.0** (petición del usuario): con el pad de corte elegido en la pantalla, pulsar el encoder cambia su modo: PULSAR: CORTA (de fábrica) o PULSAR: SUENA (en silencio y solo suena al pulsar). `melodee/ScratchHead-1.3.0-melodee.zip` (el 1.2.0 borrado), `plugins.json` y `app.js`.
 - **26.12.59 (16-12-2026): SP Live Head y MPC-Head abren el .koala en Android** (Android lo guarda como «….koala (1)»: se quita « (n)» y, sin extensión conocida, se mira el contenido). Las demás apps solo suben de número.
