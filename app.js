@@ -4,7 +4,7 @@
    (su manifest.webmanifest o su archivo de logo). Si no se puede leer, se usa la
    copia guardada en icons/, y si tampoco, el emoji. */
 
-const VERSION = "v26.12.63";
+const VERSION = "v26.12.64";
 const BASE = "https://sampledhead-dot.github.io/";
 const MAIN_LOGO = "logo.png";
 const EYE_WHITE = "eye-white.png";
@@ -35,7 +35,7 @@ const APPS = [
     desc: "Buscador de atajos en castellano para tus máquinas.", emoji: "📋" },
   /* 26.12.63: SampledHead Tuner pasa a llamarse TunerHead (misma app en web, escritorio, Android, VST y MPC Sample). Los instaladores
      con el nombre nuevo salen en la próxima compilación de las apps; mientras, dlOld encuentra los de siempre. */
-  { name: "TunerHead", dl: "TunerHead", dlOld: "SampledHead-Tuner", vst: { repo: "Sampledhead-tuner", tag: "vst-v1.1.1", file: "SampledHead-Tuner-VST-1.1.1-Windows.zip" }, url: BASE + "Sampledhead-tuner/", manifest: "manifest.webmanifest", local: "icons/tuner.png",
+  { name: "TunerHead", dl: "TunerHead", dlOld: "SampledHead-Tuner", vst: { repo: "Sampledhead-tuner", tag: "vst-v1.2.0", file: "TunerHead-VST-1.2.0-Windows.zip" }, url: BASE + "Sampledhead-tuner/", manifest: "manifest.webmanifest", local: "icons/tuner.png",
     mpc: { file: "TunerHead-1.0.0-melodee.zip", v: "1.0.0", size: 632771, kind: "Efecto", desc: "Afinador y detector de nota, acorde y escala; guarda la escala para BassHead.",
       akai: { file: "TunerHead-1.0.0-mpc-akai.zip", size: 221939 } },
     desc: "Afinador y detector de nota, acorde y escala (también solo el bajo). Antes SampledHead Tuner. También VST3/AU y para la MPC Sample.", emoji: "🎸" },
@@ -57,7 +57,7 @@ const APPS = [
     desc: "Plugin VST3/AU y para la MPC Sample: previo de multipista de casete que satura y engorda el sonido.", emoji: "📼" },
   /* v21: ScratchHead es solo para la MPC Sample (Melodee): la tarjeta abre la hoja con su descarga */
   { name: "ScratchHead", dl: "ScratchHead", mpcOnly: true, local: "icons/scratchhead.png",
-    mpc: { file: "ScratchHead-1.3.0-melodee.zip", v: "1.3.0", size: 40993532, kind: "Instrumento", desc: "Scratch de vinilo con el fader de la MPC." },
+    mpc: { file: "ScratchHead-1.4.0-melodee.zip", v: "1.4.0", size: 41020319, kind: "Instrumento", desc: "Scratch de vinilo con el fader de la MPC." },
     alt: { url: BASE + "Chuleta-beat/", t: "Guía en Chuleta Beat", s: "Busca «ScratchHead» en la MPC Sample con firmware Melodee: instalar, scratch, pad de corte, bancos en escala, bancos completos, recetas." },
     desc: "Plugin para la MPC Sample (Melodee): scratch de vinilo con el fader.", emoji: "💿" },
   /* 26.12.43: BoomHead, bus de batería al estilo del Drum Buss de Live: MPC Sample (Melodee y firmware de Akai) y web */
@@ -74,7 +74,7 @@ const APPS = [
      Sin app de escritorio/Android propia (noApps): la hoja enseña la web, el plugin de la MPC y el VST. También va dentro de SampledHead App. */
   { name: "BassHead", dl: "BassHead", noApps: true, url: BASE + "SH-apps/basshead/", local: "icons/basshead.png",
     mpc: { file: "BassHead-1.1.0-melodee.zip", v: "1.1.0", size: 579260, kind: "Instrumento", desc: "Cuatro bajos redondos en los pads, en la escala que elijas (o la que detecte TunerHead)." },
-    vst: { repo: "SH-apps", prefix: "basshead-vst-v", tag: "basshead-vst-v1.0.0", file: "BassHead-VST-1.0.0-Windows.zip" },
+    vst: { repo: "SH-apps", prefix: "basshead-vst-v", tag: "basshead-vst-v1.1.0", file: "BassHead-VST-1.1.0-Windows.zip" },
     desc: "Generador de bajos redondos para hip hop, trip hop y nu soul. También VST3/AU y para la MPC Sample.", emoji: "🎸" }
 ];
 
