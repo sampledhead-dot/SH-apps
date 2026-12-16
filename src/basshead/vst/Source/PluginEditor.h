@@ -55,6 +55,7 @@ private:
     BassHeadLook look;
     juce::ComboBox presetBox;
     juce::Label presetLabel;
+    juce::TextButton tunerB { juce::String::fromUTF8 (u8"Tomar escala de TunerHead") };
     std::vector<std::unique_ptr<Control>> controls;
     juce::Rectangle<int> padArea, pageArea, tabsArea;
     int bank = 0, held = -1, lastSounding = -2, lastScale = -1, lastRoot = -1, lastOct = -1, lastPreset = -1;

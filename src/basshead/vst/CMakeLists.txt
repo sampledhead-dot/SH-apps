@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 # macOS mínimo antes de project(): el iMac del usuario lleva macOS 12 (Intel)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "macOS mínimo")
-project(BassHead VERSION 1.0.0 LANGUAGES C CXX)
+project(BassHead VERSION 1.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 

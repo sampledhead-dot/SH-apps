@@ -93,6 +93,17 @@ Bajos profundos sin sub potente, que no suenen a sintetizador.
 ## SampledHead App (26.12.57)
 - BassHead es el bajo de serie (`BP.bh`); los presets clásicos y los bajos reales siguen. Ver la hoja de SampledHead App.
 
+## 1.1.0 (16-12-2026) — la escala de TunerHead
+- Petición del usuario: poder poner en BassHead la nota y la escala que detecta TunerHead (antes SampledHead Tuner).
+- Texto común (lo escriben TunerHead MPC/VST/web): `tunerhead 1` · `raiz 0–11` · `escala 0–9` (mismos índices que `SCALE_NAMES`) · `octava 0–3 | -1` · `nombre …`.
+- **Melodee**: página 2 NOTAS + PUSH (sin preset elegido con la rueda) lee `<tarjeta>/Melodee/SampledHead/tunerhead-escala.txt`
+  (la tarjeta se busca con `melodee/cardpaths.h`, copia del de los plugins de Melodee; la ruta llega por `clap_entry.init`) y pone
+  escala, raíz y octava en el banco que se ve; aviso «BANCO C: G MENOR PENTATONICA» o «NO HAY ESCALA DE TUNERHEAD». Pie de la página: «PUSH: ESCALA DE TUNERHEAD».
+  Prueba `melodee/test/escala_tunerhead.cpp` (x86, con captura).
+- **VST**: botón «Tomar escala de TunerHead» (lee Documentos/SampledHead/tunerhead-escala.txt). Prueba en `tests/TestMain.cpp`.
+- **Web**: botón «🎯 Tomar escala de TunerHead» (lee `localStorage['sh.tunerhead.escala']`; avisa al momento por BroadcastChannel `sh-tunerhead`).
+- Sin probar en la MPC ni en un DAW.
+
 ## Estado
 - 15-12-2026: motor y demos (`demos/demo.cpp`: línea de 4 compases a 88 BPM con cada bajo, sola y con batería).
   - Afinación medida correcta en los 8 bajos.

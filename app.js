@@ -4,7 +4,7 @@
    (su manifest.webmanifest o su archivo de logo). Si no se puede leer, se usa la
    copia guardada en icons/, y si tampoco, el emoji. */
 
-const VERSION = "v26.12.62";
+const VERSION = "v26.12.63";
 const BASE = "https://sampledhead-dot.github.io/";
 const MAIN_LOGO = "logo.png";
 const EYE_WHITE = "eye-white.png";
@@ -33,8 +33,12 @@ const APPS = [
     desc: "Sampler y looper de pads para niños.", emoji: "🎤" },
   { name: "Chuleta Beat", dl: "Chuleta-Beat", url: BASE + "Chuleta-beat/", manifest: "manifest.webmanifest", local: "icons/chuleta-beat.png",
     desc: "Buscador de atajos en castellano para tus máquinas.", emoji: "📋" },
-  { name: "SampledHead Tuner", dl: "SampledHead-Tuner", vst: { repo: "Sampledhead-tuner", tag: "vst-v1.1.1", file: "SampledHead-Tuner-VST-1.1.1-Windows.zip" }, url: BASE + "Sampledhead-tuner/", manifest: "manifest.webmanifest", local: "icons/tuner.png",
-    desc: "Afinador y detector de acordes. También VST3/AU.", emoji: "🎸" },
+  /* 26.12.63: SampledHead Tuner pasa a llamarse TunerHead (misma app en web, escritorio, Android, VST y MPC Sample). Los instaladores
+     con el nombre nuevo salen en la próxima compilación de las apps; mientras, dlOld encuentra los de siempre. */
+  { name: "TunerHead", dl: "TunerHead", dlOld: "SampledHead-Tuner", vst: { repo: "Sampledhead-tuner", tag: "vst-v1.1.1", file: "SampledHead-Tuner-VST-1.1.1-Windows.zip" }, url: BASE + "Sampledhead-tuner/", manifest: "manifest.webmanifest", local: "icons/tuner.png",
+    mpc: { file: "TunerHead-1.0.0-melodee.zip", v: "1.0.0", size: 632771, kind: "Efecto", desc: "Afinador y detector de nota, acorde y escala; guarda la escala para BassHead.",
+      akai: { file: "TunerHead-1.0.0-mpc-akai.zip", size: 221939 } },
+    desc: "Afinador y detector de nota, acorde y escala (también solo el bajo). Antes SampledHead Tuner. También VST3/AU y para la MPC Sample.", emoji: "🎸" },
   { name: "TonoPad", dl: "TonoPad", url: BASE + "Tono-Pad/", manifest: "manifest.webmanifest", local: "icons/tonopad.png",
     desc: "Detecta el tono y la escala de un audio y crea pads afinados.", emoji: "🎹" },
   { name: "FuzzHead", dl: "FuzzHead", mpc: { file: "FuzzHead-0.2.0-melodee.zip", v: "0.2.0", size: 206027, kind: "Efecto", desc: "Convierte guitarra o bajo en sintetizador." }, vst: { repo: "FuzzHead", tag: "vst-v1.1.1", file: "FuzzHead-VST-1.1.1-Windows.zip" }, url: BASE + "FuzzHead/", manifest: "manifest.webmanifest", local: "icons/fuzzhead.png",
@@ -69,7 +73,7 @@ const APPS = [
   /* 26.12.57: BassHead, generador de bajos (4 bajos redondos en los pads): web, MPC Sample (Melodee) y VST3/AU (releases «basshead-vst-v» de SH-apps).
      Sin app de escritorio/Android propia (noApps): la hoja enseña la web, el plugin de la MPC y el VST. También va dentro de SampledHead App. */
   { name: "BassHead", dl: "BassHead", noApps: true, url: BASE + "SH-apps/basshead/", local: "icons/basshead.png",
-    mpc: { file: "BassHead-1.0.0-melodee.zip", v: "1.0.0", size: 123705, kind: "Instrumento", desc: "Cuatro bajos redondos en los pads, en la escala que elijas." },
+    mpc: { file: "BassHead-1.1.0-melodee.zip", v: "1.1.0", size: 579260, kind: "Instrumento", desc: "Cuatro bajos redondos en los pads, en la escala que elijas (o la que detecte TunerHead)." },
     vst: { repo: "SH-apps", prefix: "basshead-vst-v", tag: "basshead-vst-v1.0.0", file: "BassHead-VST-1.0.0-Windows.zip" },
     desc: "Generador de bajos redondos para hip hop, trip hop y nu soul. También VST3/AU y para la MPC Sample.", emoji: "🎸" }
 ];
@@ -404,7 +408,8 @@ async function openSheet(app) {
   KINDS.forEach(k => {
     if (app.only && !app.only.includes(k.id)) return;   // v14: Pop!Pads solo web y Android
     let a = null;
-    if (rel.assets) a = rel.assets.filter(x => x.name.indexOf(app.dl + "-") === 0 && k.re.test(x.name) && /^\d/.test(x.name.slice(app.dl.length + 1)))[0];
+    /* 26.12.63: dlOld = el nombre anterior de los instaladores (TunerHead antes era SampledHead-Tuner) */
+    if (rel.assets) for (const dl of [app.dl].concat(app.dlOld || [])) { a = a || rel.assets.filter(x => x.name.indexOf(dl + "-") === 0 && k.re.test(x.name) && /^\d/.test(x.name.slice(dl.length + 1)))[0]; }
     if (a) opts.push({ ico: k.ico, t: k.t, s: k.s, url: a.url, download: true, meta: [verOf(a.name), fmtSize(a.size)].filter(Boolean).join(" · "), mine: k.os === OS, os: k.os });
   });
   opts.sort((x, y) => (y.mine ? 1 : 0) - (x.mine ? 1 : 0));

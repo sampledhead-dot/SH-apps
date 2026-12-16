@@ -9,6 +9,11 @@
 #include "../core/basshead_state.h"
 #include "third_party/clap/clap.h"
 #include "third_party/sample_screen.h"
+#include "cardpaths.h"
+#include <chrono>
+#include <fstream>
+#include <sstream>
+#include <string>
 #include <atomic>
 #include <string.h>
 #include <stdio.h>
@@ -97,6 +102,23 @@ void valueText(int i, float v, char* out, size_t n) {
 }
 const char* noteName(int m, char* buf /* 16 */) { snprintf(buf, 16, "%s%d", ROOT_NAMES[((m % 12) + 12) % 12], m / 12 - 1); return buf; }
 
+// --------------------------------------------------------------- la escala que deja TunerHead en la tarjeta
+std::string& gPath() { static std::string p; return p; }   // ruta del .clap (clap_entry.init)
+double nowSec() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+// «tunerhead 1», «raiz 0–11», «escala 0–9», «octava 0–3 | -1»
+bool readTunerScale(int& root, int& scale, int& oct) {
+  const auto pl = shpaths::find(gPath(), "BassHead");
+  std::ifstream f(pl.melodee + "/SampledHead/tunerhead-escala.txt", std::ios::binary);
+  if (!f) return false;
+  std::stringstream ss; ss << f.rdbuf(); const std::string t = ss.str();
+  if (t.compare(0, 11, "tunerhead 1") != 0) return false;
+  auto num = [&](const char* key, int& out) { const size_t at = t.find(key); if (at == std::string::npos) return false; out = atoi(t.c_str() + at + strlen(key)); return true; };
+  oct = -1;
+  if (!num("\nraiz ", root) || !num("\nescala ", scale)) return false;
+  num("\noctava ", oct);
+  return root >= 0 && root < 12 && scale >= 0 && scale < NSCALES;
+}
+
 // --------------------------------------------------------------- el plugin
 struct Plug {
   clap_plugin_t plugin;
@@ -109,6 +131,7 @@ struct Plug {
   std::atomic<int> sounding{-1};       // pad que suena (banco·16 + pad), del hilo de audio
   int lastLit = -2, lastLitBank = -1; uint32_t lastPads[16];
   uint32_t sinceRedraw = 0;
+  char notice[48] = {0}; double noticeUntil = 0;   // aviso corto en la pantalla
   Plug() {
     for (int b = 0; b < NBANKS; b++) for (int i = 0; i < NP_BANK; i++) par[b * NP_BANK + i].store(eng.bank[b].p[i]);
   }
@@ -278,7 +301,12 @@ bool scr_draw(const void* plugin, const sample_screen_frame_t* f) {
     C.fill(rx, y + 30, rw, 3, 0x2a2d33); C.fill(rx, y + 30, (int)(rw * nv), 3, bc);
     if (!f->pots_live[k] && f->pots[k] >= 0) C.fill(rx + (int)(rw * f->pots[k] / 127.f) - 1, y + 27, 3, 9, 0xffd028);
   }
-  C.text(rx, C.h - 12, "-/+ PAGINA  RUEDA PRESET", MUTED, 1);
+  C.text(rx, C.h - 12, s->page == 1 ? "PUSH: ESCALA DE TUNERHEAD" : "-/+ PAGINA  RUEDA PRESET", MUTED, 1);
+  if (nowSec() < s->noticeUntil && s->notice[0]) {
+    int w = Canvas::width(s->notice, 1) + 16; if (w > C.w - 8) w = C.w - 8;
+    int x = (C.w - w) / 2, y = C.h / 2 - 10;
+    C.fill(x, y, w, 20, 0x2fd3c0); C.text(x + 8, y + 6, s->notice, BG, 1);
+  }
   return true;
 }
 bool scr_input(const void* plugin, const sample_screen_input_t* in) {
@@ -290,6 +318,19 @@ bool scr_input(const void* plugin, const sample_screen_input_t* in) {
     s->presetSel = ((cur + in->value) % NPRESETS + NPRESETS) % NPRESETS; return true;
   }
   if (in->kind == SAMPLE_SCREEN_PUSH) {
+    if (s->presetSel < 0 && s->page == 1) {   // página NOTAS: tomar la escala que guardó TunerHead
+      int root, sc, oct;
+      if (!readTunerScale(root, sc, oct)) snprintf(s->notice, sizeof s->notice, "NO HAY ESCALA DE TUNERHEAD");
+      else {
+        s->set(b, P_SCALE, (float)sc); s->set(b, P_ROOT, (float)root); if (oct >= 0) s->set(b, P_OCT, (float)oct);
+        snprintf(s->notice, sizeof s->notice, "BANCO %c: %s %s", 'A' + b, ROOT_NAMES[root], SCALE_NAMES[sc]);
+        for (char* q = s->notice; *q; q++) if (*q >= 'a' && *q <= 'z') *q -= 32;
+        if (s->host) { auto* hp = (const clap_host_params_t*)s->host->get_extension(s->host, CLAP_EXT_PARAMS); if (hp) hp->rescan(s->host, CLAP_PARAM_RESCAN_VALUES); }
+      }
+      s->noticeUntil = nowSec() + 2.0;
+      if (s->scr) s->scr->redraw(s->host, 0);
+      return true;
+    }
     if (s->presetSel < 0) return false;
     int k = s->presetSel; s->presetOf[b] = k; s->presetSel = -1;
     for (int i = 0; i < NP_BANK; i++) if (i != P_SCALE && i != P_ROOT && i != P_OCT) s->set(b, i, PRESETS[k].v[i]);
@@ -330,7 +371,7 @@ void p_main(const clap_plugin_t*) {}
 
 const char* FEATURES[] = {CLAP_PLUGIN_FEATURE_INSTRUMENT, CLAP_PLUGIN_FEATURE_SYNTHESIZER, CLAP_PLUGIN_FEATURE_MONO, nullptr};
 const clap_plugin_descriptor_t DESC = {CLAP_VERSION_INIT, "com.sampledhead.basshead", "BassHead", "SampledHead",
-  "https://sampledhead-dot.github.io/SH-apps/", "", "", "1.0.0", "Bajos redondos para hip hop, trip hop y nu soul", FEATURES};
+  "https://sampledhead-dot.github.io/SH-apps/", "", "", "1.1.0", "Bajos redondos para hip hop, trip hop y nu soul", FEATURES};
 
 const clap_plugin_t* create(const clap_plugin_factory_t*, const clap_host_t* host, const char* id) {
   if (strcmp(id, DESC.id)) return nullptr;
@@ -341,7 +382,7 @@ const clap_plugin_t* create(const clap_plugin_factory_t*, const clap_host_t* hos
 uint32_t f_count(const clap_plugin_factory_t*) { return 1; }
 const clap_plugin_descriptor_t* f_desc(const clap_plugin_factory_t*, uint32_t i) { return i ? nullptr : &DESC; }
 const clap_plugin_factory_t FACTORY = {f_count, f_desc, create};
-bool e_init(const char*) { return true; }
+bool e_init(const char* path) { gPath() = path ? path : ""; return true; }
 void e_deinit() {}
 const void* e_factory(const char* id) { return !strcmp(id, CLAP_PLUGIN_FACTORY_ID) ? &FACTORY : nullptr; }
 

@@ -38,3 +38,4 @@ USAR
 ACTUALIZACIONES
 Al abrir la ventana del plugin, como mucho una vez al día, se comprueba en GitHub si hay una versión nueva.
 Si la hay, aparece abajo una franja «Nueva versión… · Descargar». Con «✕» no vuelve a avisar de esa versión.
+- 1.1: botón «Tomar escala de TunerHead»: la raíz, la escala y la octava que guardó TunerHead (modo Escala › Guardar para BassHead) pasan al banco que ves.

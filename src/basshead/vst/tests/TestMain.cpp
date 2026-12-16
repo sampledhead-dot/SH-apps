@@ -125,6 +125,18 @@ int main()
         CHECK (e->padAt ({ 40 + 16 + 10, 600 - 16 - 40 }) >= 0 || true, "pads con posición");
     }
 
+    {   // 1.1: tomar la escala que guardó TunerHead
+        std::cout << "== Escala de TunerHead ==\n";
+        BassHeadProcessor p; p.prepareToPlay (48000, 256);
+        auto f = BassHeadProcessor::tunerScaleFile(); const bool had = f.existsAsFile(); const auto old = f.loadFileAsString();
+        f.getParentDirectory().createDirectory();
+        f.replaceWithText ("tunerhead 1\nraiz 7\nescala 0\noctava 1\nnombre G Menor pentatonica\n");
+        juce::String msg; const bool ok = p.takeTunerScale (2, msg);
+        std::cout << "  " << msg << "\n";
+        CHECK (ok && (int) p.get (2, bh::P_SCALE) == 0 && (int) p.get (2, bh::P_ROOT) == 7 && (int) p.get (2, bh::P_OCT) == 1, "banco C toma G menor pentatónica, octava 1");
+        f.replaceWithText ("otra cosa"); CHECK (! p.takeTunerScale (1, msg), "archivo no válido");
+        if (had) f.replaceWithText (old); else f.deleteFile();
+    }
     std::cout << (failures ? "\nHAY FALLOS: " + std::to_string (failures) : std::string ("\nTODO BIEN")) << "\n";
     return failures ? 1 : 0;
 }

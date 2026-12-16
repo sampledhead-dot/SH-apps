@@ -176,3 +176,23 @@ void BassHeadProcessor::setStateInformation (const void* data, int size)
 
 juce::AudioProcessorEditor* BassHeadProcessor::createEditor() { return new BassHeadEditor (*this); }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new BassHeadProcessor(); }
+
+// «tunerhead 1», «raiz 0–11», «escala 0–9», «octava 0–3 | -1» (el texto que escribe TunerHead en la MPC, el VST y la web)
+bool BassHeadProcessor::takeTunerScale (int bank, juce::String& message)
+{
+    const auto f = tunerScaleFile();
+    const auto t = f.loadFileAsString();
+    if (! f.existsAsFile() || ! t.startsWith ("tunerhead 1")) { message = juce::String::fromUTF8 (u8"No hay escala de TunerHead. En TunerHead (modo Escala) pulsa «Guardar para BassHead»."); return false; }
+    int root = -1, scale = -1, oct = -1;
+    for (auto line : juce::StringArray::fromLines (t))
+    {
+        if (line.startsWith ("raiz ")) root = line.substring (5).getIntValue();
+        else if (line.startsWith ("escala ")) scale = line.substring (7).getIntValue();
+        else if (line.startsWith ("octava ")) oct = line.substring (7).getIntValue();
+    }
+    if (root < 0 || root > 11 || scale < 0 || scale >= bh::NSCALES) { message = juce::String::fromUTF8 (u8"El archivo de TunerHead no es válido."); return false; }
+    set (bank, bh::P_SCALE, (float) scale); set (bank, bh::P_ROOT, (float) root);
+    if (oct >= 0 && oct <= 3) set (bank, bh::P_OCT, (float) oct);
+    message = juce::String ("Banco ") + juce::String::charToString ((juce::juce_wchar) ('A' + bank)) + ": " + bh::ROOT_NAMES[root] + " " + juce::String::fromUTF8 (bh::SCALE_NAMES[scale]);
+    return true;
+}

@@ -34,6 +34,8 @@ label.l { font-size:12px; color:var(--dim); font-weight:700; letter-spacing:1px;
 #padsView .info { margin:2px 2px 8px; }
 #padsView .info b { color:var(--acc); font-size:16px; }
 #padsView .info div { color:var(--dim); font-size:13px; }
+#padsView .info .thRow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:6px; }
+#thInfo { font-size:12px; color:var(--dim); }
 .pads { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; touch-action:none; user-select:none; -webkit-user-select:none; }
 .pad { aspect-ratio:1; border-radius:10px; border:1.5px solid color-mix(in srgb, var(--acc) 35%, transparent); background:var(--panel2); color:var(--txt); position:relative; display:grid; place-items:center; font:800 20px system-ui; cursor:pointer; }
 .pad.root { background:color-mix(in srgb, var(--acc) 85%, black); color:var(--bg); border-color:transparent; }
@@ -92,7 +94,7 @@ nav.bottom { display:none; }
     <button class="btn sm" id="helpBtn">Ayuda</button>
   </div>
   <section class="view on" id="padsView">
-    <div class="info"><b id="bankInfo"></b><div id="scaleInfo"></div></div>
+    <div class="info"><b id="bankInfo"></b><div id="scaleInfo"></div><div class="thRow"><button class="btn sm" id="thBtn" title="La raíz, la escala y la octava que detectó TunerHead (pestaña Escala) pasan al banco que ves">🎯 Tomar escala de TunerHead</button><span id="thInfo"></span></div></div>
     <div class="pads" id="pads" aria-label="Pads del banco"></div>
     <div class="note" style="margin-top:8px">Pad 1 (abajo a la izquierda) = raíz. Teclado: 1 2 3 4 / Q W E R / A S D F / Z X C V. Es mono: un pad corta al anterior.</div>
   </section>
@@ -1309,7 +1311,7 @@ registerProcessor('basshead', BassHeadProc);`;
 </script>
 <script>
 'use strict';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const $ = id => document.getElementById(id);
 for (const e of document.querySelectorAll('.ver')) e.textContent = APP_VERSION;
 const BANKCOL = ['#d9600b', '#2fb5a8', '#7c5cff', '#e6b422'];
@@ -1587,6 +1589,22 @@ $('resetBtn').onclick = () => { if (!confirm('¿Volver a los 4 bajos de serie? S
 
 // ---------- arranque ----------
 setAccent(); buildTabs(); buildPresets(); refreshCtrls(); drawPads();
+
+// ---------- 1.1: la escala que detectó TunerHead (misma web: localStorage «sh.tunerhead.escala» y BroadcastChannel) ----------
+function thRead() { try { const o = JSON.parse(localStorage.getItem('sh.tunerhead.escala') || 'null'); return o && o.v === 1 && o.root >= 0 && o.root < 12 && o.scale >= 0 && o.scale < BH.SCALES.length ? o : null; } catch (e) { return null; } }
+function thShow() {
+  const o = thRead(), el = $('thInfo');
+  el.textContent = o ? 'En TunerHead: ' + BH.ROOTS[o.root] + ' ' + BH.SCALES[o.scale].name.toLowerCase() + (o.octave >= 0 ? ' · octava ' + o.octave : '') : 'Abre TunerHead › Escala y pulsa «Enviar a BassHead».';
+}
+$('thBtn').onclick = () => {
+  const o = thRead();
+  if (!o) { thShow(); $('thInfo').textContent = 'Todavía no hay escala: en TunerHead › Escala, pulsa «Enviar a BassHead».'; return; }
+  setParam(P.scale, o.scale); setParam(P.root, o.root); if (o.octave >= 0) setParam(P.oct, o.octave);
+  $('thInfo').textContent = 'Banco ' + 'ABCD'[bank] + ': ' + BH.ROOTS[o.root] + ' ' + BH.SCALES[o.scale].name.toLowerCase() + ' ✓';
+};
+try { const bc = new BroadcastChannel('sh-tunerhead'); bc.onmessage = () => thShow(); } catch (e) {}
+window.addEventListener('storage', e => { if (e.key === 'sh.tunerhead.escala') thShow(); });
+thShow();
 BH.ready().then(() => step('motor compilado')).catch(e => reportError('motor', e));
 try { if (window.SH && SH.ui && SH.ui.menu) {} } catch (e) {}
 window.BassHeadApp = { get banks() { return banks; }, get presetOf() { return presetOf; }, get bank() { return bank; }, showBank, setParam, bakeBank, stateText, padDown, padUp, ensureAudio, get node() { return node; }, buildReport };

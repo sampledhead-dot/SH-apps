@@ -6,11 +6,21 @@
       "id": "basshead",
       "name": "BassHead",
       "icon": "basshead",
-      "file": "BassHead-1.0.0-melodee.zip",
-      "v": "1.0.0",
-      "size": 123705,
+      "file": "BassHead-1.1.0-melodee.zip",
+      "v": "1.1.0",
+      "size": 579260,
       "kind": "Instrumento",
-      "desc": "Cuatro bajos redondos en los pads, en la escala que elijas."
+      "desc": "Cuatro bajos redondos en los pads, en la escala que elijas (o la que detecte TunerHead)."
+    },
+    {
+      "id": "tunerhead",
+      "name": "TunerHead",
+      "icon": "tuner",
+      "file": "TunerHead-1.0.0-melodee.zip",
+      "v": "1.0.0",
+      "size": 632771,
+      "kind": "Efecto",
+      "desc": "Afinador y detector de nota, acorde y escala; guarda la escala para BassHead."
     },
     {
       "id": "scratchhead",

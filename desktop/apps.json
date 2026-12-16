@@ -1,5 +1,5 @@
 {
-  "wrapperVersion": "26.12.62",
+  "wrapperVersion": "26.12.63",
   "electronVersion": "45.3.4",
   "electronVersionMac": "43.8.12",
   "apps": [
@@ -89,12 +89,12 @@
     },
     {
       "id": "tuner",
-      "name": "SampledHead Tuner",
-      "productName": "SampledHead Tuner",
+      "name": "TunerHead",
+      "productName": "TunerHead",
       "repo": "Sampledhead-tuner",
       "color": "#111111",
       "exclude": [],
-      "desc": "Afinador y detector de acordes.",
+      "desc": "Afinador y detector de nota, acorde y escala (antes SampledHead Tuner).",
       "platforms": [
         "windows",
         "mac",
@@ -207,7 +207,7 @@
       ]
     }
   ],
-  "suiteVersion": "26.12.62",
+  "suiteVersion": "26.12.63",
   "plugins": [
     {
       "id": "fuzzhead-vst",
@@ -227,11 +227,11 @@
     },
     {
       "id": "tuner-vst",
-      "name": "SampledHead Tuner (VST3/AU)",
+      "name": "TunerHead (VST3/AU)",
       "repo": "Sampledhead-tuner",
       "app": "tuner",
-      "bundle": "SampledHead Tuner",
-      "desc": "El afinador dentro de tu DAW."
+      "bundle": "TunerHead",
+      "desc": "Afinador, nota, acorde y escala dentro de tu DAW."
     },
     {
       "id": "glitchhead-vst",

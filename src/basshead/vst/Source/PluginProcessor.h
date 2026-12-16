@@ -9,7 +9,7 @@
 class BassHeadProcessor : public juce::AudioProcessor
 {
 public:
-    static constexpr const char* kVersion = "1.0.0";   // igual que VERSION en CMakeLists.txt
+    static constexpr const char* kVersion = "1.1.0";   // igual que VERSION en CMakeLists.txt
     static constexpr int kNumParams = bh::NBANKS * bh::NP_BANK;
 
     BassHeadProcessor();
@@ -52,6 +52,9 @@ public:
     juce::AudioProcessorValueTreeState apvts;
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     std::string stateText() const;                              // el estado en texto (lo mismo que guarda Melodee)
+    // 1.1: la escala que guardó TunerHead (VST) en Documentos/SampledHead/tunerhead-escala.txt pasa al banco
+    static juce::File tunerScaleFile() { return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("SampledHead").getChildFile ("tunerhead-escala.txt"); }
+    bool takeTunerScale (int bank, juce::String& message);
 
 private:
     void handleMidi (const juce::MidiMessage&);

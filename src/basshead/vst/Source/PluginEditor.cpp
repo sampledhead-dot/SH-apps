@@ -121,6 +121,13 @@ BassHeadEditor::BassHeadEditor (BassHeadProcessor& p) : AudioProcessorEditor (&p
     presetLabel.setFont (juce::FontOptions (12.0f, juce::Font::bold));
     presetLabel.setColour (juce::Label::textColourId, bhcol::muted);
     addAndMakeVisible (presetLabel);
+    tunerB.setTooltip (juce::String::fromUTF8 (u8"La raíz, la escala y la octava que guardó TunerHead (modo Escala) pasan al banco que ves"));
+    tunerB.onClick = [this]
+    {
+        juce::String msg; proc.takeTunerScale (bank, msg); repaint();
+        juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::InfoIcon).withTitle ("BassHead").withMessage (msg).withButton ("Aceptar", 1).withAssociatedComponent (this), nullptr);
+    };
+    addAndMakeVisible (tunerB);
     addChildComponent (update);
     showBank (juce::jlimit (0, NBANKS - 1, proc.viewBank.load()));
     setSize (980, 600);
@@ -171,6 +178,8 @@ void BassHeadEditor::resized()
     top.removeFromLeft (20);
     presetLabel.setBounds (top.removeFromLeft (58).withSizeKeepingCentre (58, 24));
     presetBox.setBounds (top.removeFromLeft (230).withSizeKeepingCentre (230, 30));
+    top.removeFromLeft (12);
+    tunerB.setBounds (top.removeFromLeft (210).withSizeKeepingCentre (210, 30));
     if (update.isVisible()) { update.setBounds (r.removeFromBottom (36)); r.removeFromBottom (6); }
     r.removeFromTop (12);
     auto left = r.removeFromLeft (400);
