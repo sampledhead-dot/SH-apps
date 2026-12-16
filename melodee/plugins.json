@@ -6,9 +6,9 @@
       "id": "basshead",
       "name": "BassHead",
       "icon": "basshead",
-      "file": "BassHead-1.1.0-melodee.zip",
-      "v": "1.1.0",
-      "size": 579260,
+      "file": "BassHead-1.1.1-melodee.zip",
+      "v": "1.1.1",
+      "size": 579498,
       "kind": "Instrumento",
       "desc": "Cuatro bajos redondos en los pads, en la escala que elijas (o la que detecte TunerHead)."
     },

@@ -52,7 +52,7 @@ Bajos profundos sin sub potente, que no suenen a sintetizador.
 - Pantalla (Sample Plugin SDK, `sample.screen/1`): banco que se ve (`frame->bank`, A–D), preset, escala, 16 pads con su nota
   (pad 1 abajo a la izquierda; raíz resaltada; el que suena en el color del banco), página de K1–K3 (SONIDO, NOTAS, TOCAR,
   SATURACION, WAH, SALIDA) con la marca del potenciómetro si no ha llegado. − / + páginas, rueda = preset, pulsar = cargarlo.
-  Luces de los pads (`pads()`): raíz encendida, resto tenue, el que suena en blanco. Colores de banco: naranja SH, turquesa, violeta, amarillo.
+  Luces de los pads (`pads()`): raíz en el color del banco, resto en blanco tenue, el que suena en blanco (1.1.1). Colores de banco: naranja SH, turquesa, violeta, amarillo.
 - `build.sh`: `aarch64-linux-gnu-g++` (paquete de Ubuntu), libstdc++/libgcc estáticas, comprueba glibc ≤ 2.38. `test/host.cpp`:
   host de prueba (notas MIDI, transporte, estado, que suene en los 4 bancos): pasa en x86 y en aarch64 con qemu.
   Pantalla comprobada con `sample-preview` del SDK.
@@ -92,6 +92,12 @@ Bajos profundos sin sub potente, que no suenen a sintetizador.
 
 ## SampledHead App (26.12.57)
 - BassHead es el bajo de serie (`BP.bh`); los presets clásicos y los bajos reales siguen. Ver la hoja de SampledHead App.
+
+## 1.1.1 (16-12-2026) — luces de los pads (Melodee)
+- Petición del usuario: «que en los pads la nota raíz saliera iluminada de otro color distinto, como sale en el dibujo de la app en la pantalla».
+- `sendPads`: la raíz (y sus octavas, `i % L == 0`) en el color del banco; las demás notas 0x262626 (blanco tenue); la que suena 0xffffff.
+  Antes todas en el color del banco (raíz al 90 %, resto al 22 %) y en los pads apenas se distinguían. La pantalla, igual (la que
+  suena en blanco, la raíz en el color del banco con el texto oscuro). Prueba `test/escala_tunerhead.cpp` (lee las luces). Sin probar en la MPC.
 
 ## 1.1.0 (16-12-2026) — la escala de TunerHead
 - Petición del usuario: poder poner en BassHead la nota y la escala que detecta TunerHead (antes SampledHead Tuner).

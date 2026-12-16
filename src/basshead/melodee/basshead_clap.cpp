@@ -253,7 +253,9 @@ void sendPads(Plug* s, int bank) {
   int sc = (int)(s->get(bank, P_SCALE) + .5f), L = scaleLen(sc < 0 ? 0 : sc % NSCALES);
   for (int i = 0; i < 16; i++) {
     bool root = (i % L) == 0;
-    col[i] = (snd == bank * 16 + i) ? 0xffffff : dim(c, root ? 0.9f : 0.22f);
+    // 1.1.1 (petición del usuario): como en el dibujo de la pantalla, la raíz en el color del banco y las demás notas en
+    // blanco tenue (antes todas del color del banco, la raíz más fuerte: en los pads apenas se distinguía); la que suena, blanca
+    col[i] = (snd == bank * 16 + i) ? 0xffffff : (root ? c : 0x262626);
   }
   if (bank == s->lastLitBank && snd == s->lastLit && !memcmp(col, s->lastPads, sizeof col)) return;
   memcpy(s->lastPads, col, sizeof col); s->lastLit = snd; s->lastLitBank = bank;
@@ -283,9 +285,9 @@ bool scr_draw(const void* plugin, const sample_screen_frame_t* f) {
   for (int i = 0; i < 16; i++) {
     int col = i % 4, row = 3 - i / 4, x = gx + col * cw, y = gy + row * ch;
     bool on = snd == bank * 16 + i, isRoot = (i % L) == 0;
-    C.fill(x, y, cw - 3, ch - 3, on ? bc : (isRoot ? dim(bc, 0.45f) : 0x24262b));
+    C.fill(x, y, cw - 3, ch - 3, on ? 0xffffff : (isRoot ? bc : 0x24262b));   // 1.1.1: los mismos colores que las luces de los pads
     char nb[16]; noteName(padNote(sc % NSCALES, root % 12, oc, i), nb);
-    C.text(x + (cw - 3 - Canvas::width(nb, 1)) / 2, y + (ch - 3) / 2 - 3, nb, on ? BG : FG, 1);
+    C.text(x + (cw - 3 - Canvas::width(nb, 1)) / 2, y + (ch - 3) / 2 - 3, nb, (on || isRoot) ? BG : FG, 1);
   }
   // página de mandos
   int rx = gx + 4 * cw + 8, rw = C.w - rx - 4;
@@ -371,7 +373,7 @@ void p_main(const clap_plugin_t*) {}
 
 const char* FEATURES[] = {CLAP_PLUGIN_FEATURE_INSTRUMENT, CLAP_PLUGIN_FEATURE_SYNTHESIZER, CLAP_PLUGIN_FEATURE_MONO, nullptr};
 const clap_plugin_descriptor_t DESC = {CLAP_VERSION_INIT, "com.sampledhead.basshead", "BassHead", "SampledHead",
-  "https://sampledhead-dot.github.io/SH-apps/", "", "", "1.1.0", "Bajos redondos para hip hop, trip hop y nu soul", FEATURES};
+  "https://sampledhead-dot.github.io/SH-apps/", "", "", "1.1.1", "Bajos redondos para hip hop, trip hop y nu soul", FEATURES};
 
 const clap_plugin_t* create(const clap_plugin_factory_t*, const clap_host_t* host, const char* id) {
   if (strcmp(id, DESC.id)) return nullptr;
