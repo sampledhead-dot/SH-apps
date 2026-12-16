@@ -16,9 +16,9 @@
       "id": "scratchhead",
       "name": "ScratchHead",
       "icon": "scratchhead",
-      "file": "ScratchHead-1.2.0-melodee.zip",
-      "v": "1.2.0",
-      "size": 40993107,
+      "file": "ScratchHead-1.3.0-melodee.zip",
+      "v": "1.3.0",
+      "size": 40993532,
       "kind": "Instrumento",
       "desc": "Scratch de vinilo con el fader de la MPC."
     },
