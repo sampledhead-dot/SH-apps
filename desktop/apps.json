@@ -1,5 +1,5 @@
 {
-  "wrapperVersion": "26.12.70",
+  "wrapperVersion": "26.12.71",
   "electronVersion": "45.3.4",
   "electronVersionMac": "43.8.12",
   "apps": [
@@ -205,9 +205,26 @@
         "mac",
         "android"
       ]
+    },
+    {
+      "id": "darkhead",
+      "name": "DarkHead",
+      "productName": "DarkHead",
+      "repo": "darkhead",
+      "color": "#0d0c0f",
+      "exclude": [
+        "tools",
+        "darkhead-standalone.html"
+      ],
+      "desc": "Canciones de post-punk, dark wave, goth, EBM y punk por escenas y clips, con la batería de Bedroom Drummer.",
+      "platforms": [
+        "windows",
+        "mac",
+        "android"
+      ]
     }
   ],
-  "suiteVersion": "26.12.70",
+  "suiteVersion": "26.12.71",
   "plugins": [
     {
       "id": "fuzzhead-vst",

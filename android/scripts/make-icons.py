@@ -33,6 +33,7 @@ AJUSTE = {
     'pockethead': {'dp': 72, 'fondo': '#D9600B'},
     'splive': {'dp': 72, 'fondo': '#D9600B'}, 'mpchead': {'dp': 72, 'fondo': '#D9600B'},
     'glitchhead': {'dp': 68, 'fondo': 'borde'},
+    'darkhead': {'dp': 72, 'fondo': '#D9600B'},
     'suite':     {'dp': 96, 'fondo': 'borde', 'src': 'icon-512.png'},   # app única SampledHead (Android): el icono del portal
 }
 DENS = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}

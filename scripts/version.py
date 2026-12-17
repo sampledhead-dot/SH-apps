@@ -54,9 +54,9 @@ RULES = [
     ('poppads', 'sw.js', r"'poppads-v" + V + "'"),
     ('SH-apps', 'app.js', r'const VERSION = "v' + V + '"'),
     ('SH-apps', 'sw.js', r"sampledhead-portal-v" + V),
-    ('SH-apps', 'darkhead/darkhead.js', r"const VERSION = '" + V + "'"),
+    ('darkhead', 'darkhead.js', r"const VERSION = '" + V + "'"),
 ]
-BUILD = {'FuzzHead': ['node', 'build_web.js'], 'GlitchHead': ['node', 'build_web.js'], 'SH-apps': ['python3', 'scripts/build_standalone.py']}
+BUILD = {'FuzzHead': ['node', 'build_web.js'], 'GlitchHead': ['node', 'build_web.js'], 'SH-apps': ['python3', 'scripts/build_standalone.py'], 'darkhead': ['python3', 'tools/build_standalone.py']}
 
 
 def current():
