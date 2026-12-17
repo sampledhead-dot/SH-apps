@@ -122,6 +122,7 @@ grabado y presets para funk, soul, jazz, nu soul, post punk y otros.
   aarch64 con qemu, captura). `melodee/LEEME.txt` (el del zip) ya está en el repositorio.
 - **VST 1.2.0**: `juce_add_binary_data(BassHeadBajos …)` → `BinaryData::bassheadbajos_bin`, carga una vez (`std::call_once`).
   Presets en dos grupos en el desplegable. Pruebas en `tests/TestMain.cpp` (sección «Bajo real»).
+  CI 26.12.68 bien (pruebas Linux, Windows y Mac universal): release `basshead-vst-v1.2.0`; respaldo del portal actualizado.
 - **Web 1.2.0**: `basshead-bajos.js` (base64) junto a `basshead.js`; `BH.ready()` lo carga (si no está, prueba el del
   portal, `BH.BAJOS_URL`); cada motor lo copia a su memoria WebAssembly (`bajosBuf`/`bajosLoad`, búfer de 5 MB) y el
   AudioWorklet lo recibe en `processorOptions.bajos`. `basshead-standalone.html` lo lleva dentro (5,5 MB). Selector de
