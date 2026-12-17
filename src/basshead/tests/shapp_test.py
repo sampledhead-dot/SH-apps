@@ -2,7 +2,7 @@
 offline con BassHead), los presets clásicos siguen (sintetizador), un kit antiguo (bh:null) sigue con el sintetizador."""
 import http.server, threading, functools, os
 from playwright.sync_api import sync_playwright
-ROOT = "/home/claude/sampledhead-app"
+ROOT = os.environ.get("SHAPP", "/home/claude/vr/sampledhead-app")
 H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
 class Q(H.func):
     def log_message(self, *a): pass
@@ -19,7 +19,7 @@ with sync_playwright() as pw:
         r = pg.evaluate("""async () => ({ bh: !!BP.bh, k: BP.bh && BP.bh.k, mode: document.getElementById('basspanel').classList.contains('bhm'),
             btns: document.querySelectorAll('#bbh button').length, on: [...document.querySelectorAll('#bbh button.on')].map(b => b.textContent) })""")
         print("== %dx%d ==" % (W, Hh))
-        check(r["bh"] and r["k"] == 0 and r["mode"] and r["btns"] == 12 and r["on"] == ["Moog redondo"], "BassHead de serie (Moog redondo), 12 presets: %s" % r)
+        check(r["bh"] and r["k"] == 0 and r["mode"] and r["btns"] == 34 and r["on"] == ["Moog redondo"], "BassHead de serie (Moog redondo), 34 presets: %s" % r)
         if W == 1280:
             # tiempo real: tocar el pad 1 del bajo y medir en el analizador del osciloscopio
             pk = pg.evaluate("""async () => { await ctx.resume(); bHit(0); await new Promise(r => setTimeout(r, 450)); const d = new Float32Array(2048); bAn.getFloatTimeDomainData(d); bRel(0);

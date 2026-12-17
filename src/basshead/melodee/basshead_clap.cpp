@@ -10,6 +10,12 @@
 #include "third_party/clap/clap.h"
 #include "third_party/sample_screen.h"
 #include "cardpaths.h"
+
+// 1.2.0: el paquete de bajo real (core/bajos/basshead-bajos.bin, ~4 MB) va dentro del .clap: nada que copiar aparte a la
+// tarjeta. build.sh pasa la carpeta al ensamblador (-Wa,-I../core/bajos).
+__asm__(".section .rodata\n.balign 16\n.global bh_bajos_start\n.hidden bh_bajos_start\nbh_bajos_start:\n"
+        ".incbin \"basshead-bajos.bin\"\n.global bh_bajos_end\n.hidden bh_bajos_end\nbh_bajos_end:\n.previous\n");
+extern "C" const uint8_t bh_bajos_start[], bh_bajos_end[];
 #include <chrono>
 #include <fstream>
 #include <sstream>
@@ -373,7 +379,7 @@ void p_main(const clap_plugin_t*) {}
 
 const char* FEATURES[] = {CLAP_PLUGIN_FEATURE_INSTRUMENT, CLAP_PLUGIN_FEATURE_SYNTHESIZER, CLAP_PLUGIN_FEATURE_MONO, nullptr};
 const clap_plugin_descriptor_t DESC = {CLAP_VERSION_INIT, "com.sampledhead.basshead", "BassHead", "SampledHead",
-  "https://sampledhead-dot.github.io/SH-apps/", "", "", "1.1.1", "Bajos redondos para hip hop, trip hop y nu soul", FEATURES};
+  "https://sampledhead-dot.github.io/SH-apps/", "", "", "1.2.0", "Bajos redondos y bajo real para hip hop, funk, soul, jazz, nu soul y post punk", FEATURES};
 
 const clap_plugin_t* create(const clap_plugin_factory_t*, const clap_host_t* host, const char* id) {
   if (strcmp(id, DESC.id)) return nullptr;
@@ -384,7 +390,11 @@ const clap_plugin_t* create(const clap_plugin_factory_t*, const clap_host_t* hos
 uint32_t f_count(const clap_plugin_factory_t*) { return 1; }
 const clap_plugin_descriptor_t* f_desc(const clap_plugin_factory_t*, uint32_t i) { return i ? nullptr : &DESC; }
 const clap_plugin_factory_t FACTORY = {f_count, f_desc, create};
-bool e_init(const char* path) { gPath() = path ? path : ""; return true; }
+bool e_init(const char* path) {
+  gPath() = path ? path : "";
+  bh::loadBajos(bh_bajos_start, (uint32_t)(bh_bajos_end - bh_bajos_start));   // 1.2.0: bajo real (va dentro del .clap)
+  return true;
+}
 void e_deinit() {}
 const void* e_factory(const char* id) { return !strcmp(id, CLAP_PLUGIN_FACTORY_ID) ? &FACTORY : nullptr; }
 

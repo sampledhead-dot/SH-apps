@@ -1,0 +1,73 @@
+BassHead 1.2.0 para Melodee (MPC Sample) — Sampled Head
+Generador de bajos para hip hop, funk, soul, jazz, nu soul y post punk: bajos sintetizados redondos y bajo eléctrico
+real grabado (1.2.0). Un bajo en cada banco de pads, con sus 16 notas repartidas en la escala que elijas.
+
+INSTALAR
+1. Copia el zip tal cual (sin descomprimir) en la tarjeta: Melodee/Plugins/
+2. Reinicia la MPC Sample.
+
+USAR (es un INSTRUMENTO)
+1. Crea una pista de plugin y elige BassHead.
+2. Pon los pads en modo Drums: en Keys, K3 hasta la última opción (DRUMS). Así cada pad toca su nota:
+   A01–A16 = bajo A, B01–B16 = bajo B, C01–C16 = bajo C y D01–D16 = bajo D (PAD BANK cambia de banco).
+3. El pad 1 (abajo a la izquierda) es la raíz y los demás suben por la escala. Los pads con la raíz se encienden en el
+   color del banco; los demás, en blanco tenue.
+4. Es MONO: un pad corta al que sonaba.
+
+BAJOS DE SERIE
+ A  Moog redondo   (menor pentatónica, Mi)
+ B  Rhodes grave   (dórica, La)
+ C  Reese oscuro   (menor, Mi)
+ D  FM eléctrico   (menor pentatónica, Re)
+34 presets. Sintetizados (12): Moog redondo, Moog G-funk, Moog seco, Rhodes grave, Rhodes con wah, Rhodes sucio,
+Reese oscuro, Reese wah al tempo, Reese corto, FM eléctrico, FM con pegada, FM suave.
+Bajo real (22, 1.2.0):
+ HIP HOP ... HH dedo boom bap · HH lo-fi · HH sub redondo · HH apagado seco
+ FUNK ...... Funk slap y pop · Funk solo slap · Funk pua con wah · Funk dedo
+ SOUL ...... Soul Motown · Soul Stax · Soul apagado
+ JAZZ ...... Jazz dedo · Jazz fusion
+ NU SOUL ... Nu soul profundo · Nu soul apagado
+ POST PUNK . Post punk pua · Post punk fuzz · Post punk corcheas
+ OTROS ..... Dub profundo · Trip hop · Disco octavas · Rock medio
+
+PANTALLA (Stage › PANEL)
+- RUEDA = elegir preset del banco que ves · PULSAR = cargarlo (no cambia la escala, la raíz ni la octava).
+- − / + = páginas de mandos · K1–K3 = los mandos de la página.
+ 1 SONIDO ...... Bajo (Moog, Rhodes, Reese, FM y los 9 reales) · Tono · Carácter
+ 2 NOTAS ....... Escala · Raíz · Octava
+                 PUSH en esta página = TOMAR LA ESCALA DE TUNERHEAD (1.1): la raíz, la escala y la octava que guardó
+                 TunerHead (modo ESCALA, PUSH) pasan al banco que ves.
+ 3 TOCAR ....... Modo (One shot = suena entera / Gate = mientras pulsas) · Decay · Glide
+ 4 SATURACION .. Saturación · Tipo (cinta, válvula, fuzz) · Compresión
+ 5 WAH ......... Wah (off, envolvente que se abre en cada nota, LFO al tempo) · Ritmo (1/1 … 1/16T, 1/4.) · Profundidad
+ 6 SALIDA ...... Sub (cuánto grave profundo se deja: 0 corta en 70 Hz, 100 % en 28 Hz) · Resonancia del wah · Volumen
+Cada banco guarda sus propios ajustes. Todos los parámetros están también en Stage › EDIT.
+
+ESCALAS: menor pentatónica, menor, dórica, blues, mayor pentatónica, mayor, mixolidia, menor armónica, frigia, cromática.
+
+El wah al tempo sigue el tempo y la posición de Melodee cuando está en marcha (PLAY); parado va solo a su tempo.
+También hay versión VST3/AU para el ordenador (mismo sonido y ajustes: un proyecto de Melodee pasado a Ableton con MPC-Head
+abre con el plugin y sus ajustes), versión web y BassHead dentro de SampledHead App (portal de Sampled Head).
+
+NOVEDAD 1.1.0 — CON TUNERHEAD
+1. Pon TunerHead (efecto) en la pista de la canción o del sample, preset «Escala de la canción». Deja sonar unos segundos.
+2. En TunerHead pulsa PUSH: guarda la escala en la tarjeta (Melodee/SampledHead/tunerhead-escala.txt).
+3. En BassHead, página 2 NOTAS, pulsa PUSH: «BANCO A: G MENOR PENTATONICA».
+También vale el .txt que da TunerHead web (pestaña Escala › Archivo para la MPC) copiado a Melodee/SampledHead/.
+Sin probar en la MPC.
+
+NOVEDAD 1.1.1 — LUCES DE LOS PADS
+Como en el dibujo de la pantalla: la raíz (y sus octavas) se enciende en el color del banco, las demás notas en blanco
+tenue y la que suena en blanco. Sin probar en la MPC.
+
+NOVEDAD 1.2.0 — BAJO REAL
+Nueve bajos eléctricos grabados (muestras de OMB2, de Samsara Cycle Audio), dentro del plugin (no hay que copiar nada
+más): Dedo, Pua, Pua corta, Pua brillante, Medio, Apagado (palm mute), Sub redondo, Sub apagado y Slap y pop.
+Cada nota sale de la muestra más cercana, con varias tomas que se alternan para que no suene igual dos veces.
+- Tono = brillo (de muy apagado a abierto). Las notas flojas suenan más oscuras.
+- Decay = cuánto dura la nota (al máximo, entera). En Gate dura mientras pulsas y el dedo la apaga al soltar.
+- Carácter = pegada del ataque, de suave a marcada.
+- Slap y pop: con Carácter a partir del 50 %, los pads de la segunda octava del banco (los de encima del segundo pad de
+  raíz) hacen pop; el resto, slap con el pulgar.
+Sirven la saturación, la compresión, el wah, el glide y el Sub como en los sintetizados.
+Sin probar en la MPC (probado en el ordenador y en un emulador del procesador de la MPC).

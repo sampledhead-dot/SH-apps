@@ -1,6 +1,7 @@
 BassHead — instrumento VST3 / AU / Standalone (Sampled Head)
 ============================================================
-Generador de bajos redondos para hip hop, trip hop y nu soul: profundos, sin un sub que lo tape todo.
+Generador de bajos para hip hop, funk, soul, jazz, nu soul y post punk: bajos sintetizados redondos y, desde la 1.2.0,
+bajo eléctrico real grabado.
 Es el mismo BassHead de la MPC Sample (Melodee): mismo sonido, mismos ajustes. Un proyecto de Melodee pasado a
 Ableton con MPC-Head abre con este plugin y con todos los ajustes que tenías en la MPC.
 
@@ -18,12 +19,17 @@ INSTALAR
 Abre de nuevo el DAW para que lo detecte (en Ableton: Instrumentos › Plug-ins › Sampled Head › BassHead).
 
 USAR
-- Cuatro bajos, uno por banco: A Moog, B Rhodes, C Reese y D FM. Cada banco tiene 16 pads con las notas de su escala.
+- Un bajo por banco (de serie A Moog, B Rhodes, C Reese y D FM). Cada banco tiene 16 pads con las notas de su escala.
+- BAJO REAL (1.2.0): nueve bajos eléctricos grabados (muestras de OMB2, de Samsara Cycle Audio): Dedo, Púa, Púa corta,
+  Púa brillante, Medio, Apagado (palm mute), Sub redondo, Sub apagado y Slap y pop. Van dentro del plugin.
+  Tono = brillo · Decay = acorta la nota · Carácter = pegada. En Slap y pop, con Carácter a partir del 50 %, los pads
+  de la segunda octava del banco hacen pop (el pulgar abajo, el pop arriba).
 - Las notas MIDI son las de los pads de la MPC y de un Drum Rack: 36–51 = A01–A16 (C1–D#2), 52–67 = B01–B16,
   68–83 = C01–C16 y 84–99 = D01–D16. Pad 1 = la raíz, y sube por la escala.
 - Es MONO: una nota corta a la anterior. Con GLIDE, la nota siguiente del mismo banco se desliza.
 - En la ventana: las pestañas A–D eligen qué banco ves (y a cuál van los presets); los pads se pueden tocar con el ratón.
-- PRESET: 12 sonidos (3 por bajo). Cargar un preset no cambia la escala, la raíz ni la octava.
+- PRESET: 34 sonidos: 12 sintetizados y 22 de bajo real por estilos (hip hop, funk, soul, jazz, nu soul, post punk,
+  dub, trip hop, disco y rock). Cargar un preset no cambia la escala, la raíz ni la octava.
 - Cajas de mandos (las mismas páginas que en la pantalla de la MPC):
    SONIDO ...... Bajo · Tono · Carácter
    NOTAS ....... Escala · Raíz · Octava

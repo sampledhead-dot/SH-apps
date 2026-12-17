@@ -100,6 +100,29 @@ int main()
         CHECK (p.presetOf[3] == 10 && p.getProgramName (10) == "FM con pegada", "programas del anfitrión → banco que se ve");
     }
 
+    std::cout << "Bajo real (1.2.0)\n";
+    {
+        CHECK (bh::realBass().ok == 1, "paquete de bajo real cargado (datos binarios)");
+        bool all = true;
+        for (int k = 12; k < bh::NPRESETS; ++k)
+        {
+            p.loadPreset (0, k);
+            auto L = play (p, 36, 0.4, 0.7);
+            bool finite = true; for (auto v : L) finite &= std::isfinite (v);
+            const float pk = peak (L);
+            if (! (finite && pk > 0.05f && pk <= 1.0001f)) { all = false; std::cout << "  MAL: " << bh::PRESETS[k].name << " pico " << pk << "\n"; }
+        }
+        CHECK (all, "los 22 presets de bajo real suenan (pico entre 0,05 y 1)");
+        p.loadPreset (0, 23);   // Jazz dedo
+        auto L = play (p, 36, 0.8, 1.0);
+        const int note = bh::padNote ((int) std::lround (p.get (0, bh::P_SCALE)), (int) std::lround (p.get (0, bh::P_ROOT)), (int) std::lround (p.get (0, bh::P_OCT)), 0);
+        const double f0 = 440.0 * std::pow (2.0, (note - 69) / 12.0), f = zcHz (L, 4800, 28800);
+        std::cout << "  Jazz dedo: ~" << (int) f << " Hz (nota " << (int) f0 << " Hz)\n";
+        CHECK (f > f0 * 0.8 && f < f0 * 2.3, "bajo real afinado en la raíz");
+        CHECK (bassHeadValueText (bh::P_MODEL, (float) bh::SLAP) == "Slap y pop", "nombre del bajo real");
+        p.loadPreset (0, 0);
+    }
+
     std::cout << "Rendimiento\n";
     {
         const auto t0 = std::chrono::steady_clock::now();

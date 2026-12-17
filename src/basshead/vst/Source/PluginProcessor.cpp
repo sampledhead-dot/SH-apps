@@ -1,5 +1,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "BinaryData.h"
+#include <mutex>
 
 using namespace bh;
 
@@ -60,6 +62,9 @@ BassHeadProcessor::BassHeadProcessor()
     : AudioProcessor (BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       apvts (*this, nullptr, "BASSHEAD", createLayout())
 {
+    // 1.2.0: el bajo real va en los datos binarios del plugin; se carga una vez para todas las instancias
+    static std::once_flag once;
+    std::call_once (once, [] { bh::loadBajos ((const uint8_t*) BinaryData::bassheadbajos_bin, (uint32_t) BinaryData::bassheadbajos_binSize); });
     for (int b = 0; b < NBANKS; ++b)
         for (int i = 0; i < NP_BANK; ++i)
             params[(size_t) (b * NP_BANK + i)] = apvts.getParameter (paramId (b, i));

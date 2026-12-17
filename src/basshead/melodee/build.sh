@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 OUT=${OUT:-build}; mkdir -p "$OUT"
 CXX=${CXX:-aarch64-linux-gnu-g++}
-$CXX -std=c++17 -O2 -ffast-math -shared -fPIC -fvisibility=hidden -static-libstdc++ -static-libgcc basshead_clap.cpp -o "$OUT/BassHead.clap"
+$CXX -std=c++17 -O2 -ffast-math -Wa,-I../core/bajos -shared -fPIC -fvisibility=hidden -static-libstdc++ -static-libgcc basshead_clap.cpp -o "$OUT/BassHead.clap"
 aarch64-linux-gnu-strip "$OUT/BassHead.clap" 2>/dev/null || true
 MAXG=$(aarch64-linux-gnu-objdump -T "$OUT/BassHead.clap" | grep -o 'GLIBC_[0-9.]*' | sort -t. -k2 -n -u | tail -1)
 echo "glibc máxima: $MAXG"

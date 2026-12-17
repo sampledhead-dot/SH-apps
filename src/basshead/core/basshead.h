@@ -109,10 +109,60 @@ static inline int padNote(int sc, int root, int octave, int pad) {   // pad 0 = 
   return 12 * (octave + 1) + root + 12 * (pad / L) + SCALE_STEPS[sc][pad % L];
 }
 
+// 0–3 sintetizados; desde 4 (1.2.0, 17-12-2026), bajo eléctrico real grabado (muestras de OMB2, Samsara Cycle Audio; recurso
+// común de Sampled Head, ficha claude/RECURSO_Bajo_real_OMB2.md). Solo se añaden al final: el estado guarda el número.
+enum Model { MOOG = 0, RHODES, REESE, FM, DEDO, PUA, PUA_CORTA, PUA_BRILLO, MEDIO, APAGADO, SUBR, SUB_APAGADO, SLAP, NMODELS };
+static const int FIRST_REAL = DEDO;
+[[maybe_unused]] static const char* MODEL_NAMES[NMODELS] = {"Moog", "Rhodes", "Reese", "FM", "Dedo", "Pua", "Pua corta", "Pua brillante",
+                                                            "Medio", "Apagado", "Sub redondo", "Sub apagado", "Slap y pop"};
+static inline bool isReal(int m) { return m >= FIRST_REAL && m < NMODELS; }
+
+// ------------------------------------------------------------------ bajo real: muestras (paquete basshead-bajos.bin)
+// Lo genera core/bajos/build_bajos.py. Cada plataforma lo carga una vez (Melodee lo lleva dentro del .clap, el VST en sus
+// datos binarios, la web en basshead-bajos.js) y llama a loadBajos(); los datos se usan en su sitio (no se copian).
+struct RBZone { float root; int nv; const int16_t* v[4]; uint32_t len[4]; };
+struct RBInst { int nz; RBZone z[6]; };
+struct RealBass { int ok; float sr; RBInst inst[NMODELS]; RBInst pop; };
+inline RealBass& realBass() { static RealBass rb; return rb; }    // una sola para todo el programa; sin constructor (también en WebAssembly)
+static inline uint32_t rd32(const uint8_t* p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
+static inline float rdf(const uint8_t* p) { union { uint32_t u; float f; } c; c.u = rd32(p); return c.f; }
+// devuelve el número de instrumentos cargados (0 si el paquete no es válido)
+static inline int loadBajos(const uint8_t* b, uint32_t n) {
+  RealBass& R = realBass(); R.ok = 0;
+  if (!b || n < 12 || b[0] != 'B' || b[1] != 'H' || b[2] != 'B' || b[3] != '1') return 0;
+  uint32_t sr = rd32(b + 4), ni = rd32(b + 8), p = 12; int cnt = 0;
+  RBInst tmp[NMODELS + 1]; uint32_t offs[NMODELS + 1][6][4];
+  for (int i = 0; i <= NMODELS; i++) tmp[i].nz = 0;
+  for (uint32_t i = 0; i < ni; i++) {
+    if (p + 8 > n) return 0;
+    uint32_t model = rd32(b + p), nz = rd32(b + p + 4); p += 8;
+    int slot = model == 100 ? NMODELS : (model < (uint32_t)NMODELS ? (int)model : -1);
+    for (uint32_t z = 0; z < nz; z++) {
+      if (p + 8 > n) return 0;
+      float root = rdf(b + p); uint32_t nv = rd32(b + p + 4); p += 8;
+      for (uint32_t k = 0; k < nv; k++) {
+        if (p + 8 > n) return 0;
+        uint32_t off = rd32(b + p), len = rd32(b + p + 4); p += 8;
+        if (slot >= 0 && z < 6 && k < 4) { RBZone& Z = tmp[slot].z[z]; Z.root = root; Z.nv = (int)(nv < 4 ? nv : 4); Z.len[k] = len; offs[slot][z][k] = off; }
+      }
+    }
+    if (slot >= 0) { tmp[slot].nz = (int)(nz < 6 ? nz : 6); cnt++; }
+  }
+  p = (p + 1) & ~1u;
+  const int16_t* data = (const int16_t*)(b + p); uint32_t total = (n - p) / 2;
+  for (int i = 0; i <= NMODELS; i++)
+    for (int z = 0; z < tmp[i].nz; z++)
+      for (int k = 0; k < tmp[i].z[z].nv; k++) {
+        if (offs[i][z][k] + tmp[i].z[z].len[k] > total) return 0;
+        tmp[i].z[z].v[k] = data + offs[i][z][k];
+      }
+  for (int i = 0; i < NMODELS; i++) R.inst[i] = tmp[i];
+  R.pop = tmp[NMODELS]; R.sr = (float)sr; R.ok = cnt > 0 ? 1 : 0;
+  return cnt;
+}
+
 // ------------------------------------------------------------------ parámetros
 static const int NBANKS = 4;
-enum Model { MOOG = 0, RHODES, REESE, FM, NMODELS };
-[[maybe_unused]] static const char* MODEL_NAMES[NMODELS] = {"Moog", "Rhodes", "Reese", "FM"};
 
 // Parámetros de un banco, en el orden fijo de las versiones (no reordenar nunca: solo añadir al final).
 enum P {
@@ -143,7 +193,7 @@ static const float WAHRATE_BEATS[9] = {4.f, 2.f, 1.f, 0.5f, 0.25f, 2.f / 3.f, 1.
 // ------------------------------------------------------------------ presets (solo el sonido: la escala, la raíz y la octava no cambian)
 struct Preset { const char* name; float v[NP_BANK]; };
 // orden: model, scale, root, oct, mode, tone, decay, char, sub, drive, sattype, comp, wah, wahrate, wahdepth, wahres, level, glide
-static const int NPRESETS = 12;
+static const int NPRESETS = 34;
 static const Preset PRESETS[NPRESETS] = {
   {"Moog redondo",     {MOOG,   0, 0, 0, 1, 0.35f, 0.60f, 0.45f, 0.40f, 0.25f, 1, 0.35f, 0, 3, 0.50f, 0.50f, 0.80f, 0.25f}},
   {"Moog G-funk",      {MOOG,   0, 0, 0, 1, 0.55f, 0.70f, 0.60f, 0.45f, 0.30f, 1, 0.40f, 0, 3, 0.50f, 0.50f, 0.80f, 0.45f}},
@@ -156,7 +206,31 @@ static const Preset PRESETS[NPRESETS] = {
   {"Reese corto",      {REESE,  0, 0, 0, 0, 0.35f, 0.35f, 0.30f, 0.30f, 0.30f, 2, 0.45f, 0, 3, 0.50f, 0.50f, 0.75f, 0.00f}},
   {"FM electrico",     {FM,     0, 0, 0, 1, 0.45f, 0.45f, 0.40f, 0.35f, 0.15f, 0, 0.35f, 0, 3, 0.50f, 0.50f, 0.80f, 0.00f}},
   {"FM con pegada",    {FM,     0, 0, 0, 0, 0.65f, 0.35f, 0.25f, 0.35f, 0.20f, 1, 0.45f, 0, 3, 0.50f, 0.50f, 0.80f, 0.00f}},
-  {"FM suave",         {FM,     0, 0, 0, 1, 0.25f, 0.65f, 0.50f, 0.40f, 0.10f, 0, 0.30f, 1, 3, 0.35f, 0.40f, 0.80f, 0.10f}}};
+  {"FM suave",         {FM,     0, 0, 0, 1, 0.25f, 0.65f, 0.50f, 0.40f, 0.10f, 0, 0.30f, 1, 3, 0.35f, 0.40f, 0.80f, 0.10f}},
+  // 1.2.0 (17-12-2026): bajo real (OMB2) por estilos — hip hop, funk, soul, jazz, nu soul, post punk y otros
+  {"HH dedo boom bap",    {DEDO, 0, 0, 0, 1, 0.45f, 0.55f, 0.55f, 0.55f, 0.25f, 0, 0.45f, 0, 3, 0.50f, 0.50f, 0.80f, 0.00f}},
+  {"HH lo-fi",            {DEDO, 0, 0, 0, 0, 0.30f, 0.45f, 0.45f, 0.50f, 0.45f, 0, 0.50f, 0, 3, 0.50f, 0.50f, 0.78f, 0.00f}},
+  {"HH sub redondo",      {SUBR, 0, 0, 0, 1, 0.35f, 0.70f, 0.50f, 0.70f, 0.20f, 1, 0.40f, 0, 3, 0.50f, 0.50f, 0.80f, 0.10f}},
+  {"HH apagado seco",     {APAGADO, 0, 0, 0, 0, 0.50f, 0.40f, 0.60f, 0.55f, 0.30f, 1, 0.45f, 0, 3, 0.50f, 0.50f, 0.80f, 0.00f}},
+  {"Funk slap y pop",     {SLAP, 0, 0, 0, 0, 0.80f, 0.55f, 0.75f, 0.50f, 0.30f, 0, 0.50f, 0, 3, 0.50f, 0.50f, 0.78f, 0.00f}},
+  {"Funk solo slap",      {SLAP, 0, 0, 0, 0, 0.75f, 0.50f, 0.30f, 0.50f, 0.30f, 0, 0.50f, 0, 3, 0.50f, 0.50f, 0.78f, 0.00f}},
+  {"Funk pua con wah",    {PUA_CORTA, 0, 0, 0, 0, 0.70f, 0.45f, 0.65f, 0.50f, 0.15f, 1, 0.50f, 1, 3, 0.70f, 0.65f, 0.80f, 0.00f}},
+  {"Funk dedo",           {DEDO, 0, 0, 0, 0, 0.62f, 0.35f, 0.75f, 0.50f, 0.15f, 1, 0.55f, 0, 3, 0.50f, 0.50f, 0.80f, 0.00f}},
+  {"Soul Motown",         {MEDIO, 0, 0, 0, 0, 0.30f, 0.45f, 0.60f, 0.55f, 0.20f, 1, 0.40f, 0, 3, 0.50f, 0.50f, 0.80f, 0.00f}},
+  {"Soul Stax",           {DEDO, 0, 0, 0, 1, 0.45f, 0.60f, 0.50f, 0.55f, 0.20f, 1, 0.40f, 0, 3, 0.50f, 0.50f, 0.80f, 0.00f}},
+  {"Soul apagado",        {APAGADO, 0, 0, 0, 0, 0.40f, 0.60f, 0.45f, 0.55f, 0.15f, 1, 0.35f, 0, 3, 0.50f, 0.50f, 0.80f, 0.00f}},
+  {"Jazz dedo",           {DEDO, 0, 0, 0, 1, 0.33f, 0.50f, 0.35f, 0.50f, 0.05f, 0, 0.25f, 0, 3, 0.50f, 0.50f, 0.80f, 0.08f}},
+  {"Jazz fusion",         {MEDIO, 0, 0, 0, 1, 0.72f, 0.75f, 0.55f, 0.50f, 0.10f, 1, 0.40f, 0, 3, 0.50f, 0.50f, 0.80f, 0.18f}},
+  {"Nu soul profundo",    {DEDO, 0, 0, 0, 1, 0.20f, 0.75f, 0.30f, 0.65f, 0.25f, 0, 0.35f, 0, 3, 0.50f, 0.50f, 0.80f, 0.22f}},
+  {"Nu soul apagado",     {SUB_APAGADO, 0, 0, 0, 0, 0.35f, 0.65f, 0.45f, 0.65f, 0.20f, 0, 0.40f, 0, 3, 0.50f, 0.50f, 0.80f, 0.00f}},
+  {"Post punk pua",       {PUA_BRILLO, 0, 0, 0, 1, 0.85f, 0.75f, 0.70f, 0.35f, 0.35f, 1, 0.50f, 0, 3, 0.50f, 0.50f, 0.78f, 0.00f}},
+  {"Post punk fuzz",      {PUA, 0, 0, 0, 1, 0.70f, 0.70f, 0.60f, 0.35f, 0.55f, 2, 0.55f, 0, 3, 0.50f, 0.50f, 0.75f, 0.00f}},
+  {"Post punk corcheas",  {PUA_CORTA, 0, 0, 0, 0, 0.70f, 0.45f, 0.65f, 0.40f, 0.30f, 1, 0.50f, 0, 3, 0.50f, 0.50f, 0.80f, 0.00f}},
+  {"Dub profundo",        {SUBR, 0, 0, 0, 1, 0.15f, 0.70f, 0.35f, 0.90f, 0.15f, 0, 0.35f, 0, 3, 0.50f, 0.50f, 0.80f, 0.05f}},
+  {"Trip hop",            {DEDO, 0, 0, 0, 1, 0.28f, 0.65f, 0.40f, 0.70f, 0.50f, 0, 0.50f, 0, 3, 0.50f, 0.50f, 0.78f, 0.00f}},
+  {"Disco octavas",       {PUA_CORTA, 0, 0, 0, 0, 0.75f, 0.35f, 0.70f, 0.50f, 0.15f, 1, 0.55f, 0, 3, 0.50f, 0.50f, 0.72f, 0.00f}},
+  {"Rock medio",          {MEDIO, 0, 0, 0, 1, 0.60f, 0.70f, 0.60f, 0.45f, 0.40f, 1, 0.45f, 0, 3, 0.50f, 0.50f, 0.78f, 0.00f}}};
+static const float REAL_GAIN = 1.25f;                     // nivel del bajo real frente a los sintetizados (medido en la prueba)
 static const int BANK_PRESET[4] = {0, 3, 6, 9};          // de serie: A Moog redondo, B Rhodes grave, C Reese oscuro, D FM eléctrico
 static const int BANK_SCALE[4][3] = {{0, 4, 1}, {2, 9, 1}, {1, 4, 1}, {0, 2, 1}};   // escala, raíz, octava de serie
 
@@ -171,8 +245,10 @@ struct Voice {
   float ph[4] = {0, 0, 0, 0}, amp[4] = {0, 0, 0, 0}, dec[4] = {0, 0, 0, 0}, drift = 0, driftT = 0; Ladder lad; float fenv = 0, fm1 = 0;
   // glide
   float fCur = 55, fTarget = 55, glideK = 0;
+  // bajo real (muestras): datos, posición, paso por Hz, filtro de tono
+  const int16_t* sd = 0; uint32_t slen = 0; double spos = 0; float sk = 0; Biquad slp; bool slpOn = false;
 
-  void reset() { on = false; env = 0; lad.reset(); thumpLp.reset(); }
+  void reset() { on = false; env = 0; lad.reset(); thumpLp.reset(); slp.reset(); }
 };
 
 struct Bank {
@@ -263,7 +339,53 @@ private:
     v.glideK = 1.f - BHEXP(-1.f / (sr * (0.005f + 0.25f * B.p[P_GLIDE])));
     v.rng.s = 0x9e3779b9u ^ (uint32_t)(note * 2654435761u) ^ (uint32_t)(vel * 1000);
     float tone = B.p[P_TONE], dec = B.p[P_DECAY], ch = B.p[P_CHAR];
-    if (v.model == RHODES) startRhodes(v, tone, dec, ch); else startSynth(v, v.model, tone, dec, ch);
+    if (isReal(v.model)) startReal(v, B, note, tone, dec, ch);
+    else if (v.model == RHODES) startRhodes(v, tone, dec, ch); else startSynth(v, v.model, tone, dec, ch);
+  }
+
+  // ---------------- bajo real: zona más cercana transportada (como el plugin original), alternancias, tono y duración
+  int rrc[NMODELS + 1] = {0};
+  void startReal(Voice& v, const Bank& B, int note, float tone, float dec, float ch) {
+    const RealBass& R = realBass(); v.sd = 0; v.slen = 0;
+    if (!R.ok) { v.on = false; return; }
+    // Slap y pop: con Carácter a partir del 50 %, las notas de la segunda octava del banco (y más arriba) son pop
+    int base = 12 * (B.ip(P_OCT) + 1) + B.ip(P_ROOT);
+    bool pop = v.model == SLAP && ch >= 0.5f && note >= base + 12 && R.pop.nz > 0;
+    const RBInst& I = pop ? R.pop : R.inst[v.model];
+    if (I.nz <= 0) { v.on = false; return; }
+    int zi = 0; float best = 1e9f;
+    for (int z = 0; z < I.nz; z++) {   // la más cercana; si empatan, la de encima (transportar hacia abajo suena mejor)
+      float d = (float)note - I.z[z].root, a = d < 0 ? -d : d, key = a + (I.z[z].root < (float)note ? 0.001f : 0.f);
+      if (key < best) { best = key; zi = z; }
+    }
+    const RBZone& Z = I.z[zi];
+    int slot = pop ? NMODELS : v.model, k = Z.nv > 1 ? (rrc[slot]++ % Z.nv) : 0;
+    v.sd = Z.v[k]; v.slen = Z.len[k]; v.spos = 0;
+    v.sk = R.sr / (sr * mtof(Z.root));
+    // tono: paso bajo de 250 Hz (0) a 16 kHz (1); las notas flojas, más oscuras (no hay capas de velocidad)
+    float cut = 250.f * BHPOW(2.f, 6.f * tone) * (0.6f + 0.4f * v.vel);
+    v.slpOn = cut < 0.42f * sr; if (v.slpOn) { v.slp.set(0, cut, 0.62f, sr); v.slp.reset(); }
+    // duración: en One shot se apaga con Decay (80 ms … sin recortar); en Gate dura más mientras se mantiene
+    float tau = 0.08f * BHPOW(80.f, dec) * (B.ip(P_MODE) == 1 ? 3.f : 1.f);
+    v.dec[0] = dec > 0.98f ? 1.f : BHEXP(-1.f / (tau * sr)); v.amp[0] = 1.f;
+    // carácter: pegada (el golpe de los primeros 25 ms, de suave a marcado); en Slap y pop, no
+    v.amp[1] = v.model == SLAP ? 0.f : (ch - 0.5f) * 1.6f; v.dec[1] = BHEXP(-1.f / (0.025f * sr));
+    v.thump = 0;
+  }
+  inline float realSample(Voice& v) {
+    v.fCur += (v.fTarget - v.fCur) * v.glideK;
+    uint32_t i = (uint32_t)v.spos;
+    if (!v.sd || i + 2 >= v.slen) { v.on = false; return 0.f; }
+    float fr = (float)(v.spos - (double)i);
+    const float q = 1.f / 32768.f;
+    float xm1 = (i ? v.sd[i - 1] : v.sd[i]) * q, x0 = v.sd[i] * q, x1 = v.sd[i + 1] * q, x2 = v.sd[i + 2] * q;
+    float c1 = 0.5f * (x1 - xm1), c2 = xm1 - 2.5f * x0 + 2.f * x1 - 0.5f * x2, c3 = 0.5f * (x2 - xm1) + 1.5f * (x0 - x1);
+    float y = ((c3 * fr + c2) * fr + c1) * fr + x0;          // Hermite de 4 puntos
+    v.spos += (double)(v.fCur * v.sk);
+    y *= v.amp[0] * (1.f + v.amp[1]); v.amp[0] *= v.dec[0]; v.amp[1] *= v.dec[1];
+    if (v.slpOn) y = v.slp.run(y);
+    if (v.gateOff >= 0) y *= BHEXP(-(v.t - v.gateOff) / (0.05f * sr));   // Gate: el dedo apaga la cuerda
+    return y * REAL_GAIN;
   }
   int curBankFor(const Bank& B) { return (int)(&B - bank); }
 
@@ -350,7 +472,7 @@ private:
 
   inline float voiceSample(Voice& v, const Bank& B) {
     float y;
-    y = v.model == RHODES ? rhodesSample(v) : synthSample(v, B);
+    y = isReal(v.model) ? realSample(v) : v.model == RHODES ? rhodesSample(v) : synthSample(v, B);
     { float at = v.t / (0.0015f * sr); if (at < 1.f) y *= at; }   // sin clic al empezar
     // fin de nota: en Gate se apaga al soltar; en One shot, cuando se ha callado
     float a = y < 0 ? -y : y; v.env = v.env * 0.9995f + a * 0.0005f;
@@ -410,7 +532,11 @@ private:
       float gr = lvl > thr ? BHPOW(lvl / thr, 1.f / ratio - 1.f) : 1.f;
       y *= gr * dbToGain(9.f * c);
     }
-    return y * B.p[P_LEVEL] * 1.25f;
+    y *= B.p[P_LEVEL] * 1.25f;
+    // 1.2.0: techo suave (por encima de 0,9 se redondea hacia 1,0 en vez de recortar en el anfitrión)
+    float ay = y < 0 ? -y : y;
+    if (ay > 0.9f) { float o = 0.9f + 0.1f * BHTANH((ay - 0.9f) * 10.f); y = y < 0 ? -o : o; }
+    return y;
   }
 };
 

@@ -113,7 +113,14 @@ BassHeadEditor::BassHeadEditor (BassHeadProcessor& p) : AudioProcessorEditor (&p
             controls.back()->setLookAndFeel (&look);
             addAndMakeVisible (*controls.back());
         }
-    for (int k = 0; k < NPRESETS; ++k) presetBox.addItem (u8 (PRESETS[k].name), k + 1);
+    // 1.2.0: dos grupos, los sintetizados y el bajo real (por estilos)
+    presetBox.addSectionHeading ("Sintetizados");
+    for (int k = 0; k < NPRESETS; ++k)
+    {
+        if (k > 0 && isReal ((int) PRESETS[k].v[P_MODEL]) && ! isReal ((int) PRESETS[k - 1].v[P_MODEL]))
+            presetBox.addSectionHeading (u8 ("Bajo real (hip hop, funk, soul, jazz, nu soul, post punk…)"));
+        presetBox.addItem (u8 (PRESETS[k].name), k + 1);
+    }
     presetBox.onChange = [this] { const int k = presetBox.getSelectedId() - 1; if (k >= 0 && k != proc.presetOf[bank]) { proc.loadPreset (bank, k); lastPreset = k; } };
     presetBox.setTooltip ("Preset del banco: cambia el sonido, no la escala, la raíz ni la octava");
     addAndMakeVisible (presetBox);

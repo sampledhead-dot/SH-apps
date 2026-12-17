@@ -5,6 +5,7 @@
  *   BH.render(opts)                    → Float32Array: notas programadas sin tiempo real (exportar)
  *   BH.node(ctx)                       → Promise<nodo>: AudioWorklet con notas programadas al tiempo del AudioContext
  *   BH.stateWrite / BH.stateRead       → el estado en texto («basshead 1…», igual que Melodee y el VST)
+ *   BH.bajos() / BH.hasBajos()         → el bajo real (basshead-bajos.js, al lado de este archivo; lo carga ready())
  * Notas: 36 + 16·banco + pad (pad 1 = raíz); play(b, nota MIDI, vel, idx) toca cualquier nota con el sonido del banco b. */
 (function (G) {
   'use strict';
@@ -15,13 +16,38 @@
   const MATH = { bh_sin: Math.sin, bh_cos: Math.cos, bh_exp: Math.exp, bh_log: Math.log, bh_pow: Math.pow, bh_tanh: Math.tanh, bh_sqrt: Math.sqrt, bh_atan2: Math.atan2 };
   BH.bytes = function () { const s = atob(WASM_B64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
   let MOD = null, MODP = null;
-  BH.ready = function () { return MODP || (MODP = WebAssembly.compile(BH.bytes()).then(m => (MOD = m))); };
+  // 1.2.0: bajo real (muestras de OMB2, ~4 MB) en basshead-bajos.js, al lado de este archivo; se carga con ready().
+  // En la versión de un solo archivo va dentro (BH.BAJOS_B64). Si no se encuentra, los bajos sintetizados siguen sonando.
+  const SRC = (G.document && G.document.currentScript && G.document.currentScript.src) || '';
+  BH.BAJOS_URL = BH.BAJOS_URL || 'https://sampledhead-dot.github.io/SH-apps/basshead/basshead-bajos.js';
+  let BAJOS = null, BAJOSP = null;
+  function b64(s) { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; }
+  BH.bajos = function () {
+    if (BAJOSP) return BAJOSP;
+    BAJOSP = new Promise(res => {
+      const done = () => { try { if (BH.BAJOS_B64) { BAJOS = b64(BH.BAJOS_B64); BH.BAJOS_B64 = null; } } catch (e) { BAJOS = null; } res(BAJOS); };
+      if (BH.BAJOS_B64 || !G.document) return done();
+      // primero al lado de basshead.js; si no está (SampledHead App no lo lleva en su repositorio), el del portal
+      const urls = [SRC ? new URL('basshead-bajos.js', SRC).href : 'basshead-bajos.js', BH.BAJOS_URL];
+      const load = i => {
+        if (i >= urls.length || !urls[i]) return res(null);
+        const sc = G.document.createElement('script'); sc.src = urls[i];
+        sc.onload = () => BH.BAJOS_B64 ? done() : load(i + 1); sc.onerror = () => { sc.remove(); load(i + 1); };
+        (G.document.head || G.document.documentElement).appendChild(sc);
+      };
+      load(0);
+    });
+    return BAJOSP;
+  };
+  BH.hasBajos = () => !!BAJOS;
+  BH.ready = function () { return MODP || (MODP = Promise.all([WebAssembly.compile(BH.bytes()), BH.bajos()]).then(r => (MOD = r[0]))); };
   BH.isReady = () => !!MOD;
 
   BH.Engine = class {
     constructor(sr) {
       if (!MOD) throw new Error('BassHead: llama antes a BH.ready()');
       this.x = new WebAssembly.Instance(MOD, { env: MATH }).exports; if (this.x._initialize) this.x._initialize(); this.sr = sr || 48000; this.x.init(this.sr);
+      if (BAJOS && BAJOS.length <= this.x.bajosCap()) { new Uint8Array(this.x.memory.buffer, this.x.bajosBuf(), BAJOS.length).set(BAJOS); this.x.bajosLoad(BAJOS.length); }
     }
     set(b, i, v) { this.x.set(b, i, v); }
     get(b, i) { return this.x.get(b, i); }
@@ -71,6 +97,7 @@ class BassHeadProc extends AudioWorkletProcessor {
   constructor(o) {
     super(); const p = o.processorOptions || {};
     this.x = new WebAssembly.Instance(new WebAssembly.Module(p.bytes), { env: MATH }).exports; if (this.x._initialize) this.x._initialize(); this.x.init(sampleRate);
+    if (p.bajos && p.bajos.byteLength <= this.x.bajosCap()) { new Uint8Array(this.x.memory.buffer, this.x.bajosBuf(), p.bajos.byteLength).set(new Uint8Array(p.bajos)); this.x.bajosLoad(p.bajos.byteLength); }
     this.q = []; this.snd = -2; this.bpm = 90; this.beat = 0; this.playing = false;
     this.port.onmessage = e => this.msg(e.data);
   }
@@ -118,7 +145,7 @@ registerProcessor('basshead', BassHeadProc);`;
       LOADED.set(ctx, p);
     }
     await p;
-    const node = new AudioWorkletNode(ctx, 'basshead', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { bytes: BH.bytes().buffer } });
+    const node = new AudioWorkletNode(ctx, 'basshead', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { bytes: BH.bytes().buffer, bajos: BAJOS ? BAJOS.buffer : null } });
     node.sounding = -1;
     node.port.onmessage = e => { if (e.data && 'snd' in e.data) { node.sounding = e.data.snd; if (node.onsounding) node.onsounding(e.data.snd); } };
     node.events = ev => node.port.postMessage({ t: 'ev', ev });

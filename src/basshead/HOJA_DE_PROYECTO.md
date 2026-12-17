@@ -1,7 +1,8 @@
 # BassHead — hoja de proyecto
 
 Generador de bajos de Sampled Head para hip hop, trip hop, nu soul y estilos parecidos (petición del usuario, 15-12-2026).
-Bajos profundos sin sub potente, que no suenen a sintetizador.
+Bajos profundos sin sub potente, que no suenen a sintetizador. Desde la 1.2.0 (17-12-2026), también bajo eléctrico real
+grabado y presets para funk, soul, jazz, nu soul, post punk y otros.
 
 ## Decisiones del usuario (15-12-2026)
 - **Formatos**:
@@ -32,6 +33,7 @@ Bajos profundos sin sub potente, que no suenen a sintetizador.
   - Pastilla (peine) en los eléctricos y cuerpo resonante en el contrabajo.
   - En Gate, al soltar, el dedo apaga la cuerda.
   - H: el mismo modelo, pasado por 26 kHz y 12 bits sin filtro (SP-1200).
+- **Bajo real (1.2.0)**: ver la sección 1.2.0.
 - **Rhodes**: modos (fundamental, 2.º armónico, campana inarmónica y martillo) y pastilla asimétrica.
 - **Moog / Reese / FM**:
   - Osciladores con polyBLEP y deriva lenta (±3 cents).
@@ -93,6 +95,42 @@ Bajos profundos sin sub potente, que no suenen a sintetizador.
 ## SampledHead App (26.12.57)
 - BassHead es el bajo de serie (`BP.bh`); los presets clásicos y los bajos reales siguen. Ver la hoja de SampledHead App.
 
+## 1.2.0 (17-12-2026) — bajo real (todas las plataformas)
+- Petición del usuario: «se han añadido muestras de bajo real que están en el GitHub y se pueden utilizar para completar la app
+  de BassHead. Añadiendo partiendo de esas muestras más presets de bajo, para hip hop, pero también para otros estilos como
+  funk, soul, jazz, nu soul, post punk, etc.».
+- **Decisión del usuario**: las muestras van **dentro, en todo** (Melodee, VST y web, también en el portal público), sabiendo
+  que el Readme de OMB2 no da permiso para redistribuirlas. Excepción a la norma de `sampledhead-recursos`.
+- **Muestras**: recurso común OMB2 (Samsara Cycle Audio), repositorio privado `sampledhead-recursos/bajo-real-omb2/`.
+  `core/bajos/build_bajos.py <OMB2_*.wav> <mapa>` → `core/bajos/basshead-bajos.bin` (4 MB): mismo procesado que DarkHead
+  (centrado, recorte, fundidos, inclinación de brillo del mapa, nivel igual entre zonas; RMS −14 dBFS), zonas sin transportar a
+  32 kHz, notas largas cortadas a 3 s. Formato `BHB1` (cabecera de zonas y variantes + int16).
+- **Bajos nuevos** (`enum Model`, añadidos al final; 13 en total): 4 Dedo, 5 Púa (Púa Larga), 6 Púa corta, 7 Púa brillante,
+  8 Medio, 9 Apagado, 10 Sub redondo, 11 Sub apagado, 12 Slap y pop (Slap07, 02, 01+03, 04, 05; Pop01 aparte).
+  Slap: la raíz es un término medio entre el golpe y la cola (el slap empieza alto y baja); Slap06 fuera (50 cents alto).
+- **Motor** (`core/basshead.h`): `loadBajos()` lee el paquete sin copiarlo (`realBass()`, una sola en todo el programa, POD).
+  Voz: zona más cercana (si empatan, la de encima), alternancias en rueda, Hermite de 4 puntos, el glide mueve el paso.
+  Tono = paso bajo 250 Hz…16 kHz × velocidad (no hay capas de velocidad); Decay = caída de 80 ms a entera (×3 en Gate);
+  Carácter = pegada de los primeros 25 ms; en Slap y pop, Carácter ≥ 50 % → pop en la 2.ª octava del banco. Gate: el dedo
+  apaga en 50 ms. `REAL_GAIN` 1,25 (mismo nivel que los sintetizados). Techo suave al final de la cadena (por encima de 0,9).
+- **22 presets nuevos** (12–33): HH dedo boom bap, HH lo-fi, HH sub redondo, HH apagado seco · Funk slap y pop, Funk solo slap,
+  Funk pua con wah, Funk dedo · Soul Motown, Soul Stax, Soul apagado · Jazz dedo, Jazz fusion · Nu soul profundo, Nu soul
+  apagado · Post punk pua, Post punk fuzz, Post punk corcheas · Dub profundo, Trip hop, Disco octavas, Rock medio.
+  Los bancos de serie no cambian (A Moog, B Rhodes, C Reese, D FM).
+- **Melodee 1.2.0**: el paquete va dentro del .clap (`.incbin`, `build.sh` con `-Wa,-I../core/bajos`), se carga en
+  `clap_entry.init`. .clap de 6,4 MB, zip de 4 MB. Prueba `melodee/test/bajo_real.cpp` (rueda + PUSH, 22 presets, x86 y
+  aarch64 con qemu, captura). `melodee/LEEME.txt` (el del zip) ya está en el repositorio.
+- **VST 1.2.0**: `juce_add_binary_data(BassHeadBajos …)` → `BinaryData::bassheadbajos_bin`, carga una vez (`std::call_once`).
+  Presets en dos grupos en el desplegable. Pruebas en `tests/TestMain.cpp` (sección «Bajo real»).
+- **Web 1.2.0**: `basshead-bajos.js` (base64) junto a `basshead.js`; `BH.ready()` lo carga (si no está, prueba el del
+  portal, `BH.BAJOS_URL`); cada motor lo copia a su memoria WebAssembly (`bajosBuf`/`bajosLoad`, búfer de 5 MB) y el
+  AudioWorklet lo recibe en `processorOptions.bajos`. `basshead-standalone.html` lo lleva dentro (5,5 MB). Selector de
+  presets en dos grupos. Pruebas: `tests/web_bajo_real.py` (index y standalone desde file://), `web_test.py`, `shapp_test.py`.
+- **SampledHead App**: solo se copia `basshead.js` (su repositorio no lleva sonidos, decisión de 26.12.67): carga
+  `basshead-bajos.js` del portal; sin conexión, los presets de bajo real no suenan.
+- Prueba del motor: `core/bajos/test_bajos.cpp` (afinación de cada bajo en todo el registro ≤ 15 cents, slap ≤ 20; nivel y
+  pico de los 34 presets; demos WAV). Sin probar en la MPC ni en un DAW; sin escuchar (el usuario tiene las demos).
+
 ## 1.1.1 (16-12-2026) — luces de los pads (Melodee)
 - Petición del usuario: «que en los pads la nota raíz saliera iluminada de otro color distinto, como sale en el dibujo de la app en la pantalla».
 - `sendPads`: la raíz (y sus octavas, `i % L == 0`) en el color del banco; las demás notas 0x262626 (blanco tenue); la que suena 0xffffff.
@@ -119,5 +157,6 @@ Bajos profundos sin sub potente, que no suenen a sintetizador.
   - VST3/AU/Standalone 1.0.0 y MPC-Head 26.12.55 (BassHead de Melodee → Live). Sin probar en Live ni en el Mac del usuario.
   - 26.12.57: web 1.0.0, BassHead dentro de SampledHead App y publicado en el portal y la plataforma (web, MPC, VST).
 - **Pendiente**:
-  - Versión con muestras de bajo real (los bajos «tocados»).
+  - Escuchar las demos del bajo real (1.2.0) y ajustar presets. Sin capas de velocidad ni contrabajo (OMB2 no tiene).
+  - Ruido de cuerda (8 muestras de OMB2) sin usar todavía; las versiones Wah de OMB2 tampoco (BassHead tiene su wah).
   - App de escritorio/Android propia (necesita un repositorio «BassHead»).

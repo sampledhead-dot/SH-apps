@@ -6,11 +6,11 @@
       "id": "basshead",
       "name": "BassHead",
       "icon": "basshead",
-      "file": "BassHead-1.1.1-melodee.zip",
-      "v": "1.1.1",
-      "size": 579498,
+      "file": "BassHead-1.2.0-melodee.zip",
+      "v": "1.2.0",
+      "size": 4053489,
       "kind": "Instrumento",
-      "desc": "Cuatro bajos redondos en los pads, en la escala que elijas (o la que detecte TunerHead)."
+      "desc": "Bajos sintetizados y bajo eléctrico real (dedo, púa, slap…) en los pads, en la escala que elijas (o la que detecte TunerHead)."
     },
     {
       "id": "tunerhead",

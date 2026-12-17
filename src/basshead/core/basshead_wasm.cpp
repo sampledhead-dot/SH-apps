@@ -15,6 +15,8 @@ inline void* operator new(unsigned long, void* p) noexcept { return p; }
 alignas(16) static unsigned char EBUF[sizeof(bh::Engine)];
 #define E (*reinterpret_cast<bh::Engine*>(EBUF))
 static float OUT[1024];
+// 1.2.0: el paquete de bajo real (basshead-bajos.bin) lo copia JS aquí (bajosBuf) y luego llama a bajosLoad(n)
+alignas(16) static unsigned char BAJOS[5u << 20];
 
 extern "C" {
 __attribute__((export_name("init"))) void w_init(float sr) { new (EBUF) bh::Engine(); E.setSampleRate(sr); }
@@ -29,5 +31,8 @@ __attribute__((export_name("allOff"))) void w_allOff() { E.allOff(); }
 __attribute__((export_name("transport"))) void w_transport(float bpm, double beat, int playing) { E.setTransport(bpm, beat, playing != 0); }
 __attribute__((export_name("process"))) float* w_process(int n) { if (n > 1024) n = 1024; E.process(OUT, n); return OUT; }
 __attribute__((export_name("sounding"))) int w_sounding() { return E.curIdx; }
+__attribute__((export_name("bajosBuf"))) unsigned char* w_bajosBuf() { return BAJOS; }
+__attribute__((export_name("bajosCap"))) int w_bajosCap() { return (int)sizeof(BAJOS); }
+__attribute__((export_name("bajosLoad"))) int w_bajosLoad(int n) { return n > 0 && n <= (int)sizeof(BAJOS) ? bh::loadBajos(BAJOS, (uint32_t)n) : 0; }
 __attribute__((export_name("padNote"))) int w_padNote(int sc, int root, int oct, int pad) { return bh::padNote(sc, root, oct, pad); }
 }

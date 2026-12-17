@@ -4,7 +4,7 @@
    (su manifest.webmanifest o su archivo de logo). Si no se puede leer, se usa la
    copia guardada en icons/, y si tampoco, el emoji. */
 
-const VERSION = "v26.12.67";
+const VERSION = "v26.12.68";
 const BASE = "https://sampledhead-dot.github.io/";
 const MAIN_LOGO = "logo.png";
 const EYE_WHITE = "eye-white.png";
@@ -73,9 +73,9 @@ const APPS = [
   /* 26.12.57: BassHead, generador de bajos (4 bajos redondos en los pads): web, MPC Sample (Melodee) y VST3/AU (releases «basshead-vst-v» de SH-apps).
      Sin app de escritorio/Android propia (noApps): la hoja enseña la web, el plugin de la MPC y el VST. También va dentro de SampledHead App. */
   { name: "BassHead", dl: "BassHead", noApps: true, url: BASE + "SH-apps/basshead/", local: "icons/basshead.png",
-    mpc: { file: "BassHead-1.1.1-melodee.zip", v: "1.1.1", size: 579498, kind: "Instrumento", desc: "Cuatro bajos redondos en los pads, en la escala que elijas (o la que detecte TunerHead)." },
+    mpc: { file: "BassHead-1.2.0-melodee.zip", v: "1.2.0", size: 4053489, kind: "Instrumento", desc: "Bajos sintetizados y bajo eléctrico real (dedo, púa, slap…) en los pads, en la escala que elijas (o la que detecte TunerHead)." },
     vst: { repo: "SH-apps", prefix: "basshead-vst-v", tag: "basshead-vst-v1.1.0", file: "BassHead-VST-1.1.0-Windows.zip" },
-    desc: "Generador de bajos redondos para hip hop, trip hop y nu soul. También VST3/AU y para la MPC Sample.", emoji: "🎸" }
+    desc: "Generador de bajos para hip hop, funk, soul, jazz, nu soul y post punk: sintetizados redondos y bajo eléctrico real. También VST3/AU y para la MPC Sample.", emoji: "🎸" }
 ];
 
 /* ---------- Registro para el informe de error ---------- */

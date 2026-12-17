@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BassHead · Sampled Head</title>
 <meta name="theme-color" content="#101114">
-<meta name="description" content="Generador de bajos redondos para hip hop, trip hop y nu soul.">
+<meta name="description" content="Generador de bajos para hip hop, funk, soul, jazz, nu soul y post punk: sintetizados y bajo eléctrico real.">
 <style>
 :root { --bg:#101114; --panel:#1a1c21; --panel2:#23262d; --line:#30343c; --txt:#f2efe8; --dim:#8a8f99; --sh:#d9600b; --acc:#d9600b; }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -122,10 +122,11 @@ nav.bottom { display:none; }
 </footer>
 <div class="sheet" id="help"><div class="in">
   <h2>BassHead</h2>
-  <p>Generador de bajos redondos: cuatro bajos (A Moog, B Rhodes, C Reese y D FM), uno por banco, con sus 16 notas repartidas en la escala que elijas.</p>
+  <p>Generador de bajos: cuatro sintetizados (de serie, A Moog, B Rhodes, C Reese y D FM) y nueve de <b>bajo eléctrico real grabado</b> (dedo, púa, púa corta, púa brillante, medio, apagado, sub redondo, sub apagado y slap y pop), uno por banco, con sus 16 notas repartidas en la escala que elijas.</p>
   <ul>
     <li><b>Pads</b>: pad 1 = raíz y sube por la escala. Mono: un pad corta al anterior. <b>One shot</b> suena entero; <b>Gate</b>, mientras lo pulsas. Con <b>Glide</b> las notas del mismo banco se deslizan.</li>
-    <li><b>Preset</b>: 12 sonidos (3 por bajo). No cambian la escala, la raíz ni la octava.</li>
+    <li><b>Preset</b>: 34 sonidos: 12 sintetizados y 22 de bajo real por estilos (hip hop, funk, soul, jazz, nu soul, post punk, dub, trip hop, disco y rock). No cambian la escala, la raíz ni la octava.</li>
+    <li><b>Bajo real</b>: <b>Tono</b> abre o cierra el brillo, <b>Decay</b> acorta la nota y <b>Carácter</b> da más o menos pegada. En <b>Slap y pop</b>, con Carácter a partir del 50 %, los pads de la segunda octava del banco hacen pop.</li>
     <li><b>Mandos</b>: arrastra arriba/abajo; doble toque = valor de serie. Las mismas páginas que la pantalla de la MPC: Sonido, Notas, Tocar, Saturación, Wah, Salida.</li>
     <li><b>Wah</b>: envolvente (se abre en cada nota) o LFO al tempo (BPM de arriba).</li>
     <li><b>MIDI</b>: notas 36–99 = A01–D16, como en la MPC y en un Drum Rack.</li>
@@ -138,7 +139,7 @@ nav.bottom { display:none; }
 <script src="../sh-core/sh-core.js"></script>
 <script>
 'use strict';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const $ = id => document.getElementById(id);
 for (const e of document.querySelectorAll('.ver')) e.textContent = APP_VERSION;
 const BANKCOL = ['#d9600b', '#2fb5a8', '#7c5cff', '#e6b422'];
@@ -237,12 +238,18 @@ function buildTabs() {
   }
 }
 function buildPresets() {
-  const s = $('preset'); s.replaceChildren(...BH.PRESETS.map((p, k) => new Option(p.name, k)));
+  // 1.2.0: dos grupos, los sintetizados y el bajo real (por estilos)
+  const s = $('preset'), g1 = document.createElement('optgroup'), g2 = document.createElement('optgroup');
+  g1.label = 'Sintetizados'; g2.label = 'Bajo real (hip hop, funk, soul, jazz, nu soul, post punk…)';
+  BH.PRESETS.forEach((p, k) => (BH.PRESETS[k].v[0] >= BH.FIRST_REAL ? g2 : g1).appendChild(new Option(p.name, k)));
+  s.replaceChildren(g1, g2);
   s.value = presetOf[bank];
 }
 $('preset').onchange = () => {
   const k = +$('preset').value; banks[bank] = BH.applyPreset(banks[bank], k); presetOf[bank] = k;
-  if (node) node.bank(bank, banks[bank]); refreshCtrls(); drawPads(); persist(); setStatus('Preset: ' + BH.PRESETS[k].name);
+  if (node) node.bank(bank, banks[bank]); refreshCtrls(); drawPads(); persist();
+  if (BH.PRESETS[k].v[0] >= BH.FIRST_REAL && BH.isReady() && !BH.hasBajos()) setStatus('No se ha podido cargar el bajo real (basshead-bajos.js): este preset no sonará', true);
+  else setStatus('Preset: ' + BH.PRESETS[k].name);
 };
 const padEls = [];
 (function buildPads() {

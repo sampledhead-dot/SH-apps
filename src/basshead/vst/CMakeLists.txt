@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 # macOS mínimo antes de project(): el iMac del usuario lleva macOS 12 (Intel)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "macOS mínimo")
-project(BassHead VERSION 1.1.0 LANGUAGES C CXX)
+project(BassHead VERSION 1.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 
@@ -41,6 +41,11 @@ juce_add_plugin(BassHead
 
 target_sources(BassHead PRIVATE Source/PluginProcessor.cpp Source/PluginEditor.cpp)
 
+# 1.2.0: bajo real (muestras de OMB2, ~4 MB) dentro del plugin, el mismo paquete que Melodee y la web
+juce_add_binary_data(BassHeadBajos SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../core/bajos/basshead-bajos.bin)
+set_target_properties(BassHeadBajos PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_link_libraries(BassHead PRIVATE BassHeadBajos)
+
 target_compile_definitions(BassHead PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
@@ -57,5 +62,5 @@ if(BASSHEAD_BUILD_TESTS)
     juce_add_console_app(BassHeadTests PRODUCT_NAME "BassHeadTests")
     target_sources(BassHeadTests PRIVATE tests/TestMain.cpp Source/PluginProcessor.cpp Source/PluginEditor.cpp)
     target_compile_definitions(BassHeadTests PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_STANDALONE_APPLICATION=1)
-    target_link_libraries(BassHeadTests PRIVATE juce::juce_audio_utils juce::juce_recommended_config_flags)
+    target_link_libraries(BassHeadTests PRIVATE BassHeadBajos juce::juce_audio_utils juce::juce_recommended_config_flags)
 endif()
