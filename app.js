@@ -4,7 +4,7 @@
    (su manifest.webmanifest o su archivo de logo). Si no se puede leer, se usa la
    copia guardada en icons/, y si tampoco, el emoji. */
 
-const VERSION = "v26.12.69";
+const VERSION = "v26.12.70";
 const BASE = "https://sampledhead-dot.github.io/";
 const MAIN_LOGO = "logo.png";
 const EYE_WHITE = "eye-white.png";
@@ -75,7 +75,11 @@ const APPS = [
   { name: "BassHead", dl: "BassHead", noApps: true, url: BASE + "SH-apps/basshead/", local: "icons/basshead.png",
     mpc: { file: "BassHead-1.2.0-melodee.zip", v: "1.2.0", size: 4053489, kind: "Instrumento", desc: "Bajos sintetizados y bajo eléctrico real (dedo, púa, slap…) en los pads, en la escala que elijas (o la que detecte TunerHead)." },
     vst: { repo: "SH-apps", prefix: "basshead-vst-v", tag: "basshead-vst-v1.2.0", file: "BassHead-VST-1.2.0-Windows.zip" },
-    desc: "Generador de bajos para hip hop, funk, soul, jazz, nu soul y post punk: sintetizados redondos y bajo eléctrico real. También VST3/AU y para la MPC Sample.", emoji: "🎸" }
+    desc: "Generador de bajos para hip hop, funk, soul, jazz, nu soul y post punk: sintetizados redondos y bajo eléctrico real. También VST3/AU y para la MPC Sample.", emoji: "🎸" },
+  /* 26.12.70: DarkHead, canciones de post-punk, dark wave, goth, EBM y punk por escenas y clips (primera versión de pruebas). Solo web por
+     ahora (noApps): la app de escritorio/Android necesitará su repositorio. La batería de Bedroom Drummer la carga cada usuario desde sus zips. */
+  { name: "DarkHead", dl: "DarkHead", noApps: true, url: BASE + "SH-apps/darkhead/", local: "icons/darkhead.png",
+    desc: "Canciones de post-punk, dark wave, goth, EBM y punk por escenas y clips, con generadores de batería, bajo y sintes.", emoji: "🦇" }
 ];
 
 /* ---------- Registro para el informe de error ---------- */

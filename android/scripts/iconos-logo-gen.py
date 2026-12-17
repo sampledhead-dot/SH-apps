@@ -74,6 +74,12 @@ I['mpchead']=('MPC-HEAD',f'''<rect x="124" y="60" width="264" height="320" rx="1
 <g fill="{C}"><rect x="298" y="88" width="4" height="11"/><rect x="336" y="88" width="4" height="11"/><rect x="298" y="122" width="4" height="11"/><rect x="336" y="122" width="4" height="11"/></g>
 <g fill="{O}">{''.join(f'<rect x="{150+c*54}" y="{164+r*54}" width="46" height="46" rx="6"/>' for r in range(4) for c in range(4))}</g>
 <g fill="{K}"><rect x="204" y="218" width="46" height="46" rx="6"/><rect x="312" y="272" width="46" height="46" rx="6"/><rect x="150" y="326" width="46" height="46" rx="6"/></g>''',40)
+# DARKHEAD: lápida en crema con la pantalla de escenas y clips, y luna menguante
+I['darkhead']=('DARKHEAD',f'''<path d="M150 380 V170 a106 106 0 0 1 212 0 V380 z" fill="{C}"/>
+<path d="M120 84 a40 40 0 1 0 42 52 a32 32 0 1 1 -42 -52 z" fill="{C}"/>
+<rect x="172" y="168" width="168" height="120" rx="6" fill="{K}"/>
+<g>{''.join(f'<rect x="{182+c*40}" y="{178+r*36}" width="32" height="28" rx="3" fill="{[O,A,C,O][(r+c)%4] if (r,c) not in [(0,3),(2,0),(1,2)] else "#3a3632"}"/>' for r in range(3) for c in range(4))}</g>
+<g fill="{K}"><rect x="190" y="306" width="132" height="12" rx="3"/><rect x="212" y="330" width="88" height="12" rx="3"/></g>''',40)
 import os
 for k,(lab,body,*fs) in I.items():
     f=fs[0] if fs else 44
