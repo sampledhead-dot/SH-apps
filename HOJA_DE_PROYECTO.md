@@ -76,6 +76,7 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.76 (18-12-2026): DarkHead — el cambio de tono también en los loops de audio (stretch + remuestreo), «Llevar al tono de la canción» y «Corregir afinación» en Loops**. Las demás apps solo suben de número.
 - **26.12.75 (18-12-2026): DarkHead — «♯ Tono»: transportar la canción, la escena o el clip (y cambiar de escala) sin volver a generar**. Las demás apps solo suben de número.
 - **26.12.74 (18-12-2026): DarkHead — en el set de Ableton Move, bajo, sinte y teclas van como bancos afinados (una celda por nota, como TonoPad) con sus clips MIDI**. Las demás apps solo suben de número.
 - **26.12.73 (18-12-2026): DarkHead con 4 pistas (batería + 3 con instrumento a elegir, repetibles) y exportación a Ableton Move (.ablbundle)**. Todo en el repo `darkhead`. Las demás apps solo suben de número.
