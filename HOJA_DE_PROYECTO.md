@@ -76,6 +76,7 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.81 (22-12-2026): pista de audio original en Android y librerías guardadas al compilar** (con el visto bueno del usuario). `MediaFetch.pick` ordena primero por pista (original > sin marcar > secundaria > doblaje > audiodescripción) y luego por formato y calidad: con los doblajes automáticos de YouTube se bajaba a veces otro idioma. En `desktop.yml`, la tarea «Android · librerías» baja las de Gradle una sola vez y las guarda (`actions/cache`, clave = archivos de Gradle de `android/template`); sin ella, las 15 apps a la vez daban «429 Too Many Requests» en Maven.
 - **26.12.80 (22-12-2026): Transcriptor con detección automática del idioma** (petición del usuario), 29 idiomas y corte de bucles de palabras. Las demás apps solo suben de número.
 - **26.12.79 (22-12-2026): Transcriptor con opción de usar la gráfica** (WebGPU, experimental en el móvil, con vuelta automática al procesador). Las demás apps solo suben de número.
 - **26.12.78 (22-12-2026): Transcriptor dentro de SampledHead App** (petición del usuario): pasa a texto vídeos y audios desde un enlace o un archivo con `SH.media` y Whisper. Está en ☰ Menú → Otras apps; detalles en la hoja de `sampledhead-app`. `scripts/version.py` cambia también su número. Las demás apps solo suben de número.

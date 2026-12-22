@@ -24,6 +24,7 @@ import org.schabi.newpipe.extractor.downloader.Response;
 import org.schabi.newpipe.extractor.exceptions.ReCaptchaException;
 import org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper;
 import org.schabi.newpipe.extractor.stream.AudioStream;
+import org.schabi.newpipe.extractor.stream.AudioTrackType;
 import org.schabi.newpipe.extractor.stream.DeliveryMethod;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
 
@@ -106,7 +107,7 @@ public class MediaFetch {
             if (best == null) throw new Exception("No se encontró audio que se pueda bajar en ese enlace");
             MediaFormat fm = best.getFormat();
             String ext = fm == null ? "m4a" : fm.getSuffix();
-            log("media", svc.getServiceInfo().getName() + ": " + info.getName() + " · " + (fm == null ? "?" : fm.getName()) + " " + best.getAverageBitrate() + " kbps · " + best.getDeliveryMethod());
+            log("media", svc.getServiceInfo().getName() + ": " + info.getName() + " · " + (fm == null ? "?" : fm.getName()) + " " + best.getAverageBitrate() + " kbps · " + best.getDeliveryMethod() + " · pista: " + trackName(best) + " de " + tracks(info.getAudioStreams()));
             if (best.getDeliveryMethod() == DeliveryMethod.HLS) ext = hls(id, best.getContent(), out, ext);
             else download(id, best, out);
             JSONObject j = new JSONObject(); j.put("name", info.getName()); j.put("ext", ext); j.put("size", out.length());
@@ -122,7 +123,18 @@ public class MediaFetch {
         }
     }
 
-    /* El mejor audio que se pueda bajar entero: m4a > opus/webm > mp3 (por calidad dentro de cada uno); HLS si no hay otro. */
+    /* YouTube añade doblajes automáticos a muchos vídeos: primero siempre la pista original; un doblaje o una audiodescripción, solo si no hay otra. */
+    static int trackRank(AudioStream a) {
+        AudioTrackType t = a.getAudioTrackType();
+        if (t == AudioTrackType.ORIGINAL) return 4;
+        if (t == null) return 3;                      // sin marcar: vídeos con una sola pista y las demás webs
+        if (t == AudioTrackType.SECONDARY) return 2;
+        return t == AudioTrackType.DUBBED ? 1 : 0;
+    }
+    static String trackName(AudioStream a) { return (a.getAudioTrackName() == null ? "única" : a.getAudioTrackName()) + (a.getAudioTrackType() == null ? "" : " (" + a.getAudioTrackType() + ")"); }
+    static int tracks(List<AudioStream> l) { java.util.HashSet<String> h = new java.util.HashSet<>(); for (AudioStream a : l) h.add(String.valueOf(a.getAudioTrackId())); return h.size(); }
+
+    /* El mejor audio que se pueda bajar entero, de la pista original: m4a > opus/webm > mp3 (por calidad dentro de cada uno); HLS si no hay otro. */
     public static AudioStream pick(List<AudioStream> list) {
         AudioStream best = null; int bestScore = -1;
         if (list == null) return null;
@@ -131,7 +143,7 @@ public class MediaFetch {
             DeliveryMethod d = a.getDeliveryMethod();
             if (d != DeliveryMethod.PROGRESSIVE_HTTP && d != DeliveryMethod.HLS) continue;
             MediaFormat f = a.getFormat();
-            int s = (d == DeliveryMethod.PROGRESSIVE_HTTP ? 100000 : 0) + (f == MediaFormat.M4A ? 30000 : f == MediaFormat.WEBMA_OPUS || f == MediaFormat.OPUS || f == MediaFormat.WEBMA ? 20000 : f == MediaFormat.MP3 ? 10000 : 0) + Math.max(0, a.getAverageBitrate());
+            int s = trackRank(a) * 1000000 + (d == DeliveryMethod.PROGRESSIVE_HTTP ? 100000 : 0) + (f == MediaFormat.M4A ? 30000 : f == MediaFormat.WEBMA_OPUS || f == MediaFormat.OPUS || f == MediaFormat.WEBMA ? 20000 : f == MediaFormat.MP3 ? 10000 : 0) + Math.max(0, a.getAverageBitrate());
             if (s > bestScore) { bestScore = s; best = a; }
         }
         return best;
