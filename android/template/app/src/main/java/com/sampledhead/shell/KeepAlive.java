@@ -2,7 +2,7 @@
  * Mantiene la app viva mientras está abierta aunque pases a otra app (antes Android la cerraba en segundo plano y al volver
  * se recargaba desde cero). Es un servicio en primer plano de tipo «reproducción» con una notificación discreta; se para
  * al cerrar la app. Desde la notificación se vuelve a la app.
- * 26.12.82: mientras la web hace un trabajo largo (SHAndroid.work) la notificación enseña qué es y cuánto lleva.
+ * 26.12.82: mientras la web hace un trabajo largo (SHWork, clase Work) la notificación enseña qué es y cuánto lleva.
  */
 package com.sampledhead.shell;
 

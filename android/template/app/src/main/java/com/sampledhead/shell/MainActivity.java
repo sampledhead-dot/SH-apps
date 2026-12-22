@@ -19,7 +19,6 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.util.Log;
@@ -61,7 +60,7 @@ public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
     UsbSerial usb;
     static final String START = "https://" + HOST + "/assets/web/index.html";
-    static final int REQ_MIC = 11, REQ_FILE = 12, REQ_NOTIF = 13;
+    static final int REQ_MIC = 11, REQ_FILE = 12;
 
     WebView web;
     PermissionRequest pendingPermission;
@@ -77,7 +76,7 @@ public class MainActivity extends Activity {
     boolean checking = false;
     boolean pageReady = false; String exportTo = null;   // 1.5.0: copia de datos pedida por la app única SampledHead
 
-    PowerManager.WakeLock awake; boolean working = false, paused = false, askedNotif = false;   // 26.12.82: trabajos largos en segundo plano
+    Work work;                   // 26.12.83: trabajos largos en segundo plano (SHWork)
 
     static class Download { Uri uri; OutputStream out; String name; long bytes; }
 
@@ -213,38 +212,7 @@ public class MainActivity extends Activity {
         /** 1.5.0: copia .shdatos lista (en la bandeja de salida) → a la app única que la pidió. */
         @JavascriptInterface public void dataSend(String name) { sendToSuite(name, null); }
         @JavascriptInterface public void dataError(String msg) { sendToSuite(null, msg); }
-        // ---- Trabajos largos (26.12.82, Transcriptor): el móvil no se duerme y la notificación enseña el avance ----
-        /** La web lo llama cada pocos segundos mientras trabaja; pct de 0 a 100 (o -1 si no se sabe). */
-        @JavascriptInterface public void work(String text, int pct) { ui.post(() -> startWork(text, pct)); }
-        /** Fin del trabajo; msg (si no está vacío) sale como aviso cuando la app no está a la vista. */
-        @JavascriptInterface public void workEnd(String msg) { ui.post(() -> endWork(msg)); }
-        @JavascriptInterface public boolean batteryOk() { try { return getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()); } catch (Throwable t) { return true; } }
-        /** Abre la pregunta del sistema para quitarle a la app el ahorro de batería (decide la persona). */
-        @JavascriptInterface public void batteryAsk() {
-            ui.post(() -> {
-                try { startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); }
-                catch (Exception e) { try { startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Exception x) { log("aviso", "batería: " + x); toast("Ábrelo en Ajustes › Aplicaciones › Batería"); } }
-            });
-        }
         @JavascriptInterface public void inboxDone(String names) { for (String n : names.split(",")) { n = n.trim(); if (n.isEmpty() || n.contains("/")) continue; new File(inboxDir(), n).delete(); } }
-    }
-    void startWork(String text, int pct) {
-        if (web == null) return;
-        if (!working) {
-            working = true; step("Trabajo en segundo plano: " + text);
-            if (Build.VERSION.SDK_INT >= 33 && !askedNotif && !paused && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) { askedNotif = true; requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF); }
-        }
-        try {   // caduca solo a los 15 min si la web deja de avisar
-            if (awake == null) { awake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "SampledHead:trabajo"); awake.setReferenceCounted(false); }
-            awake.acquire(15 * 60 * 1000L);
-        } catch (Throwable t) { log("aviso", "no dormir: " + t); }
-        KeepAlive.update(this, text, pct);
-    }
-    void endWork(String msg) {
-        if (!working) return; working = false; step("Trabajo en segundo plano terminado");
-        try { if (awake != null && awake.isHeld()) awake.release(); } catch (Throwable ignored) {}
-        KeepAlive.update(this, null, -1);
-        if (paused) { if (msg != null && !msg.isEmpty()) KeepAlive.done(this, msg); if (web != null) web.onPause(); }
     }
     void sendToSuite(String name, String err) {
         String pkg = exportTo != null ? exportTo : "com.sampledhead.suite"; exportTo = null;
@@ -358,6 +326,7 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         WebView.setWebContentsDebuggingEnabled(true);
         web.addJavascriptInterface(new Bridge(), "SHAndroid");
+        work = new Work(this, (k, m) -> { if ("paso".equals(k)) step(m); else log(k, m); }); work.attach(web);
         usb = new UsbSerial(this, web, this::log);                 // 1.6.0: puerto serie USB (SP-404MKII por cable)
         web.addJavascriptInterface(usb, "SHUsb");
         web.addJavascriptInterface(new LocalHttp(this, web, this::log), "SHNet");
@@ -391,7 +360,7 @@ public class MainActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException e) { toast("No hay ninguna app para abrir " + u); }
                 return true;
             }
-            @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) { endWork(null); }   // otra página: el trabajo de la anterior ya no sigue
+            @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) { work.finish(v, null); }   // otra página: el trabajo de la anterior ya no sigue
             @Override public void onPageFinished(WebView v, String url) {
                 if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) v.evaluateJavascript(INJECT, null);
                 step("Página cargada: " + v.getTitle());
@@ -560,7 +529,7 @@ public class MainActivity extends Activity {
         fileCallback = null;
     }
 
-    @Override protected void onPause() { super.onPause(); paused = true; if (web != null && !working) web.onPause(); }
-    @Override protected void onResume() { super.onResume(); paused = false; if (web != null) web.onResume(); if (upd != null && upd.lastCheck() > 0 && System.currentTimeMillis() - upd.lastCheck() > 6 * 3600 * 1000L) checkUpdates(false); }
-    @Override protected void onDestroy() { endWork(null); if (usb != null) usb.destroy(); try { stopService(new Intent(this, KeepAlive.class)); } catch (Throwable ignored) {} if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
+    @Override protected void onPause() { super.onPause(); if (work != null) { work.paused = true; work.pause(web); } }
+    @Override protected void onResume() { super.onResume(); if (work != null) work.paused = false; if (web != null) web.onResume(); if (upd != null && upd.lastCheck() > 0 && System.currentTimeMillis() - upd.lastCheck() > 6 * 3600 * 1000L) checkUpdates(false); }
+    @Override protected void onDestroy() { if (work != null) work.close(); if (usb != null) usb.destroy(); try { stopService(new Intent(this, KeepAlive.class)); } catch (Throwable ignored) {} if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
 }

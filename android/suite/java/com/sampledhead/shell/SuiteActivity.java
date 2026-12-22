@@ -99,6 +99,7 @@ public class SuiteActivity extends Activity {
     boolean checking = false;
     final ArrayDeque<String> legacyQueue = new ArrayDeque<>(); String legacyNow = null; long legacyT = 0; final List<String> legacyLog = new ArrayList<>();
 
+    Work work;   // 26.12.83: trabajos largos en segundo plano (SHWork), uno por vista
     static class Download { Uri uri; OutputStream out; String name; long bytes; }
 
     // ---------------------------------------------------------------- registro e informe
@@ -272,16 +273,16 @@ public class SuiteActivity extends Activity {
         v.web.evaluateJavascript("try{window.dispatchEvent(new Event('sh-bandeja'));window.dispatchEvent(new Event('focus'))}catch(e){}", null);
         trim(id);
     }
-    /** Cierra las apps que sobran (las que llevan más tiempo sin usarse), nunca la que se está viendo. */
+    /** Cierra las apps que sobran (las que llevan más tiempo sin usarse), nunca la que se está viendo ni una con un trabajo en marcha. */
     void trim(String keep) {
         int max = maxOpen();
         while (views.size() > max) {
-            String oldest = null; for (String k : views.keySet()) { if (!k.equals(keep) && !k.equals(current)) { oldest = k; break; } }
+            String oldest = null; for (String k : views.keySet()) { if (!k.equals(keep) && !k.equals(current) && !work.busy(views.get(k).web)) { oldest = k; break; } }
             if (oldest == null) break; step("Se cierra " + oldest + " (máximo " + max + " abiertas)"); closeApp(oldest);
         }
     }
     void closeApp(String id) {
-        AppView v = views.remove(id); if (v == null) return;
+        AppView v = views.remove(id); if (v == null) return; work.finish(v.web, null);
         stage.removeView(v.web); { UsbSerial us = usbs.remove(v.web); if (us != null) us.destroy(); } v.web.destroy(); if (id.equals(current)) showHome();
         Updater u = upds.get(id); if (u != null && u.pending() != null && u.applyNow()) updState.put(id, "aplicada");   // actualización que esperaba a que se cerrara
         step("Cerrada " + id); homeEvent("sh-estado");
@@ -302,6 +303,7 @@ public class SuiteActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         w.addJavascriptInterface(new Bridge(id == null ? "home" : id), "SHAndroid");
         w.addJavascriptInterface(new Suite(id == null ? "home" : id), "SHSuite");
+        if (work == null) work = new Work(this, (k, m) -> { if ("paso".equals(k)) step(m); else log(k, m); }); work.attach(w);
         UsbSerial us = new UsbSerial(this, w, this::log); usbs.put(w, us); w.addJavascriptInterface(us, "SHUsb"); w.addJavascriptInterface(new LocalHttp(this, w, this::log), "SHNet"); w.addJavascriptInterface(new MediaFetch(this, w, this::log), "SHMedia");   // puerto serie USB (SP-404MKII)
         if (Build.VERSION.SDK_INT >= 26) w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) WebViewCompat.addDocumentStartJavaScript(w, INJECT, Collections.singleton("https://" + HOST));
@@ -319,6 +321,7 @@ public class SuiteActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException e) { toast("No hay ninguna app para abrir " + u); }
                 return true;
             }
+            @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) { work.finish(v, null); }   // otra página: el trabajo de la anterior ya no sigue
             @Override public void onPageFinished(WebView v, String url) {
                 if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) v.evaluateJavascript(INJECT, null);
                 step("Página cargada (" + (appId == null ? "inicio" : appId) + "): " + v.getTitle());
@@ -629,14 +632,15 @@ public class SuiteActivity extends Activity {
         }
         fileCallback.onReceiveValue(uris); fileCallback = null;
     }
-    @Override protected void onPause() { super.onPause(); if (home != null) home.onPause(); for (AppView v : views.values()) v.web.onPause(); }
+    @Override protected void onPause() { super.onPause(); if (work == null) return; work.paused = true; work.pause(home); for (AppView v : views.values()) work.pause(v.web); }
     @Override protected void onResume() {
-        super.onResume(); if (home != null) home.onResume(); for (AppView v : views.values()) v.web.onResume();
+        super.onResume(); if (work != null) work.paused = false; if (home != null) home.onResume(); for (AppView v : views.values()) v.web.onResume();
         if (legacyNow != null && System.currentTimeMillis() - legacyT > 45000) { legLog(apps.get(legacyNow).name + ": no ha respondido."); nextLegacy(); }
         long last = 0; for (Updater u : upds.values()) last = Math.max(last, u.lastCheck());
         if (last > 0 && System.currentTimeMillis() - last > 6 * 3600 * 1000L) checkUpdates(false);
     }
     @Override protected void onDestroy() {
+        if (work != null) work.close();
         try { stopService(new Intent(this, KeepAlive.class)); } catch (Throwable ignored) {}
         for (UsbSerial us : usbs.values()) us.destroy(); usbs.clear();
         for (AppView v : views.values()) v.web.destroy(); views.clear(); if (home != null) { home.destroy(); home = null; }
