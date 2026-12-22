@@ -25,6 +25,7 @@ V = r'([0-9][0-9.]*)'
 RULES = [
     ('sampledhead-app', 'index.html', r"const APP_VERSION='" + V + "'"),
     ('sampledhead-app', 'sw.js', r"'sampledhead-v" + V + "'"),
+    ('sampledhead-app', 'transcriptor/transcriptor.js', r"const VERSION = '" + V + "'"),
     ('Tono-Pad', 'index.html', r"TP\.VERSION = 'v" + V + "'"),
     ('Tono-Pad', 'sw.js', r"'tonopad-v" + V + r"-c\d+'"),
     ('spb-head', 'app.js', r"const VERSION = 'v" + V + "'"),
