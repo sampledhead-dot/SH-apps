@@ -270,8 +270,57 @@ jobs:
           path: desktop/build/suite/dist/*.zip
           if-no-files-found: error
 
-  build-android:
+  librerias-android:
+    # Las librerías de Android se bajan una sola vez y se guardan entre compilaciones: con 15 apps bajándolas a la vez,
+    # Maven respondía «429 Too Many Requests». Si cambia una versión en android/template, se guardan otra vez.
     needs: setup
+    if: needs.setup.outputs.android == 'true'
+    name: Android · librerías
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: lib
+        uses: actions/cache/restore@v4
+        with:
+          lookup-only: true
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            !~/.gradle/caches/modules-2/modules-2.lock
+          key: gradle-${{ hashFiles('android/template/**/*.gradle', 'android/template/gradle/wrapper/gradle-wrapper.properties') }}
+      - uses: actions/setup-node@v4
+        if: steps.lib.outputs.cache-hit != 'true'
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        if: steps.lib.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Bajar las librerías (compila una app de prueba)
+        id: baja
+        if: steps.lib.outputs.cache-hit != 'true'
+        continue-on-error: true
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+          SH_KEYSTORE: ${{ github.workspace }}/android/keystore/provisional.jks
+          SH_KEYSTORE_PASSWORD: sampledhead-provisional
+        run: |
+          git clone -q --depth 1 https://github.com/sampledhead-dot/Sampledhead-tuner.git "$RUNNER_TEMP/src"
+          node android/scripts/prepare.js tuner "$RUNNER_TEMP/src" "$RUNNER_TEMP/android" 1000000
+          cd "$RUNNER_TEMP/android" && chmod +x gradlew
+          for i in 1 2 3 4 5; do ./gradlew assembleRelease --no-daemon -q && exit 0; echo "Reintento $i"; sleep $((i * 40)); done; exit 1
+      - uses: actions/cache/save@v4
+        if: steps.baja.outcome == 'success'
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            !~/.gradle/caches/modules-2/modules-2.lock
+          key: gradle-${{ hashFiles('android/template/**/*.gradle', 'android/template/gradle/wrapper/gradle-wrapper.properties') }}
+
+  build-android:
+    needs: [setup, librerias-android]
     if: needs.setup.outputs.android == 'true'
     name: Android · ${{ matrix.app.id }}
     runs-on: ubuntu-latest
@@ -306,6 +355,15 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Librerías guardadas
+        if: steps.src.outputs.ok == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            !~/.gradle/caches/modules-2/modules-2.lock
+          key: gradle-${{ hashFiles('android/template/**/*.gradle', 'android/template/gradle/wrapper/gradle-wrapper.properties') }}
       - name: Preparar proyecto Android
         if: steps.src.outputs.ok == 'true'
         run: node android/scripts/prepare.js "${{ matrix.app.id }}" "$RUNNER_TEMP/src" "$RUNNER_TEMP/android" "$((1000000 + ${{ github.run_number }}))"
@@ -356,7 +414,7 @@ jobs:
 
   build-android-suite:
     # App única «SampledHead» para Android: todas las apps dentro (menos Pop!Pads), como la plataforma de Windows y Mac
-    needs: setup
+    needs: [setup, librerias-android]
     if: needs.setup.outputs.android == 'true' && needs.setup.outputs.suite == 'true'
     name: Android · SampledHead (app única)
     runs-on: ubuntu-latest
@@ -371,6 +429,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Librerías guardadas
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            !~/.gradle/caches/modules-2/modules-2.lock
+          key: gradle-${{ hashFiles('android/template/**/*.gradle', 'android/template/gradle/wrapper/gradle-wrapper.properties') }}
       - name: Preparar proyecto Android
         run: node android/scripts/prepare-suite.js "$RUNNER_TEMP/srcs" "$RUNNER_TEMP/android" "$((1000000 + ${{ github.run_number }}))"
       - name: Clave de firma
