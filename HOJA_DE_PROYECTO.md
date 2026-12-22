@@ -76,6 +76,7 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.80 (22-12-2026): Transcriptor con detección automática del idioma** (petición del usuario), 29 idiomas y corte de bucles de palabras. Las demás apps solo suben de número.
 - **26.12.79 (22-12-2026): Transcriptor con opción de usar la gráfica** (WebGPU, experimental en el móvil, con vuelta automática al procesador). Las demás apps solo suben de número.
 - **26.12.78 (22-12-2026): Transcriptor dentro de SampledHead App** (petición del usuario): pasa a texto vídeos y audios desde un enlace o un archivo con `SH.media` y Whisper. Está en ☰ Menú → Otras apps; detalles en la hoja de `sampledhead-app`. `scripts/version.py` cambia también su número. Las demás apps solo suben de número.
 - **26.12.77 (22-12-2026): SP Live Head y MPC-Head con las ideas de SP Architect**: arrastrar pads para mover o copiar, MAPA de bancos y espacio, BPM y tonalidad al cargar, trocear, fundidos, MULTIPAD, bounce, teclado, sacar el WAV arrastrando; en SP Live Head además pantallas de la SP (arranque y salvapantallas), analizar y combinar antes de escribir en la SP y comprobar lo escrito por USB. Las demás apps solo suben de número.
