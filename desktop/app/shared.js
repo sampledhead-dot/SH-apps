@@ -7,7 +7,7 @@
  *   apps.json                             dónde está instalada cada app (para abrirla desde otra)
  */
 'use strict';
-const { app, ipcMain, net, shell, BrowserWindow } = require('electron');
+const { app, ipcMain, net, shell, BrowserWindow, powerSaveBlocker } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -31,6 +31,16 @@ function ensureDirs() {
 const safe = s => String(s || '').replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 120) || 'x';
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 const toAB = buf => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+
+/* ---------------- Trabajos largos (Transcriptor): el ordenador no entra en suspensión; la pantalla sí se puede apagar ---------------- */
+const BUSY = new Set(); let blocker = null;
+function setBusy(wc, on) {
+  if (on && !BUSY.has(wc.id)) { const id = wc.id, off = () => setBusy({ id }, false); BUSY.add(id); wc.once('destroyed', off); wc.once('render-process-gone', off); wc.once('did-navigate', off); }
+  else if (!on) BUSY.delete(wc.id);
+  if (BUSY.size && blocker == null) { blocker = powerSaveBlocker.start('prevent-app-suspension'); step('Trabajo largo: sin suspensión'); }
+  else if (!BUSY.size && blocker != null) { powerSaveBlocker.stop(blocker); blocker = null; step('Trabajo largo terminado'); }
+  return BUSY.size > 0;
+}
 
 /* ---------------- Registro de apps instaladas ---------------- */
 function registerSelf() {
@@ -406,6 +416,7 @@ function setup(opts) {
   CFG = opts.cfg; log = opts.log; step = opts.step; OPTS = opts;
   ensureDirs(); registerSelf();
   const h = (ch, fn) => ipcMain.handle(ch, async (e, ...a) => fn(e.sender, ...a));
+  h('sh:busy', (wc, on) => setBusy(wc, on));
   ipcMain.on('sh:prompt', (e, msg, def) => askName(e, msg, def));
   h('sh:sysaudio:info', () => sysAudioInfo());   // 26.12.29   // apps-v1.8.1: window.prompt() de las páginas
   h('sh:info', wc => ({ appId: OPTS.appOf ? OPTS.appOf(wc) : CFG.id, platform: process.platform, folder: ROOT, version: CFG.wrapperVersion, suite: !!OPTS.appOf }));
