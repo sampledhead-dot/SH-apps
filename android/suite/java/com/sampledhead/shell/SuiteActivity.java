@@ -143,6 +143,7 @@ public class SuiteActivity extends Activity {
     Download openDownload(String folder, String name, String mime) throws Exception {
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+        if ("application/zip".equals(mime) && !name.toLowerCase(java.util.Locale.ROOT).endsWith(".zip")) mime = "application/octet-stream";   // .ablbundle, .koala…: si no, Android les pone .zip
         v.put(MediaStore.MediaColumns.MIME_TYPE, mime == null || mime.isEmpty() ? "application/octet-stream" : mime);
         v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + folder);
         v.put(MediaStore.MediaColumns.IS_PENDING, 1);
