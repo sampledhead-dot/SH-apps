@@ -384,7 +384,7 @@ function homeIpc() {
   h('home:open', (wc, id) => show(id));
   h('home:home', () => show(null));
   h('home:close', (wc, id) => closeApp(id));
-  h('home:choose', (wc, apps, plugins) => { PREF.apps = (apps || []).filter(id => appCfg(id)); PREF.plugins = plugins || []; savePref(); for (const id of Object.keys(VIEWS)) if (!PREF.apps.includes(id)) closeApp(id); return state(); });
+  h('home:choose', (wc, apps, plugins) => { PREF.apps = (apps || []).filter(id => appCfg(id)); PREF.plugins = plugins || []; savePref(); for (const id of Object.keys(VIEWS)) if (!PREF.apps.includes(id)) closeApp(id); buildMenu(); return state(); });
   h('home:plugin', async (wc, id) => { const p = CFG.plugins.find(x => x.id === id); if (!p) throw new Error('Plugin desconocido'); return installPlugin(p, q => homeSend('progress', Object.assign({ id }, q))); });
   h('home:import', (wc, ids) => { fs.writeFileSync(path.join(app.getPath('userData'), 'importar.json'), JSON.stringify(ids || legacyApps())); if (SELFTEST) { importPending(); return true; } app.relaunch(); app.exit(0); return true; });
   h('home:skipImport', () => { PREF.imported = true; savePref(); return true; });
@@ -425,7 +425,7 @@ function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(isMac ? [{ role: 'appMenu', label: 'SampledHead' }] : []),
     { label: 'Apps', submenu: [{ label: 'Inicio', accelerator: 'CmdOrCtrl+0', click: () => show(null) }, { type: 'separator' },
-      ...chosen().slice(0, 9).map((a, i) => ({ label: a.name, accelerator: 'CmdOrCtrl+' + (i + 1), click: () => show(a.id) })),
+      ...chosen().map((a, i) => Object.assign({ label: a.name, click: () => show(a.id) }, i < 9 ? { accelerator: 'CmdOrCtrl+' + (i + 1) } : {})),   // todas; solo las 9 primeras llevan atajo
       { type: 'separator' }, { label: 'Recargar la app actual', accelerator: 'CmdOrCtrl+R', click: () => { if (cur && VIEWS[cur]) VIEWS[cur].webContents.reload(); else home.webContents.reload(); } },
       { label: 'Cerrar la app actual', click: () => cur && closeApp(cur) }, { type: 'separator' }, isMac ? { role: 'close', label: 'Cerrar ventana' } : { role: 'quit', label: 'Salir' }] },
     { label: 'Edición', submenu: [{ role: 'undo', label: 'Deshacer' }, { role: 'redo', label: 'Rehacer' }, { type: 'separator' }, { role: 'cut', label: 'Cortar' }, { role: 'copy', label: 'Copiar' }, { role: 'paste', label: 'Pegar' }, { role: 'selectAll', label: 'Seleccionar todo' }] },
@@ -506,21 +506,26 @@ async function selftest() {
     } catch (e) { out.shotError = e.message; }
     out.consoleErrors = LOG.filter(l => /\[consola:[^\]]*:(3|error)\]/.test(l)).slice(0, 20);
     out.http404 = LOG.filter(l => /\[aviso\] 404/.test(l));
-    out.ok = out.home > 0 && Object.entries(out.apps).every(([k, x]) => x && x.els > 5 && (x.sh || k === 'chuleta')) && (out.inbox === undefined || out.inbox === 1) && out.backHome;
+    out.ok = out.home > 0 && Object.entries(out.apps).every(([k, x]) => x && x.els > 5 && (x.sh || k === 'chuleta' || k === 'pockethead')) && (out.inbox === undefined || out.inbox === 1) && out.backHome;
   } catch (e) { out.error = String(e && e.stack || e); }
   fs.writeFileSync(SELFTEST, JSON.stringify(out, null, 2)); app.exit(0);
 }
 
-if (!SELFTEST && !app.requestSingleInstanceLock()) app.quit();
+/* Si ya está abierto, esta segunda copia avisa a la primera (second-instance) y se cierra sin crear ventana ni informe de error. */
+const PRIMARY = !!SELFTEST || app.requestSingleInstanceLock(); if (!PRIMARY) app.exit(0);
 app.on('second-instance', (e, argv) => { if (!win) return; reveal(); const a = argv.find(x => x.startsWith('--app=')); if (a) show(a.slice(6)); });
 app.setName('SampledHead');
 if (SELFTEST) { app.commandLine.appendSwitch('use-fake-device-for-media-stream'); app.commandLine.appendSwitch('use-fake-ui-for-media-stream'); app.setPath('userData', process.env.SH_USERDATA || path.join(os.tmpdir(), 'sh-suite-test-' + process.pid)); }
 app.whenReady().then(() => {
+  if (!PRIMARY) return;
   step('Arrancando SampledHead v' + CFG.version);
   loadPref(); if (SELFTEST && !PREF.apps) PREF.apps = CFG.apps.map(a => a.id);
   /* 1.0.12: las apps nuevas aparecen solas. «known» guarda las apps que ya existían; las que no estén se añaden a las elegidas.
-     Migración: antes no había «known»; se toman como conocidas todas menos las añadidas después (NEW_APPS). */
-  { const NEW_APPS = ['pockethead'], ids = CFG.apps.map(a => a.id);
+     Migración: antes no había «known»; se toman como conocidas todas menos las añadidas después (NEW_APPS).
+     Reparación (NEWS_FIX, una sola vez): quien saltó de una versión sin «known» a una con SP Live Head, MPC-Head y DarkHead las
+     tenía como conocidas sin haberlas visto nunca (solo se contaba PocketHead); se añaden una vez a las elegidas. */
+  { const NEW_APPS = ['pockethead', 'splive', 'mpchead', 'darkhead'], NEWS_FIX = 1, ids = CFG.apps.map(a => a.id);
+    if ((PREF.newsFix || 0) < NEWS_FIX) { if (Array.isArray(PREF.known)) PREF.known = PREF.known.filter(id => !NEW_APPS.includes(id)); PREF.newsFix = NEWS_FIX; savePref(); }
     if (!Array.isArray(PREF.known)) PREF.known = ids.filter(id => !NEW_APPS.includes(id));
     const nuevas = ids.filter(id => !PREF.known.includes(id));
     if (nuevas.length) { if (PREF.apps) for (const id of nuevas) if (!PREF.apps.includes(id)) PREF.apps.push(id); PREF.known = ids; savePref(); step('Apps nuevas añadidas a las elegidas: ' + nuevas.join(', ')); } }

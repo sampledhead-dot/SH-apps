@@ -213,7 +213,7 @@ public class SuiteActivity extends Activity {
     // ---------------------------------------------------------------- estado para el inicio
     int maxOpen() { return prefs.getInt("maximo", 3); }
     /** Apps añadidas al programa después de que existiera la lista «conocidas» (migración). */
-    static final String[] NEW_APPS = {"pockethead"};
+    static final String[] NEW_APPS = {"pockethead", "splive", "mpchead", "darkhead"};
     /** Las apps nuevas que trae una versión del programa se añaden solas a las elegidas (antes había que marcarlas en «Elegir apps»). */
     void addNewApps() {
         String c = prefs.getString("elegidas", null), k = prefs.getString("conocidas", null);

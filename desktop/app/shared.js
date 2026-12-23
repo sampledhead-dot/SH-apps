@@ -138,7 +138,7 @@ const YTBIN = () => path.join(MOTOR, 'yt-dlp', YTNAME);
 function ytExec(args, opts) {
   return new Promise(res => {
     const p = spawn(YTBIN(), args, { windowsHide: true, env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' }) });
-    let out = '', err = '';
+    let out = '', err = ''; p.stdout.setEncoding('utf8'); p.stderr.setEncoding('utf8');   // con «--encoding utf-8»: en Windows escribía en cp1252 y ’ “ – salían como �
     p.stdout.on('data', d => { out += d; if (opts && opts.onOut) opts.onOut(String(d)); });
     p.stderr.on('data', d => { err += d; if (opts && opts.onErr) opts.onErr(String(d)); });
     if (opts && opts.proc) opts.proc(p);
@@ -172,7 +172,7 @@ async function mediaGet(url, send) {
     for (;;) {
       await ytEnsure(send, tries > 0);
       send({ frac: 0.32, text: 'Buscando el audio…' });
-      const args = ['--ignore-config', '--no-playlist', '--no-mtime', '--no-js-runtimes', '--js-runtimes', 'node:' + process.execPath,
+      const args = ['--ignore-config', '--encoding', 'utf-8', '--no-playlist', '--no-mtime', '--no-js-runtimes', '--js-runtimes', 'node:' + process.execPath,
         '-f', 'bestaudio[ext=m4a]/bestaudio[acodec=opus]/bestaudio/best', '--max-filesize', '300M', '--newline', '--progress',
         '--progress-template', 'download:[sh] %(progress._percent_str)s', '-o', path.join(tmp, 'audio.%(ext)s'),
         '--print', 'after_move:[sh-file]%(filepath)s', '--print', 'after_move:[sh-title]%(title)s', '--print', 'after_move:[sh-dur]%(duration)s', url];
