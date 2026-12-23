@@ -108,8 +108,8 @@ async function checkUpdates(manual) {
       }
     } catch (e) { res.push(a.name + ': error'); }
   }
-  checkProgram(manual);
-  if (manual && win) dialog.showMessageBox(win, { type: 'info', title: 'SampledHead', message: 'Apps comprobadas', detail: res.join('\n') }).catch(() => {});
+  if (manual && win) await dialog.showMessageBox(win, { type: 'info', title: 'SampledHead', message: 'Apps comprobadas', detail: res.join('\n') }).catch(() => {});
+  checkProgram(manual);   // después, para que no salgan los dos avisos a la vez
 }
 /* Última release del programa: primero la lista publicada por GitHub Actions (release «actualizaciones», sin límite de
    consultas); si falla, la API de GitHub (60 consultas/hora por IP sin cuenta). */
@@ -135,8 +135,11 @@ async function progDownload(url, file) {
 }
 async function progPrepare(v, asset) {
   if (!app.isPackaged) throw new Error('sin empaquetar');
-  const dir = path.join(app.getPath('userData'), 'programa-nuevo'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-  const file = await progDownload(asset.browser_download_url, path.join(dir, asset.name));
+  const dir = path.join(app.getPath('userData'), 'programa-nuevo'); let file = path.join(dir, asset.name);
+  if (!fs.existsSync(file)) {   // si ya se bajó (p. ej. Windows no dejó abrirlo), no se baja otra vez ni se borra mientras está abierto
+    fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+    file = await progDownload(asset.browser_download_url, file);
+  }
   step('Plataforma v' + v + ' descargada (' + Math.round(fs.statSync(file).size / 1e6) + ' MB)');
   if (process.platform === 'win32') {
     return { v, run: relaunch => { spawn(file, relaunch ? ['/S', '--updated', '--force-run'] : ['/S', '--updated'], { detached: true, stdio: 'ignore' }).unref(); } };
@@ -172,7 +175,8 @@ async function checkProgram(manual) {
     }
     if (!win) return;
     const q = await dialog.showMessageBox(win, { type: 'info', title: 'SampledHead', buttons: ['Reiniciar ahora', 'Al cerrar'], defaultId: 0, cancelId: 1,
-      message: 'SampledHead v' + v + ' está lista', detail: 'Tienes la v' + CFG.version + '. Se instala sola: ahora (se cierra y se vuelve a abrir) o cuando cierres el programa. Tus apps y datos se conservan.' });
+      message: 'SampledHead v' + v + ' está lista', detail: 'Tienes la v' + CFG.version + '. Se instala sola: ahora (se cierra y se vuelve a abrir) o cuando cierres el programa. Tus apps y datos se conservan.' +
+        (process.platform === 'win32' ? '\n\nSi Windows enseña un aviso azul (el instalador no está firmado), pulsa «Más información» y «Ejecutar de todas formas».' : '') });
     if (q.response === 0) { savePref(); progPending.run(true); progPending = null; app.quit(); }
   } catch (e) { log('aviso', 'comprobación del programa: ' + e.message); }
   finally { progBusy = false; }
@@ -212,7 +216,7 @@ function sessFor(id) {
   SHARED.sysAudio(ses, o => o.startsWith(SCHEME + '://'), (k, m) => log(k, id + ': ' + m));   // 26.12.29: sonido del ordenador
   ses.on('will-download', (e, item) => {
     if (SELFTEST) item.setSavePath(path.join(os.tmpdir(), 'sh-suite-dl-' + item.getFilename()));
-    else item.setSaveDialogOptions({ defaultPath: path.join(app.getPath('downloads'), item.getFilename()) });
+    else item.setSaveDialogOptions({ title: 'Guardar ' + item.getFilename(), defaultPath: path.join(app.getPath('downloads'), item.getFilename()) });
     step('Descarga (' + id + '): ' + item.getFilename());
   });
   return (SESS[id] = ses);

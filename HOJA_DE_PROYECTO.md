@@ -76,6 +76,7 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.86 (23-12-2026): actualización del programa más clara.** «Buscar actualizaciones» enseña primero las apps y después el aviso del programa (antes salían los dos a la vez). El instalador ya bajado se aprovecha en vez de borrarse y bajarse otra vez. En Windows el aviso explica qué pulsar si sale SmartScreen (el instalador no está firmado). El cuadro de guardar enseña el nombre del archivo en vez de «blob:…».
 - **26.12.85 (23-12-2026): apps que no salían en Windows, una sola ventana y DarkHead con proyecto de Live.** Escritorio y Android: quien saltaba desde una versión sin lista `known` solo recibía PocketHead; ahora
   `NEW_APPS` = pockethead, splive, mpchead, darkhead, y a quien ya las perdió se le añaden una vez (`newsFix`; si luego las quita, se respeta). El menú «Apps» las enseña todas. Abrir SampledHead con otra ya abierta trae esa al frente
   (`requestSingleInstanceLock`). yt-dlp escribe en UTF-8. Probado en Linux con Electron 45 en tres situaciones de salto de versión. DarkHead: ver su HOJA. **Hace falta instalar el programa y el APK nuevos.**
