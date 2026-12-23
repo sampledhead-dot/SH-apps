@@ -83,6 +83,7 @@ public class SuiteActivity extends Activity {
     static class AppInfo { String id, name, desc, repo, color, sha; List<String> exclude = new ArrayList<>(); }
     static class AppView { String id; WebView web; boolean startOk; long used; }
     final java.util.Map<WebView, UsbSerial> usbs = new java.util.HashMap<>();
+    final java.util.Map<WebView, Sync> syncs = new java.util.HashMap<>();
 
     final Map<String, AppInfo> apps = new LinkedHashMap<>();
     final Map<String, Updater> upds = new HashMap<>();
@@ -283,7 +284,7 @@ public class SuiteActivity extends Activity {
     }
     void closeApp(String id) {
         AppView v = views.remove(id); if (v == null) return; work.finish(v.web, null);
-        stage.removeView(v.web); { UsbSerial us = usbs.remove(v.web); if (us != null) us.destroy(); } v.web.destroy(); if (id.equals(current)) showHome();
+        stage.removeView(v.web); { UsbSerial us = usbs.remove(v.web); if (us != null) us.destroy(); Sync sy = syncs.remove(v.web); if (sy != null) sy.destroy(); } v.web.destroy(); if (id.equals(current)) showHome();
         Updater u = upds.get(id); if (u != null && u.pending() != null && u.applyNow()) updState.put(id, "aplicada");   // actualización que esperaba a que se cerrara
         step("Cerrada " + id); homeEvent("sh-estado");
     }
@@ -304,7 +305,7 @@ public class SuiteActivity extends Activity {
         w.addJavascriptInterface(new Bridge(id == null ? "home" : id), "SHAndroid");
         w.addJavascriptInterface(new Suite(id == null ? "home" : id), "SHSuite");
         if (work == null) work = new Work(this, (k, m) -> { if ("paso".equals(k)) step(m); else log(k, m); }); work.attach(w);
-        UsbSerial us = new UsbSerial(this, w, this::log); usbs.put(w, us); w.addJavascriptInterface(us, "SHUsb"); w.addJavascriptInterface(new LocalHttp(this, w, this::log), "SHNet"); w.addJavascriptInterface(new MediaFetch(this, w, this::log), "SHMedia");   // puerto serie USB (SP-404MKII)
+        UsbSerial us = new UsbSerial(this, w, this::log); usbs.put(w, us); w.addJavascriptInterface(us, "SHUsb"); Sync sy = new Sync(this, w, this::log); syncs.put(w, sy); w.addJavascriptInterface(sy, "SHSync"); w.addJavascriptInterface(new LocalHttp(this, w, this::log), "SHNet"); w.addJavascriptInterface(new MediaFetch(this, w, this::log), "SHMedia");   // puerto serie USB (SP-404MKII)
         if (Build.VERSION.SDK_INT >= 26) w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) WebViewCompat.addDocumentStartJavaScript(w, INJECT, Collections.singleton("https://" + HOST));
         final String appId = id;
@@ -642,7 +643,7 @@ public class SuiteActivity extends Activity {
     @Override protected void onDestroy() {
         if (work != null) work.close();
         try { stopService(new Intent(this, KeepAlive.class)); } catch (Throwable ignored) {}
-        for (UsbSerial us : usbs.values()) us.destroy(); usbs.clear();
+        for (UsbSerial us : usbs.values()) us.destroy(); usbs.clear(); for (Sync sy : syncs.values()) sy.destroy(); syncs.clear();
         for (AppView v : views.values()) v.web.destroy(); views.clear(); if (home != null) { home.destroy(); home = null; }
         super.onDestroy();
     }

@@ -58,7 +58,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     static final String TAG = "SampledHead";
     static final String HOST = "appassets.androidplatform.net";
-    UsbSerial usb;
+    UsbSerial usb; Sync sync;
     static final String START = "https://" + HOST + "/assets/web/index.html";
     static final int REQ_MIC = 11, REQ_FILE = 12;
 
@@ -329,6 +329,7 @@ public class MainActivity extends Activity {
         work = new Work(this, (k, m) -> { if ("paso".equals(k)) step(m); else log(k, m); }); work.attach(web);
         usb = new UsbSerial(this, web, this::log);                 // 1.6.0: puerto serie USB (SP-404MKII por cable)
         web.addJavascriptInterface(usb, "SHUsb");
+        sync = new Sync(this, web, this::log); web.addJavascriptInterface(sync, "SHSync");   // MIDI y Ableton Link
         web.addJavascriptInterface(new LocalHttp(this, web, this::log), "SHNet");
         web.addJavascriptInterface(new MediaFetch(this, web, this::log), "SHMedia");   // YouTube, SoundCloud… (NewPipeExtractor)   // Melodee (MPC Sample) por USB-C
         // 1.4.0: que Android no cierre la página al pasar a otra app (antes se perdía lo que estabas haciendo)
@@ -531,5 +532,5 @@ public class MainActivity extends Activity {
 
     @Override protected void onPause() { super.onPause(); if (work != null) { work.paused = true; work.pause(web); } }
     @Override protected void onResume() { super.onResume(); if (work != null) work.paused = false; if (web != null) web.onResume(); if (upd != null && upd.lastCheck() > 0 && System.currentTimeMillis() - upd.lastCheck() > 6 * 3600 * 1000L) checkUpdates(false); }
-    @Override protected void onDestroy() { if (work != null) work.close(); if (usb != null) usb.destroy(); try { stopService(new Intent(this, KeepAlive.class)); } catch (Throwable ignored) {} if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
+    @Override protected void onDestroy() { if (work != null) work.close(); if (usb != null) usb.destroy(); if (sync != null) sync.destroy(); try { stopService(new Intent(this, KeepAlive.class)); } catch (Throwable ignored) {} if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
 }

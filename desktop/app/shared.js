@@ -420,6 +420,7 @@ function setup(opts) {
   ipcMain.on('sh:prompt', (e, msg, def) => askName(e, msg, def));
   h('sh:sysaudio:info', () => sysAudioInfo());   // 26.12.29   // apps-v1.8.1: window.prompt() de las páginas
   h('sh:info', wc => ({ appId: OPTS.appOf ? OPTS.appOf(wc) : CFG.id, platform: process.platform, folder: ROOT, version: CFG.wrapperVersion, suite: !!OPTS.appOf }));
+  h('sh:udp:open', wc => udpOpen(wc, log)); h('sh:udp:close', wc => udpClose(wc.id)); h('sh:udp:now', () => hnow()); ipcMain.on('sh:udp:send', (e, from, host, port, u8) => udpSend(e.sender.id, String(from || ''), String(host), port | 0, u8));   // Ableton Link
   h('sh:bridge:put', (wc, to, items) => bridgePut(to, items));
   h('sh:net', (wc, method, url, bytes) => localHttp(method, url, bytes));
   h('sh:media:get', (wc, url, reqId) => mediaGet(url, p => { if (!wc.isDestroyed()) wc.send('sh:progress', reqId, p); }));
@@ -498,4 +499,20 @@ function serial(ses, isInternal, log) {
   return { want: (wc, filters) => wanted.set(wc, filters) };
 }
 
-module.exports = { mediaGet, serial, sysAudio, sysAudioInfo, setup, paths: () => ({ ROOT, BANDEJA, MODELOS, MOTOR }), engineStatus, download, run, readJson };
+/* ---- 26.12.90: UDP para Ableton Link. Solo el grupo de Link y direcciones de la red local ---- */
+const LINK_GROUP = '224.76.78.75', LINK_PORT = 20808, udpBy = new Map(), hnow = () => Number(process.hrtime.bigint()) / 1e6;
+const lanIp = h => /^(10\.|192\.168\.|169\.254\.|127\.|172\.(1[6-9]|2\d|3[01])\.)\d/.test(h) && require('net').isIPv4(h);
+function udpClose(id) { const u = udpBy.get(id); if (!u) return; udpBy.delete(id); for (const s of [u.multi, ...u.uni.values()]) try { s.close(); } catch (e) {} }
+async function udpOpen(wc, log) {
+  const dgram = require('dgram'), id = wc.id; udpClose(id); const u = { multi: null, uni: new Map() }, out = []; udpBy.set(id, u); wc.once('destroyed', () => udpClose(id));
+  const listen = (s, mine) => { s.on('message', (d, r) => { const t = hnow(); if (udpBy.get(id) === u && !wc.isDestroyed()) wc.send('sh:udp:msg', { host: r.address, port: r.port, mine, data: new Uint8Array(d), t }); }); s.on('error', e => log && log('aviso', 'link: ' + e.message)); };
+  const bind = (s, port, addr) => new Promise((ok, no) => { s.once('error', no); s.bind({ port, address: addr, exclusive: false }, () => { s.removeListener('error', no); ok(); }); });
+  const ips = [...new Set(Object.values(os.networkInterfaces()).flat().filter(a => a && (a.family === 'IPv4' || a.family === 4) && !a.internal).map(a => a.address))];
+  u.multi = dgram.createSocket({ type: 'udp4', reuseAddr: true }); listen(u.multi, ''); await bind(u.multi, LINK_PORT); try { u.multi.setMulticastLoopback(true); } catch (e) {}
+  for (const ip of ips.length ? ips : ['127.0.0.1']) try { u.multi.addMembership(LINK_GROUP, ip); const s = dgram.createSocket({ type: 'udp4', reuseAddr: true }); listen(s, ip); await bind(s, 0, ip); s.setMulticastInterface(ip); s.setMulticastTTL(2); s.setMulticastLoopback(true); u.uni.set(ip, s); out.push({ ip, port: s.address().port }); } catch (e) { if (log) log('aviso', 'link ' + ip + ': ' + e.message); }
+  if (log) log('paso', 'Link: red abierta en ' + out.map(x => x.ip).join(', ')); return out;
+}
+function udpSend(id, from, host, port, data) { const u = udpBy.get(id); if (!u || !(port > 0 && port < 65536) || !(host === LINK_GROUP && port === LINK_PORT || lanIp(host)) || !data || data.length > 1400) return; for (const [ip, s] of u.uni) if (!from || from === ip) try { s.send(Buffer.from(data), port, host, () => {}); } catch (e) {} }
+const udp = { open: udpOpen, send: udpSend, close: udpClose, now: hnow };
+
+module.exports = { udp, mediaGet, serial, sysAudio, sysAudioInfo, setup, paths: () => ({ ROOT, BANDEJA, MODELOS, MOTOR }), engineStatus, download, run, readJson };

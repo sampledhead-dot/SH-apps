@@ -56,7 +56,7 @@ fs.writeFileSync(path.join(out, 'package.json'), JSON.stringify({
     files: ['main.js', 'home-preload.js', 'updater.js', 'shared.js', 'preload.js', 'spserial.js', 'mpccard.js', 'engine/**/*', 'home/**/*', 'config.json', 'icon.png', 'web/**/*'],
     asarUnpack: ['engine/**/*'], asar: true,
     mac: { target: [{ target: 'dmg', arch: ['universal'] }], category: 'public.app-category.music', icon: 'icon.png', identity: '-', hardenedRuntime: false, artifactName: art + '-Mac.${ext}',
-      extendInfo: { NSMicrophoneUsageDescription: 'Las apps de SampledHead usan el micrófono o tu interfaz de audio para grabar.' } },
+      extendInfo: { NSMicrophoneUsageDescription: 'Las apps de SampledHead usan el micrófono o tu interfaz de audio para grabar.', NSLocalNetworkUsageDescription: 'Para ir a la vez que Ableton Live y otras máquinas con Ableton Link.' } },
     dmg: { title: 'SampledHead' },
     win: { target: [{ target: 'nsis', arch: ['x64'] }], icon: 'icon.png', artifactName: art + '-Windows-Setup.${ext}' },
     nsis: { oneClick: false, perMachine: false, allowToChangeInstallationDirectory: true, createDesktopShortcut: true, shortcutName: 'SampledHead' },

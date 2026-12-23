@@ -53,7 +53,7 @@ fs.writeFileSync(path.join(out, 'package.json'), JSON.stringify({
     mac: {
       target: [{ target: 'dmg', arch: ['universal'] }], category: 'public.app-category.music', icon: 'icon.png',
       identity: '-', hardenedRuntime: false, artifactName: art + '-Mac.${ext}',
-      extendInfo: { NSMicrophoneUsageDescription: A.name + ' usa el micrófono o tu interfaz de audio para grabar.' }
+      extendInfo: { NSMicrophoneUsageDescription: A.name + ' usa el micrófono o tu interfaz de audio para grabar.', NSLocalNetworkUsageDescription: 'Para ir a la vez que Ableton Live y otras máquinas con Ableton Link.' }
     },
     dmg: { title: A.productName },
     win: { target: [{ target: 'nsis', arch: ['x64'] }], icon: 'icon.png', artifactName: art + '-Windows-Setup.${ext}' },

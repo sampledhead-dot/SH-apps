@@ -76,6 +76,9 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.90 (23-12-2026): DarkHead completa** (detalle en su hoja). En la plataforma: `Sync.java` (Android, `window.SHSync`: MIDI por USB o Bluetooth y UDP para Ableton Link, con `MulticastLock`) en las
+  apps sueltas y en la única; `shDesktop.udp` en escritorio (`shared.js`, `preload.js`: solo el grupo de Link y la red local) y `NSLocalNetworkUsageDescription` en Mac. SampledHead App: breaks corregidos y charles con dinámica.
+- **26.12.87–89 (23-12-2026)**: DarkHead (bajos mudos en el móvil, cambiar de estilo, canción desde un audio) y BassHead web. Detalle en la hoja de DarkHead.
 - **26.12.86 (23-12-2026): actualización del programa más clara.** «Buscar actualizaciones» enseña primero las apps y después el aviso del programa (antes salían los dos a la vez). El instalador ya bajado se aprovecha en vez de borrarse y bajarse otra vez. En Windows el aviso explica qué pulsar si sale SmartScreen (el instalador no está firmado). El cuadro de guardar enseña el nombre del archivo en vez de «blob:…».
 - **26.12.85 (23-12-2026): apps que no salían en Windows, una sola ventana y DarkHead con proyecto de Live.** Escritorio y Android: quien saltaba desde una versión sin lista `known` solo recibía PocketHead; ahora
   `NEW_APPS` = pockethead, splive, mpchead, darkhead, y a quien ya las perdió se le añaden una vez (`newsFix`; si luego las quita, se respeta). El menú «Apps» las enseña todas. Abrir SampledHead con otra ya abierta trae esa al frente

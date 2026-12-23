@@ -46,8 +46,12 @@ const mpcCard = {      // apps-v26.12.34: la tarjeta de la MPC Sample en «SD Ca
   rename: (root, from, to) => ipcRenderer.invoke('sh:mpc:rename', root, from, to)      // 26.12.53: cambiar el nombre de proyectos
 };
 
+// 26.12.90: paquetes UDP para Ableton Link (el protocolo va en la página; aquí, solo la red local y la hora de llegada)
+let udpCb = null; ipcRenderer.on('sh:udp:msg', (e, m) => { if (udpCb) try { udpCb(m); } catch (x) {} });
+const udp = { open: cb => { udpCb = cb; return ipcRenderer.invoke('sh:udp:open'); }, send: (from, host, port, u8) => ipcRenderer.send('sh:udp:send', from, host, port, u8), close: () => { udpCb = null; return ipcRenderer.invoke('sh:udp:close'); }, now: () => ipcRenderer.invoke('sh:udp:now') };
+
 contextBridge.exposeInMainWorld('shDesktop', {
-  spSerial, mpcCard,
+  spSerial, mpcCard, udp,
   platform: process.platform === 'darwin' ? 'mac' : process.platform === 'win32' ? 'windows' : process.platform,
   info: () => ipcRenderer.invoke('sh:info'),
   openFolder: () => ipcRenderer.invoke('sh:folder'),
