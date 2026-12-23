@@ -76,6 +76,7 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.92 (23-12-2026): DarkHead crea canciones desde un enlace** (`SH.media`: YouTube, SoundCloud…; detalle en su hoja). NewPipeExtractor, 0.27.2.
 - **26.12.91 (23-12-2026): DarkHead (set de Move y rehacer una pista; detalle en su hoja) y extensiones correctas.** Los archivos .ablbundle, .koala, .tonopad… ya no se guardan como .zip en Android
   (`openDownload` en `MainActivity` y `SuiteActivity`, y `SH.download`, CrazyHead, TonoPad y SampledHead App en la web).
 - **26.12.90 (23-12-2026): DarkHead completa** (detalle en su hoja). En la plataforma: `Sync.java` (Android, `window.SHSync`: MIDI por USB o Bluetooth y UDP para Ableton Link, con `MulticastLock`) en las
