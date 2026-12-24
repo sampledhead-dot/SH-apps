@@ -208,7 +208,7 @@ $('#dfin').onchange = async e => {
 
 $('#bupd').onclick = () => { N.updates(); setTimeout(render, 200); };
 $('#bmax').onchange = e => { N.setMax(+e.target.value); setTimeout(render, 200); };
-$('#bdrive').onclick = () => SH.cloud.sheet();   // 26.12.95: la misma cuenta para todas las apps
+$('#bdrive').onclick = () => SH.cloud.sheet();   // 26.12.96: la misma cuenta para todas las apps
 $('#brep').onclick = () => N.report();
 window.addEventListener('error', e => console.error('[inicio] ' + e.message));
 if (N) { render(); if (S.first) openPick(true); pullNative(); }

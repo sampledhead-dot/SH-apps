@@ -76,6 +76,7 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.96 (24-12-2026)** — DarkHead, revisada contra las grabaciones de «Bluebird», «Six Feet» y «Turno nocturno»: batería y compás desde audio, rejilla sin adelanto, niveles y mezcla al abrir Live y Move, pads largos en Move y la mezcla original al reabrir lo exportado. Las demás apps solo cambian de versión.
 - **26.12.95 (24-12-2026): audio del móvil sin cortes en todas las apps**
   - `sh-core/sh-audio.js` (`SHAudio`): abre el audio con bloques de 512 o 1024 en el móvil (Chrome 152 o posterior; en el ordenador no cambia nada), cuenta los cortes con `playbackStats`, y si hay 4 o más en 15 s, la próxima vez abre con más margen (4 niveles, `localStorage sh.audio`). Añade una línea «Audio:» a todos los informes. `sync.js` lo mete dentro del `index.html` de las 12 apps, entre las marcas `sh-audio`, porque algunas abren el audio al cargar.
   - Comprobado con bloques de 128, 512 y 1024: GlitchHead, BoomHead, PumpHead, FX de SampledHead App y máster del Editor suenan igual (diferencia por debajo de −150 dB). El flanger de SampledHead App se ha rehecho para bloques grandes.

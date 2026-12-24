@@ -73,7 +73,7 @@ contextBridge.exposeInMainWorld('shDesktop', {
   busy: on => ipcRenderer.invoke('sh:busy', !!on),   // 26.12.82: que el ordenador no entre en suspensión durante un trabajo largo
   sysAudio: () => ipcRenderer.invoke('sh:sysaudio:info'),   // 26.12.29: ¿se puede grabar el sonido del ordenador?
   media: { get: (url, cb) => withProg(id => ipcRenderer.invoke('sh:media:get', url, id), cb), info: () => ipcRenderer.invoke('sh:media:info') },
-  // 26.12.95: Google Drive: ajustes comunes a todas las apps del programa y entrada por el navegador del ordenador
+  // 26.12.96: Google Drive: ajustes comunes a todas las apps del programa y entrada por el navegador del ordenador
   cloud: { cfg: o => ipcRenderer.invoke('sh:cloud:cfg', o), token: (ask, bad) => ipcRenderer.invoke('sh:cloud:token', ask, bad), out: () => ipcRenderer.invoke('sh:cloud:out') },
   engine: {
     status: () => ipcRenderer.invoke('sh:engine:status'),
