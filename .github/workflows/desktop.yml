@@ -109,6 +109,8 @@ jobs:
       - name: Preparar
         if: steps.src.outputs.ok == 'true'
         working-directory: desktop
+        env:
+          SH_GOOGLE_DESKTOP_SECRET: ${{ secrets.SH_GOOGLE_DESKTOP_SECRET }}
         run: node scripts/prepare.js "${{ matrix.app.id }}" "$RUNNER_TEMP/src" "build/${{ matrix.app.id }}"
       - name: Empaquetar
         if: steps.src.outputs.ok == 'true'
@@ -171,6 +173,8 @@ jobs:
       - name: Preparar
         if: steps.src.outputs.ok == 'true'
         working-directory: desktop
+        env:
+          SH_GOOGLE_DESKTOP_SECRET: ${{ secrets.SH_GOOGLE_DESKTOP_SECRET }}
         run: node scripts/prepare.js "${{ matrix.app.id }}" "$RUNNER_TEMP/src" "build/${{ matrix.app.id }}"
       - name: Empaquetar (Apple Silicon e Intel)
         if: steps.src.outputs.ok == 'true'
@@ -207,6 +211,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Preparar
         working-directory: desktop
+        env:
+          SH_GOOGLE_DESKTOP_SECRET: ${{ secrets.SH_GOOGLE_DESKTOP_SECRET }}
         run: node scripts/prepare-suite.js "$RUNNER_TEMP/srcs" build/suite
       - name: Empaquetar
         working-directory: desktop
@@ -250,6 +256,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Preparar
         working-directory: desktop
+        env:
+          SH_GOOGLE_DESKTOP_SECRET: ${{ secrets.SH_GOOGLE_DESKTOP_SECRET }}
         run: node scripts/prepare-suite.js "$RUNNER_TEMP/srcs" build/suite
       - name: Autoprueba (Linux + Xvfb)
         working-directory: desktop

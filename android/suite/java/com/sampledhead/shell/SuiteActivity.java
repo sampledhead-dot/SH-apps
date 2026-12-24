@@ -306,7 +306,7 @@ public class SuiteActivity extends Activity {
         w.addJavascriptInterface(new Bridge(id == null ? "home" : id), "SHAndroid");
         w.addJavascriptInterface(new Suite(id == null ? "home" : id), "SHSuite");
         if (work == null) work = new Work(this, (k, m) -> { if ("paso".equals(k)) step(m); else log(k, m); }); work.attach(w);
-        UsbSerial us = new UsbSerial(this, w, this::log); usbs.put(w, us); w.addJavascriptInterface(us, "SHUsb"); Sync sy = new Sync(this, w, this::log); syncs.put(w, sy); w.addJavascriptInterface(sy, "SHSync"); w.addJavascriptInterface(new LocalHttp(this, w, this::log), "SHNet"); w.addJavascriptInterface(new MediaFetch(this, w, this::log), "SHMedia");   // puerto serie USB (SP-404MKII)
+        UsbSerial us = new UsbSerial(this, w, this::log); usbs.put(w, us); w.addJavascriptInterface(us, "SHUsb"); Sync sy = new Sync(this, w, this::log); syncs.put(w, sy); w.addJavascriptInterface(sy, "SHSync"); w.addJavascriptInterface(new LocalHttp(this, w, this::log), "SHNet"); w.addJavascriptInterface(new DriveAuth(this, w, this::log), "SHDrive"); w.addJavascriptInterface(new MediaFetch(this, w, this::log), "SHMedia");   // puerto serie USB (SP-404MKII)
         if (Build.VERSION.SDK_INT >= 26) w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) WebViewCompat.addDocumentStartJavaScript(w, INJECT, Collections.singleton("https://" + HOST));
         final String appId = id;
@@ -626,6 +626,7 @@ public class SuiteActivity extends Activity {
     }
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (DriveAuth.onResult(code, result, data)) return;
         if (code != REQ_FILE || fileCallback == null) return;
         Uri[] uris = null;
         if (result == RESULT_OK && data != null) {

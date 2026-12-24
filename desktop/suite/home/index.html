@@ -62,6 +62,7 @@ footer{text-align:center;color:var(--paper);font-size:13px;padding:10px 0 24px;o
     <button class="btn" id="bpick">Elegir apps y plugins</button>
     <button class="btn" id="bimport">Traer mis datos</button>
     <button class="btn" id="bfolder">Carpeta compartida</button>
+    <button class="btn" id="bdrive">Google Drive</button>
     <button class="btn" id="bupd">Buscar actualizaciones</button>
     <button class="btn" id="brep">Descargar informe (.txt)</button>
   </div>
@@ -89,6 +90,7 @@ footer{text-align:center;color:var(--paper);font-size:13px;padding:10px 0 24px;o
   <div class="row"><button class="btn" id="pall">Marcar todo</button><button class="btn" id="pcancel">Cancelar</button><button class="btn pri" id="pok">Instalar</button></div>
 </div></div>
 
+<script src="sh-cloud.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 let S = null, busy = false;
@@ -199,6 +201,7 @@ $('#ifin').onchange = async e => {
 };
 $('#bfolder').onclick = () => shHome.folder();
 $('#bupd').onclick = () => shHome.updates();
+$('#bdrive').onclick = () => SH.cloud.sheet();   // 26.12.94: la misma cuenta para todas las apps
 $('#brep').onclick = () => shHome.report();
 refresh();
 </script>

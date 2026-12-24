@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>SampledHead · Google Drive</title>
+<style>
+  body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#1b1712;color:#f3efe9;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  main{max-width:420px;padding:24px;text-align:center}h1{font-size:20px;margin:0 0 8px}p{margin:0 0 16px;opacity:.85}
+  a.b,button{display:inline-block;background:#d65f00;color:#fff;border:0;border-radius:10px;padding:12px 18px;font:600 15px system-ui;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body><main><h1 id="t">Conectando con Google Drive…</h1><p id="p"></p><div id="b"></div></main>
+<script>
+/* Entrada en Google para las apps web de Sampled Head, y para Windows y Mac mientras el programa no lleve la clave de escritorio.
+ * Va a Google y vuelve aquí con un permiso de una hora (drive.file). Lo deja en este navegador, donde lo leen las apps de este
+ * mismo dominio, o lo entrega al programa que lo pidió en este mismo ordenador (127.0.0.1). No pasa por ningún servidor nuestro. */
+(function () {
+  'use strict';
+  var CLIENT = '656045340604-h9bba3a69lq0pqnrg7rbmfug4dm06bd0.apps.googleusercontent.com', SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  var HERE = location.origin + location.pathname, $ = function (i) { return document.getElementById(i); };
+  function say(t, p, label, fn) { $('t').textContent = t; $('p').textContent = p || ''; $('b').textContent = ''; if (label) { var b = document.createElement('button'); b.textContent = label; b.onclick = fn; $('b').appendChild(b); } }
+  function rnd() { var u = crypto.getRandomValues(new Uint8Array(16)), s = ''; u.forEach(function (x) { s += (x < 16 ? '0' : '') + x.toString(16); }); return s; }
+  function okBack(u) { try { var x = new URL(u, HERE); return x.origin === location.origin ? x.href : null; } catch (e) { return null; } }
+  var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
+
+  if (h.get('state')) {                                                  // vuelta de Google
+    history.replaceState(null, '', HERE);
+    var key = 'sh-cloud.st.' + h.get('state'), c = null; try { c = JSON.parse(localStorage.getItem(key) || 'null'); localStorage.removeItem(key); } catch (e) {}
+    if (!c || Date.now() - c.at > 900000) return say('Esta entrada ha caducado', 'Cierra esta página y vuelve a pulsar «Conectar» en la app.');
+    var again = function () { go(c.go, c, true); }, t = h.get('access_token');
+    if (!t) return c.go === 'quiet' ? null : say('No se ha conectado', h.get('error') === 'access_denied' ? 'Has cancelado la entrada en Google.' : 'Google ha respondido: ' + (h.get('error') || 'sin permiso'), 'Volver a intentarlo', again);
+    if ((h.get('scope') || '').split(' ').indexOf(SCOPE) < 0) return c.go === 'quiet' ? null : say('Falta un permiso', 'En la página de Google hay que dejar marcada la casilla de Google Drive. Las apps solo ven los archivos que crean ellas.', 'Volver a intentarlo', again);
+    var x = Date.now() + (+h.get('expires_in') || 3600) * 1000;
+    if (c.go === 'desk') { say('Conectado', 'Ya puedes volver a SampledHead y cerrar esta pestaña.'); location.replace('http://127.0.0.1:' + c.port + '/listo#t=' + encodeURIComponent(t) + '&x=' + x + '&n=' + encodeURIComponent(c.n)); return; }
+    try { localStorage.setItem('sh-cloud.tok', JSON.stringify({ t: t, x: x, at: Date.now() })); } catch (e) { return say('No se ha podido guardar', 'El navegador no deja guardar datos de esta web. ¿Estás en modo privado?'); }
+    if (c.go === 'back' && okBack(c.back)) { location.replace(okBack(c.back)); return; }
+    say('Conectado', 'Ya puedes volver a la app.', 'Cerrar', function () { close(); }); if (c.go === 'popup') setTimeout(function () { close(); }, 300); return;
+  }
+
+  function go(mode, o, force) {
+    var st = rnd(), c = { go: mode, at: Date.now(), back: o.back || '', port: o.port || 0, n: o.n || '', hint: o.hint || '' };
+    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('sh-cloud.st.') === 0) { var v = null; try { v = JSON.parse(localStorage.getItem(k)); } catch (e) {} if (!v || Date.now() - v.at > 900000) localStorage.removeItem(k); } }); localStorage.setItem('sh-cloud.st.' + st, JSON.stringify(c)); } catch (e) { return say('No se puede conectar', 'El navegador no deja guardar datos de esta web. ¿Estás en modo privado?'); }
+    var p = new URLSearchParams({ client_id: CLIENT, redirect_uri: HERE, response_type: 'token', scope: SCOPE, state: st, include_granted_scopes: 'false' });
+    if (mode === 'quiet') p.set('prompt', 'none'); else if (force) p.set('prompt', 'consent'); else if (!c.hint) p.set('prompt', 'select_account');
+    if (c.hint) p.set('login_hint', c.hint);
+    location.replace('https://accounts.google.com/o/oauth2/v2/auth?' + p);
+  }
+  var m = q.get('go'), port = +q.get('port'), o = { back: q.get('back'), hint: q.get('hint'), n: q.get('n'), port: port };
+  if (m === 'desk') { if (!(port > 1023 && port < 65536) || !/^[a-f0-9]{16,64}$/.test(o.n || '')) return say('Enlace no válido', 'Vuelve a pulsar «Conectar» en SampledHead.'); go('desk', o); }
+  else if (m === 'popup' || m === 'back' || m === 'quiet') go(m, o);
+  else say('Google Drive en Sampled Head', 'Se conecta desde el menú de cualquier app: «Guardar en Google Drive».', 'Ir a las apps', function () { location.href = './'; });
+})();
+</script></body>
+</html>

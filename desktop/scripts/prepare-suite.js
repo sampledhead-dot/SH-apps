@@ -41,9 +41,11 @@ const version = LIST.suiteVersion || '1.0.0';
 let self = ''; try { self = cp.execSync('git -C "' + ROOT + '" rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (e) {}
 for (const f of ['main.js', 'home-preload.js']) fs.copyFileSync(path.join(ROOT, 'suite', f), path.join(out, f));
 copy(path.join(ROOT, 'suite', 'home'), path.join(out, 'home'));
-for (const f of ['updater.js', 'shared.js', 'preload.js', 'spserial.js', 'mpccard.js']) fs.copyFileSync(path.join(ROOT, 'app', f), path.join(out, f));
+for (const f of ['updater.js', 'shared.js', 'preload.js', 'spserial.js', 'mpccard.js', 'cloud.js']) fs.copyFileSync(path.join(ROOT, 'app', f), path.join(out, f));
+fs.writeFileSync(path.join(out, 'google.json'), JSON.stringify({ key: (process.env.SH_GOOGLE_DESKTOP_SECRET || '').trim() }));   // 26.12.94: entrar en Google una sola vez (ver cloud.js)
 copy(path.join(ROOT, 'app', 'engine'), path.join(out, 'engine'));
 fs.copyFileSync(path.join(ROOT, '..', 'logo.png'), path.join(out, 'home', 'logo.png'));
+fs.copyFileSync(path.join(ROOT, '..', 'sh-core', 'sh-cloud.js'), path.join(out, 'home', 'sh-cloud.js'));   // 26.12.94
 fs.copyFileSync(path.join(ROOT, '..', 'icon-512.png'), path.join(out, 'icon.png'));
 fs.writeFileSync(path.join(out, 'config.json'), JSON.stringify({ version, buildId: version + '+' + (self || 'local'), apps, plugins: LIST.plugins || [], mpc: MPC }, null, 2));
 const art = 'SampledHead-' + version;
@@ -53,7 +55,7 @@ fs.writeFileSync(path.join(out, 'package.json'), JSON.stringify({
   build: {
     appId: 'com.sampledhead.suite', publish: null, productName: 'SampledHead', electronVersion: LIST.electronVersion,
     directories: { output: 'dist', buildResources: '.' },
-    files: ['main.js', 'home-preload.js', 'updater.js', 'shared.js', 'preload.js', 'spserial.js', 'mpccard.js', 'engine/**/*', 'home/**/*', 'config.json', 'icon.png', 'web/**/*'],
+    files: ['main.js', 'home-preload.js', 'updater.js', 'shared.js', 'preload.js', 'spserial.js', 'mpccard.js', 'cloud.js', 'google.json', 'engine/**/*', 'home/**/*', 'config.json', 'icon.png', 'web/**/*'],
     asarUnpack: ['engine/**/*'], asar: true,
     mac: { target: [{ target: 'dmg', arch: ['universal'] }], category: 'public.app-category.music', icon: 'icon.png', identity: '-', hardenedRuntime: false, artifactName: art + '-Mac.${ext}',
       extendInfo: { NSMicrophoneUsageDescription: 'Las apps de SampledHead usan el micrófono o tu interfaz de audio para grabar.', NSLocalNetworkUsageDescription: 'Para ir a la vez que Ableton Live y otras máquinas con Ableton Link.' } },

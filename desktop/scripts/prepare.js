@@ -31,7 +31,8 @@ const buildId = LIST.wrapperVersion + '+' + commit;
 const webUrl = 'https://sampledhead-dot.github.io/' + A.repo + '/';
 fs.copyFileSync(path.join(ROOT, 'app', 'main.js'), path.join(out, 'main.js'));
 fs.copyFileSync(path.join(ROOT, 'app', 'updater.js'), path.join(out, 'updater.js'));
-for (const f of ['shared.js', 'preload.js', 'spserial.js', 'mpccard.js']) fs.copyFileSync(path.join(ROOT, 'app', f), path.join(out, f));
+for (const f of ['shared.js', 'preload.js', 'spserial.js', 'mpccard.js', 'cloud.js']) fs.copyFileSync(path.join(ROOT, 'app', f), path.join(out, f));
+fs.writeFileSync(path.join(out, 'google.json'), JSON.stringify({ key: (process.env.SH_GOOGLE_DESKTOP_SECRET || '').trim() }));   // 26.12.94: entrar en Google una sola vez (ver cloud.js)
 fs.mkdirSync(path.join(out, 'engine'), { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'app', 'engine'))) fs.copyFileSync(path.join(ROOT, 'app', 'engine', f), path.join(out, 'engine', f));
 fs.copyFileSync(path.join(ROOT, 'icons', id + '.png'), path.join(out, 'icon.png'));
@@ -47,7 +48,7 @@ fs.writeFileSync(path.join(out, 'package.json'), JSON.stringify({
   build: {
     appId: 'com.sampledhead.' + id, publish: null, productName: A.productName, electronVersion: LIST.electronVersion,
     directories: { output: 'dist', buildResources: '.' },
-    files: ['main.js', 'updater.js', 'shared.js', 'preload.js', 'spserial.js', 'mpccard.js', 'engine/**/*', 'config.json', 'icon.png', 'web/**/*'],
+    files: ['main.js', 'updater.js', 'shared.js', 'preload.js', 'spserial.js', 'mpccard.js', 'cloud.js', 'google.json', 'engine/**/*', 'config.json', 'icon.png', 'web/**/*'],
     asarUnpack: ['engine/**/*'],
     asar: true,
     mac: {

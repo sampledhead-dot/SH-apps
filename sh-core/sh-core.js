@@ -1,4 +1,4 @@
-/* sh-core.js — base común de las apps de Sampled Head (v1.8.5: descripciones cortas · v1.8.4: descripciones de «Otras apps» al día · v1.8.3: la copia de datos incluye los proyectos del Sample Pack Builder · v1.8.2: MPC-Head (mpchead) y melodee.get · v1.8.1: SP Live Head recibe kits con secuencia (paquete) · v1.8.0: SP Live Head (splive) en «Enviar a…» y en las copias de datos · v1.5.0: menú común «☰ Menú» igual en todas las apps · v1.4.1: copias que se suman sin cambiar la versión de la base · v1.4.0: app única SampledHead para Android · v1.3.0: envío directo entre apps Android instaladas · v1.2.2: + biblioteca del Editor (shed-projects) · v1.2.1: GlitchHead)
+/* sh-core.js — base común de las apps de Sampled Head (v1.9.0: Google Drive en todas las apps, ver sh-cloud.js · v1.8.5: descripciones cortas · v1.8.4: descripciones de «Otras apps» al día · v1.8.3: la copia de datos incluye los proyectos del Sample Pack Builder · v1.8.2: MPC-Head (mpchead) y melodee.get · v1.8.1: SP Live Head recibe kits con secuencia (paquete) · v1.8.0: SP Live Head (splive) en «Enviar a…» y en las copias de datos · v1.5.0: menú común «☰ Menú» igual en todas las apps · v1.4.1: copias que se suman sin cambiar la versión de la base · v1.4.0: app única SampledHead para Android · v1.3.0: envío directo entre apps Android instaladas · v1.2.2: + biblioteca del Editor (shed-projects) · v1.2.1: GlitchHead)
  * Copia de este archivo en cada app (no editar allí: se edita en SH-apps/sh-core y se reparte con
  * `node sh-core/sync.js`).
  *
@@ -28,7 +28,7 @@
 (function (G) {
   'use strict';
   if (G.SH && G.SH.core) return;
-  const VERSION = '1.8.5';
+  const VERSION = '1.9.0';
   const BASE = 'https://sampledhead-dot.github.io/';
   const D = G.shDesktop || null;                 // API del envoltorio de escritorio (preload), si existe
 
@@ -771,6 +771,7 @@
           if (opts.guide) items.unshift({ icon: '📖', label: t.guide, run: opts.guide });
           if (opts.report) items.push({ icon: '⚠', label: t.report, hint: t.reportH, run: opts.report });
         } else items = (opts[id] || []).slice();
+        if (id === 'proyecto' && G.SH && G.SH.cloud) items.push({ icon: '☁', label: () => G.SH.cloud.label(), hint: () => G.SH.cloud.hint(), run: () => G.SH.cloud.sheet() });   // 1.9.0
         const els = id === 'datos' ? [] : items.map(itemEl).filter(Boolean);
         if (id !== 'datos' && !els.length) continue;
         const d = el('details'); d.dataset.sec = id; if (saved === id) d.open = true;
@@ -820,7 +821,7 @@
       watch(); refresh();
     }
     const M = { open: openM, close, refresh, el: ov, adoptDock };
-    ui._menu = M;
+    ui._menu = M; if (G.SH && G.SH.cloud) { G.SH.cloud.start(me); G.SH.cloud.on(refreshItems); }
     watch();
     if (ui._dockOpts) adoptDock(ui._dockOpts);
     refresh();

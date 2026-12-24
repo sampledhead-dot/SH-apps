@@ -76,6 +76,15 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.94 (24-12-2026): Google Drive en todas las apps** (petición suya: «que todas las aplicaciones puedan gestionarse con el mismo Drive», juntas y sueltas). `sh-core/sh-cloud.js` (`SH.cloud`), que `sync.js` añade a `sh-core.js` y copia suelta a PocketHead, Pop!Pads y el portal.
+  - **Qué hace:** cada proyecto que se guarda sube solo (8 s después de dejar de tocar, o al esconder la app) y lo que llega de otro dispositivo se baja. Se elige «en este dispositivo y en Drive» o «sobre todo en Drive» (lo que no se abre en 7 días se quita de aquí), y si las exportaciones van a «Exportaciones».
+  - **Nada se pierde:** si un proyecto cambia en dos sitios se conservan los dos («(copia)»); si está abierto y hay una versión más nueva, avisa y no la pisa; borrar aquí no borra en Drive salvo que se diga; todo lo que sube o baja se comprueba con SHA-256.
+  - **En Drive:** carpeta «SampledHead» › una por app › `Nombre.shnube`; los audios de más de 64 KB van aparte en «Audios de los proyectos», una sola vez cada uno. Permiso `drive.file`: las apps solo ven lo que crean.
+  - **Qué se sincroniza de cada app:** tabla `SPEC` del módulo. **Si una app estrena almacén o lista propia, hay que añadirlo ahí** (y en `SH.backup`). No van: los sonidos descargados de DarkHead, los textos del Transcriptor ni las claves de IA.
+  - **Entrar en Google:** web, `drive.html` (permiso de una hora que se renueva solo mientras la sesión de Google siga abierta); Android, `DriveAuth.java` (`window.SHDrive`, se renueva solo; clientes de Google por paquete + firma); Windows y Mac, `desktop/app/cloud.js` por el navegador del sistema. En escritorio, sin el secreto de GitHub `SH_GOOGLE_DESKTOP_SECRET`, Google pide tocar «Conectar» cada hora; con él, una sola vez.
+  - Proyecto de Google Cloud `sampledhead` (cuenta sampledhead@gmail.com), en producción. Una app nueva de Android necesita su propio cliente OAuth (paquete `com.sampledhead.<id>` y la SHA-1 de la firma).
+  - Pruebas: Drive simulado en local (`window.SH_CLOUD_TEST`, solo funciona en localhost).
+  - Pop!Pads: «Mis canciones» desde la pantalla de inicio se abría tapada; corregido.
 - **26.12.93 (24-12-2026): DarkHead** crea canciones desde acordes o tablatura, reparte el set de Move en 8 clips por pista sin repetir y lee mejor los acordes de un audio (detalle en su hoja).
 - **26.12.92 (23-12-2026): DarkHead crea canciones desde un enlace** (`SH.media`: YouTube, SoundCloud…; detalle en su hoja). NewPipeExtractor, 0.27.2.
 - **26.12.91 (23-12-2026): DarkHead (set de Move y rehacer una pista; detalle en su hoja) y extensiones correctas.** Los archivos .ablbundle, .koala, .tonopad… ya no se guardan como .zip en Android

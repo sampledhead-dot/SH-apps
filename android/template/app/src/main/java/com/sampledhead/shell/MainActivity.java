@@ -332,6 +332,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(usb, "SHUsb");
         sync = new Sync(this, web, this::log); web.addJavascriptInterface(sync, "SHSync");   // MIDI y Ableton Link
         web.addJavascriptInterface(new LocalHttp(this, web, this::log), "SHNet");
+        web.addJavascriptInterface(new DriveAuth(this, web, this::log), "SHDrive");   // 26.12.94: Google Drive
         web.addJavascriptInterface(new MediaFetch(this, web, this::log), "SHMedia");   // YouTube, SoundCloud… (NewPipeExtractor)   // Melodee (MPC Sample) por USB-C
         // 1.4.0: que Android no cierre la página al pasar a otra app (antes se perdía lo que estabas haciendo)
         if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
@@ -521,6 +522,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (DriveAuth.onResult(code, result, data)) return;
         if (code != REQ_FILE || fileCallback == null) return;
         Uri[] uris = null;
         if (result == RESULT_OK && data != null) {

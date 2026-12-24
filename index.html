@@ -98,9 +98,12 @@
     </div>
     <p class="small"><a href="privacidad.html">Privacidad</a> · <a href="condiciones.html">Condiciones de uso</a></p>
     <p class="small">© <span id="year"></span> SampledHead · Portal <strong id="version">v18</strong></p>
+    <button id="drive-btn" type="button">☁ Google Drive</button>
     <button id="report-btn" type="button">Descargar informe (.txt)</button>
   </footer>
 
+  <script src="sh-cloud.js"></script>
+  <script>if (window.SH && SH.cloud) { document.getElementById('drive-btn').onclick = () => SH.cloud.sheet(); } else document.getElementById('drive-btn').hidden = true;</script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -60,6 +60,7 @@ footer{text-align:center;color:var(--paper);font-size:12.5px;padding:8px 0 22px;
   <div class="tools">
     <button class="btn" id="bpick">Elegir apps</button>
     <button class="btn" id="bdatos">Traer mis datos</button>
+    <button class="btn" id="bdrive">Google Drive</button>
     <button class="btn" id="bupd">Buscar actualizaciones</button>
     <label class="btn" style="display:inline-flex;align-items:center;gap:6px">Abiertas a la vez <select id="bmax" style="font:inherit;border:0;background:transparent"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
     <button class="btn" id="brep">Descargar informe (.txt)</button>
@@ -207,6 +208,7 @@ $('#dfin').onchange = async e => {
 
 $('#bupd').onclick = () => { N.updates(); setTimeout(render, 200); };
 $('#bmax').onchange = e => { N.setMax(+e.target.value); setTimeout(render, 200); };
+$('#bdrive').onclick = () => SH.cloud.sheet();   // 26.12.94: la misma cuenta para todas las apps
 $('#brep').onclick = () => N.report();
 window.addEventListener('error', e => console.error('[inicio] ' + e.message));
 if (N) { render(); if (S.first) openPick(true); pullNative(); }
