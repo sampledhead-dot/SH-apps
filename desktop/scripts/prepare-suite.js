@@ -42,10 +42,10 @@ let self = ''; try { self = cp.execSync('git -C "' + ROOT + '" rev-parse --short
 for (const f of ['main.js', 'home-preload.js']) fs.copyFileSync(path.join(ROOT, 'suite', f), path.join(out, f));
 copy(path.join(ROOT, 'suite', 'home'), path.join(out, 'home'));
 for (const f of ['updater.js', 'shared.js', 'preload.js', 'spserial.js', 'mpccard.js', 'cloud.js']) fs.copyFileSync(path.join(ROOT, 'app', f), path.join(out, f));
-fs.writeFileSync(path.join(out, 'google.json'), JSON.stringify({ key: (process.env.SH_GOOGLE_DESKTOP_SECRET || '').trim() }));   // 26.12.94: entrar en Google una sola vez (ver cloud.js)
+fs.writeFileSync(path.join(out, 'google.json'), JSON.stringify({ key: (process.env.SH_GOOGLE_DESKTOP_SECRET || '').trim() }));   // 26.12.95: entrar en Google una sola vez (ver cloud.js)
 copy(path.join(ROOT, 'app', 'engine'), path.join(out, 'engine'));
 fs.copyFileSync(path.join(ROOT, '..', 'logo.png'), path.join(out, 'home', 'logo.png'));
-fs.copyFileSync(path.join(ROOT, '..', 'sh-core', 'sh-cloud.js'), path.join(out, 'home', 'sh-cloud.js'));   // 26.12.94
+fs.copyFileSync(path.join(ROOT, '..', 'sh-core', 'sh-cloud.js'), path.join(out, 'home', 'sh-cloud.js'));   // 26.12.95
 fs.copyFileSync(path.join(ROOT, '..', 'icon-512.png'), path.join(out, 'icon.png'));
 fs.writeFileSync(path.join(out, 'config.json'), JSON.stringify({ version, buildId: version + '+' + (self || 'local'), apps, plugins: LIST.plugins || [], mpc: MPC }, null, 2));
 const art = 'SampledHead-' + version;

@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 const subs = {};
 for (const ch of ['state', 'progress', 'update', 'curtain']) ipcRenderer.on(ch, (e, d) => (subs[ch] || []).forEach(f => { try { f(d); } catch (x) {} }));
 const inv = (ch, ...a) => ipcRenderer.invoke('home:' + ch, ...a);
-contextBridge.exposeInMainWorld('shDesktop', {   // 26.12.94: solo lo que usa la hoja de Google Drive (sh-cloud.js)
+contextBridge.exposeInMainWorld('shDesktop', {   // 26.12.95: solo lo que usa la hoja de Google Drive (sh-cloud.js)
   platform: process.platform === 'darwin' ? 'mac' : process.platform === 'win32' ? 'windows' : process.platform,
   cloud: { cfg: o => ipcRenderer.invoke('sh:cloud:cfg', o), token: (ask, bad) => ipcRenderer.invoke('sh:cloud:token', ask, bad), out: () => ipcRenderer.invoke('sh:cloud:out') }
 });

@@ -76,6 +76,12 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.95 (24-12-2026): audio del móvil sin cortes en todas las apps**
+  - `sh-core/sh-audio.js` (`SHAudio`): abre el audio con bloques de 512 o 1024 en el móvil (Chrome 152 o posterior; en el ordenador no cambia nada), cuenta los cortes con `playbackStats`, y si hay 4 o más en 15 s, la próxima vez abre con más margen (4 niveles, `localStorage sh.audio`). Añade una línea «Audio:» a todos los informes. `sync.js` lo mete dentro del `index.html` de las 12 apps, entre las marcas `sh-audio`, porque algunas abren el audio al cargar.
+  - Comprobado con bloques de 128, 512 y 1024: GlitchHead, BoomHead, PumpHead, FX de SampledHead App y máster del Editor suenan igual (diferencia por debajo de −150 dB). El flanger de SampledHead App se ha rehecho para bloques grandes.
+  - **Ecos a tempo** (`SHAudio.lag`): Chrome alarga un bloque cada vuelta de un eco con realimentación; se resta en SampledHead App, CrazyHead, Pop!Pads y DarkHead.
+  - `sh-cloud.js`: si Google no da dirección para subir por trozos, se sube de una vez. Probado con el simulador.
+  - DarkHead abre proyectos de Live y Move, saca tablaturas y junta audio con acordes: ver su hoja. Chuleta Beat: Melodee 1.1.0.
 - **26.12.94 (24-12-2026): Google Drive en todas las apps** (petición suya: «que todas las aplicaciones puedan gestionarse con el mismo Drive», juntas y sueltas). `sh-core/sh-cloud.js` (`SH.cloud`), que `sync.js` añade a `sh-core.js` y copia suelta a PocketHead, Pop!Pads y el portal.
   - **Qué hace:** cada proyecto que se guarda sube solo (8 s después de dejar de tocar, o al esconder la app) y lo que llega de otro dispositivo se baja. Se elige «en este dispositivo y en Drive» o «sobre todo en Drive» (lo que no se abre en 7 días se quita de aquí), y si las exportaciones van a «Exportaciones».
   - **Nada se pierde:** si un proyecto cambia en dos sitios se conservan los dos («(copia)»); si está abierto y hay una versión más nueva, avisa y no la pisa; borrar aquí no borra en Drive salvo que se diga; todo lo que sube o baja se comprueba con SHA-256.

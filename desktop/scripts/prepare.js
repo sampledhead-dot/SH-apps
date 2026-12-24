@@ -32,7 +32,7 @@ const webUrl = 'https://sampledhead-dot.github.io/' + A.repo + '/';
 fs.copyFileSync(path.join(ROOT, 'app', 'main.js'), path.join(out, 'main.js'));
 fs.copyFileSync(path.join(ROOT, 'app', 'updater.js'), path.join(out, 'updater.js'));
 for (const f of ['shared.js', 'preload.js', 'spserial.js', 'mpccard.js', 'cloud.js']) fs.copyFileSync(path.join(ROOT, 'app', f), path.join(out, f));
-fs.writeFileSync(path.join(out, 'google.json'), JSON.stringify({ key: (process.env.SH_GOOGLE_DESKTOP_SECRET || '').trim() }));   // 26.12.94: entrar en Google una sola vez (ver cloud.js)
+fs.writeFileSync(path.join(out, 'google.json'), JSON.stringify({ key: (process.env.SH_GOOGLE_DESKTOP_SECRET || '').trim() }));   // 26.12.95: entrar en Google una sola vez (ver cloud.js)
 fs.mkdirSync(path.join(out, 'engine'), { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'app', 'engine'))) fs.copyFileSync(path.join(ROOT, 'app', 'engine', f), path.join(out, 'engine', f));
 fs.copyFileSync(path.join(ROOT, 'icons', id + '.png'), path.join(out, 'icon.png'));

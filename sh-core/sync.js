@@ -15,6 +15,12 @@ for (const r of REPOS) {
   fs.writeFileSync(path.join(dir, 'sh-core.js'), code);
   console.log('  ✔  ' + r + '/sh-core.js');
 }
+// el audio va dentro del index.html, antes de los demás scripts: hay apps que lo abren al cargar
+const au = '<!-- sh-audio -->\n<script>\n' + fs.readFileSync(path.join(__dirname, 'sh-audio.js'), 'utf8').trim() + '\n</script>\n<!-- /sh-audio -->';
+for (const [r, ...F] of [['sampledhead-app', 'index.html'], ['tono-pad', 'index.html'], ['spb-head', 'index.html'], ['sampledhead-editor', 'index.html'], ['crazyhead', 'index.html'], ['pockethead', 'index.html'], ['sp-live-head', 'index.html'], ['mpc-head', 'index.html'], ['sampledhead-tuner', 'index.html'], ['fuzzhead', 'web/index.template.html', 'index.html'], ['glitchhead', 'web/index.template.html', 'index.html'], ['poppads', 'index.html']]) for (const f of F) {
+  const p = [r, { 'tono-pad': 'Tono-Pad', crazyhead: 'CrazyHead', fuzzhead: 'FuzzHead', glitchhead: 'GlitchHead', 'sampledhead-tuner': 'Sampledhead-tuner' }[r] || r].map(x => path.join(root, x, f)).find(fs.existsSync); if (!p) { console.log('  –  ' + r + '/' + f + ' (no está)'); continue; }
+  const s = fs.readFileSync(p, 'utf8'), q = /<!-- sh-audio -->[\s\S]*?<!-- \/sh-audio -->/, i = s.search(/<script\b/); fs.writeFileSync(p, q.test(s) ? s.replace(q, () => au) : s.slice(0, i) + au + '\n' + s.slice(i)); console.log('  ✔  ' + r + '/' + f + ' (audio)');
+}
 // PocketHead, Pop!Pads y el portal no llevan sh-core: solo la parte de Google Drive
 for (const r of ['pockethead', 'poppads']) { const dir = path.join(root, low(r)); if (fs.existsSync(dir)) { fs.writeFileSync(path.join(dir, 'sh-cloud.js'), cloud); console.log('  ✔  ' + r + '/sh-cloud.js'); } }
 fs.writeFileSync(path.join(__dirname, '..', 'sh-cloud.js'), cloud); console.log('  ✔  portal/sh-cloud.js');

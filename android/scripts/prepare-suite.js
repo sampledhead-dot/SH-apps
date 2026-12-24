@@ -41,7 +41,7 @@ fs.writeFileSync(path.join(ASSETS, 'suite.json'), JSON.stringify({ apps }, null,
 
 // inicio: página, sh-core (para sumar las copias de datos), logo e iconos
 copy(path.join(ROOT, 'suite', 'home'), path.join(ASSETS, 'home'));
-fs.writeFileSync(path.join(ASSETS, 'home', 'sh-core.js'), ['sh-core.js', 'sh-cloud.js'].map(f => fs.readFileSync(path.join(REPO, 'sh-core', f), 'utf8')).join('\n'));   // 26.12.94: con Google Drive
+fs.writeFileSync(path.join(ASSETS, 'home', 'sh-core.js'), ['sh-core.js', 'sh-cloud.js'].map(f => fs.readFileSync(path.join(REPO, 'sh-core', f), 'utf8')).join('\n'));   // 26.12.95: con Google Drive
 fs.copyFileSync(path.join(REPO, 'logo.png'), path.join(ASSETS, 'home', 'logo.png'));
 fs.mkdirSync(path.join(ASSETS, 'home', 'icons'), { recursive: true });
 for (const a of apps) fs.copyFileSync(path.join(REPO, 'desktop', 'icons', a.id + '.png'), path.join(ASSETS, 'home', 'icons', a.id + '.png'));
