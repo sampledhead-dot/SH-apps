@@ -7,7 +7,8 @@ const root = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 const src = path.join(__dirname, 'sh-core.js');
 const REPOS = ['sampledhead-app', 'sampledhead-editor', 'CrazyHead', 'FuzzHead', 'spb-head', 'Sampledhead-tuner', 'Tono-Pad', 'Chuleta-beat', 'GlitchHead', 'sp-live-head', 'mpc-head', 'darkhead'];
 const cloud = fs.readFileSync(path.join(__dirname, 'sh-cloud.js'), 'utf8');
-const code = fs.readFileSync(src, 'utf8') + '\n' + cloud;   // 1.9.0: Google Drive va al final del mismo archivo
+const move = fs.readFileSync(path.join(__dirname, 'sh-move.js'), 'utf8');
+const code = fs.readFileSync(src, 'utf8') + '\n' + cloud + '\n' + move;   // 1.9.0: Google Drive va al final del mismo archivo · 1.10.0: y los sets de Ableton Move (SH.move)
 const low = r => [r, r.toLowerCase()].find(x => fs.existsSync(path.join(root, x))) || r;
 for (const r of REPOS) {
   const dir = path.join(root, low(r));

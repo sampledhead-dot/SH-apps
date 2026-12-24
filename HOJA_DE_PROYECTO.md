@@ -76,6 +76,10 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.97 (24-12-2026): lo aprendido del Move, en todas las apps que hacen sets** (petición suya: «añade todo lo aprendido de Move a las otras apps»). `sh-core/sh-move.js` (`SH.move`), que `sync.js` añade a `sh-core.js`. Reglas y medidas sacadas del sistema oficial 2.1.6 en marcha.
+  - `SH.move.build({name, folder, tempo, root, scale, scenes, tracks})` hace el set entero (Drum Rack de 16 celdas, sampler en todo el teclado o un instrumento propio); `check(set, muestras)` arregla lo que el Move rechaza y avisa de lo que acepta pero sale mal; `zip`, `cleanNotes`, `scaleName`, `velDb`.
+  - CrazyHead, SampledHead App y TonoPad lo usan en vez de su copia de la plantilla. SP Live Head y MPC-Head **estrenan la exportación al Move**. DarkHead repasa su set y puede llevar sus sintes con el Drift del Move.
+  - Regla: ninguna app lleva ya una plantilla de set propia salvo DarkHead; los cambios de formato se hacen en `sh-move.js` y se reparten con `node sh-core/sync.js`. Nada de Ableton (sistema, presets o muestras) se publica.
 - **26.12.96 (24-12-2026)** — DarkHead, revisada contra las grabaciones de «Bluebird», «Six Feet» y «Turno nocturno»: batería y compás desde audio, rejilla sin adelanto, niveles y mezcla al abrir Live y Move, pads largos en Move y la mezcla original al reabrir lo exportado. Las demás apps solo cambian de versión.
 - **26.12.95 (24-12-2026): audio del móvil sin cortes en todas las apps**
   - `sh-core/sh-audio.js` (`SHAudio`): abre el audio con bloques de 512 o 1024 en el móvil (Chrome 152 o posterior; en el ordenador no cambia nada), cuenta los cortes con `playbackStats`, y si hay 4 o más en 15 s, la próxima vez abre con más margen (4 niveles, `localStorage sh.audio`). Añade una línea «Audio:» a todos los informes. `sync.js` lo mete dentro del `index.html` de las 12 apps, entre las marcas `sh-audio`, porque algunas abren el audio al cargar.
