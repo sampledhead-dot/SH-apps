@@ -76,6 +76,10 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.98 (24-12-2026)** — DarkHead para tocar en directo con el Move (Modo Move, loops en pistas de audio, batería por golpe, Drift con 8 ruedas, filtro
+  de los sintes arreglado; ver su hoja) y **«Probar en el Move»** (`SH.move.probar` y `SH.move.offer`, en `sh-core/sh-move.js`): botón en DarkHead, CrazyHead,
+  SP Live Head y MPC-Head que toca el set con el motor real en MoveLab (`http://localhost:9090/api/probar`, `kit/gui/lib/probar.mjs`, privado). SampledHead App
+  y TonoPad no lo llevan: sus sets no tienen notas. MoveLab nunca se publica.
 - **26.12.97 (24-12-2026): lo aprendido del Move, en todas las apps que hacen sets** (petición suya: «añade todo lo aprendido de Move a las otras apps»). `sh-core/sh-move.js` (`SH.move`), que `sync.js` añade a `sh-core.js`. Reglas y medidas sacadas del sistema oficial 2.1.6 en marcha.
   - `SH.move.build({name, folder, tempo, root, scale, scenes, tracks})` hace el set entero (Drum Rack de 16 celdas, sampler en todo el teclado o un instrumento propio); `check(set, muestras)` arregla lo que el Move rechaza y avisa de lo que acepta pero sale mal; `zip`, `cleanNotes`, `scaleName`, `velDb`.
   - CrazyHead, SampledHead App y TonoPad lo usan en vez de su copia de la plantilla. SP Live Head y MPC-Head **estrenan la exportación al Move**. DarkHead repasa su set y puede llevar sus sintes con el Drift del Move.
