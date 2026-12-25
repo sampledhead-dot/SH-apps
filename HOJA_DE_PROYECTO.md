@@ -76,6 +76,7 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.100 (25-12-2026)** — DarkHead: 22 estilos «Al estilo de una banda» con sus pistas, mezclas, másteres, voz y cadenas del Move, y tres arreglos al volver a abrir un proyecto propio de Live (cajas de ritmos sintetizadas, orden de las pistas, y sinte y teclas confundidos). El resto de apps, solo el número de versión. Primera versión con tres cifras al final: los comparadores de versión son numéricos y el `versionCode` de Android sigue creciendo (261300).
 - **26.12.99 (24-12-2026)** — DarkHead: los 12 efectos del Move con sonido propio en la app, dos por pista y dos en el máster, 90 presets, 41 cadenas por instrumento y 13 másteres hechos para sus estilos, y botones para adaptar la mezcla entera. El resto de apps, solo el número de versión.
 - **26.12.98 (24-12-2026)** — DarkHead para tocar en directo con el Move (Modo Move, loops en pistas de audio, batería por golpe, Drift con 8 ruedas, filtro
   de los sintes arreglado; ver su hoja) y **«Probar en el Move»** (`SH.move.probar` y `SH.move.offer`, en `sh-core/sh-move.js`): botón en DarkHead, CrazyHead,
