@@ -267,7 +267,9 @@ public class MainActivity extends Activity {
                 if (web != null) web.evaluateJavascript("try{window.dispatchEvent(new Event('sh-bandeja'))}catch(e){}", null); });
         }).start();
     }
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); receive(i); maybeExport(i); }
+    final Extra extra = new Extra(this, (k, m) -> { if ("paso".equals(k)) step(m); else log(k, m); });
+    void shared(Intent i) { extra.take(i, () -> { if (web != null) web.evaluateJavascript("try{window.dispatchEvent(new Event('sh-compartido'))}catch(e){}", null); }); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); receive(i); maybeExport(i); shared(i); }
     static String safeName(String n) { n = n == null || n.trim().isEmpty() ? "archivo" : n.trim(); return n.replaceAll("[\\\\/:*?\"<>|]", "_"); }
     void toast(String s) { ui.post(() -> Toast.makeText(this, s, Toast.LENGTH_LONG).show()); }
 
@@ -329,7 +331,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "SHAndroid");
         work = new Work(this, (k, m) -> { if ("paso".equals(k)) step(m); else log(k, m); }); work.attach(web);
         usb = new UsbSerial(this, web, this::log);                 // 1.6.0: puerto serie USB (SP-404MKII por cable)
-        web.addJavascriptInterface(usb, "SHUsb");
+        web.addJavascriptInterface(usb, "SHUsb"); web.addJavascriptInterface(extra, "SHExtra");   // pantalla encendida y «Compartir»
         sync = new Sync(this, web, this::log); web.addJavascriptInterface(sync, "SHSync");   // MIDI y Ableton Link
         web.addJavascriptInterface(new LocalHttp(this, web, this::log), "SHNet");
         web.addJavascriptInterface(new DriveAuth(this, web, this::log), "SHDrive");   // 26.12.96: Google Drive
@@ -427,7 +429,7 @@ public class MainActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
 
         if (state != null) web.restoreState(state); else web.loadUrl(START);
-        if (state == null) { receive(getIntent()); maybeExport(getIntent()); }
+        if (state == null) { receive(getIntent()); maybeExport(getIntent()); shared(getIntent()); }
         step("Cargando " + START);
         ui.postDelayed(() -> checkUpdates(false), 8000);
     }
@@ -445,6 +447,7 @@ public class MainActivity extends Activity {
     WebResourceResponse fromDownloaded(Uri u) {
         File d = upd == null ? null : upd.dir();
         String p = u.getPath();
+        if (p != null && HOST.equals(u.getHost()) && p.startsWith(Extra.PATH)) return extra.serve(u);
         if (p != null && HOST.equals(u.getHost()) && p.startsWith("/__bandeja__/")) {   // elementos recibidos de otras apps
             String n = p.substring("/__bandeja__/".length());
             File f = new File(inboxDir(), n);

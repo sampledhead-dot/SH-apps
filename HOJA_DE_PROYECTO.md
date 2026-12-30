@@ -76,6 +76,7 @@ El logo no se redibuja. Encima del `logo.png` se colocan tres recortes del propi
 Si se cambia el logo, hay que volver a recortar las tres capas y revisar las medidas (`EYE` en `app.js` y `.eye` en `styles.css`).
 
 ## Historial de versiones
+- **26.12.105 (30-12-2026)** — DarkHead: editor de tablatura; lee riffs, acordes, batería y tablaturas de texto en una captura; canción entera desde un riff; movimientos grabados; repertorio con todos los sets del Move; biblioteca de riffs y sonidos; compartir una captura desde Android (`Extra.java`, plantilla y suite). El resto de apps solo cambia de número.
 - **26.12.104 (29-12-2026)** — DarkHead: abre MIDI, Guitar Pro, MusicXML y PDF con los instrumentos separados; genera solo un instrumento o un clip; 31 ritmos de otros géneros y ocho estilos nuevos (cumbia siniestra y otras fusiones oscuras); deshacer y rehacer; play sin recargar; mejor lectura de partes y notas desde un audio. SampledHead App: el Extractor pasa a notas unas diez veces más rápido (motor WASM).
 - **26.12.103 (25-12-2026)** — DarkHead: el proyecto de Ableton Live sale con los volúmenes de la app (guitarras con ampli, cajas por síntesis y escobillas), comprobado en Live 12.4.17. El resto de apps solo cambia de número.
 - **26.12.102 (25-12-2026)** — DarkHead: diez cambios de bandas a partir de los 197 vídeos transcritos, tres variantes (Triángulo «Mi catedral», Bunnymen con escobillas, El Columpio Asesino con sintes), caja con ruido y puerta, escobillas sintetizadas y 265 presets de Live 12. El resto de apps solo cambia de número.

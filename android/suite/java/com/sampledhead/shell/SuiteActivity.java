@@ -306,7 +306,7 @@ public class SuiteActivity extends Activity {
         w.addJavascriptInterface(new Bridge(id == null ? "home" : id), "SHAndroid");
         w.addJavascriptInterface(new Suite(id == null ? "home" : id), "SHSuite");
         if (work == null) work = new Work(this, (k, m) -> { if ("paso".equals(k)) step(m); else log(k, m); }); work.attach(w);
-        UsbSerial us = new UsbSerial(this, w, this::log); usbs.put(w, us); w.addJavascriptInterface(us, "SHUsb"); Sync sy = new Sync(this, w, this::log); syncs.put(w, sy); w.addJavascriptInterface(sy, "SHSync"); w.addJavascriptInterface(new LocalHttp(this, w, this::log), "SHNet"); w.addJavascriptInterface(new DriveAuth(this, w, this::log), "SHDrive"); w.addJavascriptInterface(new MediaFetch(this, w, this::log), "SHMedia");   // puerto serie USB (SP-404MKII)
+        UsbSerial us = new UsbSerial(this, w, this::log); usbs.put(w, us); w.addJavascriptInterface(us, "SHUsb"); w.addJavascriptInterface(extra, "SHExtra"); Sync sy = new Sync(this, w, this::log); syncs.put(w, sy); w.addJavascriptInterface(sy, "SHSync"); w.addJavascriptInterface(new LocalHttp(this, w, this::log), "SHNet"); w.addJavascriptInterface(new DriveAuth(this, w, this::log), "SHDrive"); w.addJavascriptInterface(new MediaFetch(this, w, this::log), "SHMedia");   // puerto serie USB (SP-404MKII)
         if (Build.VERSION.SDK_INT >= 26) w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) WebViewCompat.addDocumentStartJavaScript(w, INJECT, Collections.singleton("https://" + HOST));
         final String appId = id;
@@ -436,6 +436,7 @@ public class SuiteActivity extends Activity {
         if (!HOST.equals(u.getHost())) return null;
         String p = u.getPath(); if (p == null) return null;
         try {
+            if (p.startsWith(Extra.PATH)) return extra.serve(u);
             if (p.startsWith("/__datos__/")) { String n = p.substring(11); File f = new File(datosDir(), n); if (n.contains("/") || !f.isFile()) return null; return respond(n, new FileInputStream(f), true); }
             if (p.startsWith("/home/")) { String rel = p.substring(6); if (rel.isEmpty() || rel.endsWith("/")) rel += "index.html"; if (rel.contains("..")) return null; return respond(rel, getAssets().open("home/" + rel), false); }
             if (p.startsWith("/apps/")) {
@@ -514,7 +515,7 @@ public class SuiteActivity extends Activity {
         try { File[] old = OutboxProvider.dir(this).listFiles(); if (old != null) for (File f : old) if (System.currentTimeMillis() - f.lastModified() > 86400000L) f.delete(); } catch (Throwable ignored) {}
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         home.loadUrl(HOME);
-        receive(getIntent());
+        receive(getIntent()); if (state == null) shared(getIntent());
         ui.postDelayed(() -> checkUpdates(false), 10000);
     }
     void loadApps() {
@@ -607,10 +608,16 @@ public class SuiteActivity extends Activity {
             ui.post(() -> afterLegacy(from));
         }).start();
     }
+    /** «Compartir» una imagen → DarkHead: se guarda, se abre DarkHead y se le avisa. */
+    final Extra extra = new Extra(this, (k, m) -> { if ("paso".equals(k)) step(m); else log(k, m); });
+    void shared(Intent in) {
+        if (!apps.containsKey("darkhead")) return;
+        extra.take(in, () -> { showApp("darkhead"); AppView v = views.get("darkhead"); if (v != null) v.web.evaluateJavascript("try{window.dispatchEvent(new Event('sh-compartido'))}catch(e){}", null); });
+    }
     void afterLegacy(String from) { homeEvent("sh-datos"); if (from.equals(legacyNow)) ui.postDelayed(this::nextLegacy, 500); }
 
     // ---------------------------------------------------------------- ciclo de vida
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); receive(i); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); receive(i); shared(i); }
     void goBack() {
         if (current != null) { AppView v = views.get(current); if (v != null && v.web.canGoBack()) v.web.goBack(); else showHome(); }
         else moveTaskToBack(true);

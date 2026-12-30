@@ -49,7 +49,7 @@
     spb: { name: 'Sample Pack Builder', ls: [], cols: [Object.assign({}, byName, { c: 'proj', db: 'spb-projects', st: 'p', kp: 'name', stores: { p: 'name' }, ok: all })] },
     splive: { name: 'SP Live Head', ls: [], cols: [Object.assign({}, byId, { c: 'proj', db: 'splivehead', st: 'projects', kp: 'id', stores: { projects: 'id' }, ok: all })] },
     mpchead: { name: 'MPC-Head', ls: [], cols: [Object.assign({}, byId, { c: 'proj', db: 'mpchead', st: 'projects', kp: 'id', stores: { projects: 'id' }, ok: all })] },
-    darkhead: { name: 'DarkHead', ls: [], cols: [{ c: 'proj', db: 'darkhead', st: 'projects', kp: null, stores: { projects: null, packs: null }, ok: k => typeof k === 'string' && k.startsWith('p:'),
+    darkhead: { name: 'DarkHead', ls: ['darkhead.lib', 'darkhead.rep'], cols: [{ c: 'proj', db: 'darkhead', st: 'projects', kp: null, stores: { projects: null, packs: null }, ok: k => typeof k === 'string' && k.startsWith('p:'),
       title: k => k.slice(2), key: (k, t) => 'p:' + t, name: (v, t) => { if (v && v.S) v.S = Object.assign({}, v.S, { name: t }); },
       parts: (k, v) => { const S = v && v.S || {}, ids = new Set(); if (S.ref && S.ref.id) ids.add(S.ref.id); (S.voces || []).forEach(x => x && x.id && ids.add(x.id)); return [...ids].map(i => ['projects', 'ref:' + i]); } }] },
     pockethead: { name: 'PocketHead', ls: ['pockethead.library'], cols: [] },

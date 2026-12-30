@@ -20,6 +20,9 @@ for (const name of fs.readdirSync(src)) {
   if (SKIP.has(name)) continue;
   fs.cpSync(path.join(src, name), path.join(webOut, name), { recursive: true, filter: s => !/[\\/](\.git|\.github|node_modules)([\\/]|$)/.test(s) });
 }
+// 26.12.105: solo DarkHead sale en «Compartir» de Android (imágenes)
+{ const mf = path.join(out, 'app', 'src', 'main', 'AndroidManifest.xml'), sh = id !== 'darkhead' ? '' : ['<intent-filter>', '    <action android:name="android.intent.action.SEND" />', '    <action android:name="android.intent.action.SEND_MULTIPLE" />', '    <category android:name="android.intent.category.DEFAULT" />', '    <data android:mimeType="image/*" />', '</intent-filter>'].join('\n            ');
+  fs.writeFileSync(mf, fs.readFileSync(mf, 'utf8').replace('<!--COMPARTIR-->', sh)); }
 const res = path.join(out, 'app', 'src', 'main', 'res');
 fs.cpSync(path.join(ROOT, 'icons', id), res, { recursive: true });
 

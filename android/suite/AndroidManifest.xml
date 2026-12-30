@@ -48,6 +48,19 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- 26.12.105: «Compartir» una captura desde la galería → DarkHead (lee la tablatura, los acordes o la batería) -->
+        <activity-alias
+            android:name=".CompartirDarkHead"
+            android:targetActivity=".SuiteActivity"
+            android:label="DarkHead"
+            android:exported="true">
+            <intent-filter android:label="DarkHead">
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity-alias>
         <service android:name=".KeepAlive" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <provider
             android:name=".OutboxProvider"

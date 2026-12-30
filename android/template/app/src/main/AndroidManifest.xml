@@ -51,6 +51,7 @@
                 <action android:name="com.sampledhead.RECIBIR" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!--COMPARTIR-->
         </activity>
         <service android:name=".KeepAlive" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <provider

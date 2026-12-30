@@ -59,7 +59,7 @@
         if (c.notes) { const q = MV.cleanNotes(c.notes, len); notes += q.n; c.notes = q.notes; }
         if (c.isPlaying) { if (on >= 0) { c.isPlaying = false; play++; } else on = k; } else c.isPlaying = false; max++;
       });
-      const m = t.mixer; if (m) { const p = clamp(isFinite(m.pan) ? m.pan : 0, -50, 50); if (p !== m.pan) pans++; m.pan = p; m.volume = clamp(isFinite(m.volume) ? m.volume : 0, -70, 6); }
+      const m = t.mixer; if (m) { const ob = v => v && typeof v === 'object' && 'value' in v, fix = (k, lo, hi) => { const v = ob(m[k]) ? m[k].value : m[k], w = clamp(isFinite(v) ? v : 0, lo, hi); if (ob(m[k])) m[k].value = w; else m[k] = w; return w !== v; }; if (fix('pan', -50, 50)) pans++; fix('volume', -70, 6); }   // {value, id}: mando con movimiento grabado (26.12.105)
     });
     while ((set.scenes || (set.scenes = [])).length < MV.SCENES) set.scenes.push({ name: '', color: null }); set.scenes.length = MV.SCENES;
     if (!(set.tempo >= 20 && set.tempo <= 999)) { warn.push('Tempo fuera de lo que admite Ableton (20–999): se deja en ' + clamp(set.tempo || 120, 20, 999)); set.tempo = clamp(set.tempo || 120, 20, 999); }
