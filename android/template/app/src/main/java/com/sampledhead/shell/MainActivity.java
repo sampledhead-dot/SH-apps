@@ -167,6 +167,20 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void report() { saveReport("informe manual", null, null, true); }
         /** La web lo usa para saber que el programa ya deja el hueco de las barras del sistema (v1.1.2+). */
         @JavascriptInterface public int insets() { return 1; }
+        /** 27.01.2: lo que pide el audio del teléfono (frecuencia y tamaño de ráfaga de la salida rápida). Si la web calcula el sonido
+         *  en bloques del mismo tamaño que la ráfaga, cada petición del altavoz es un solo bloque: menos cortes sin más retraso. */
+        @JavascriptInterface public String audioInfo() {
+            try {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                int rate = 0, burst = 0;
+                try { rate = Integer.parseInt(am.getProperty(android.media.AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)); } catch (Throwable ignored) {}
+                try { burst = Integer.parseInt(am.getProperty(android.media.AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER)); } catch (Throwable ignored) {}
+                PackageManager pm = getPackageManager();
+                return "{\"rate\":" + rate + ",\"burst\":" + burst
+                    + ",\"low\":" + pm.hasSystemFeature(PackageManager.FEATURE_AUDIO_LOW_LATENCY)
+                    + ",\"pro\":" + pm.hasSystemFeature(PackageManager.FEATURE_AUDIO_PRO) + "}";
+            } catch (Throwable t) { return "{}"; }
+        }
 
         // ---- Bandeja entre apps instaladas (1.4.0): la web deja cada elemento en cache/salida y se envía por intent ----
         @JavascriptInterface public int outBegin() {
