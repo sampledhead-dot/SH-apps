@@ -56,6 +56,7 @@ import java.util.Locale;
 import java.util.Map;
 
 public class MainActivity extends Activity {
+    PadEngine pads;
     static final String TAG = "SampledHead";
     static final String HOST = "appassets.androidplatform.net";
     UsbSerial usb; Sync sync;
@@ -343,6 +344,7 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         WebView.setWebContentsDebuggingEnabled(true);
         web.addJavascriptInterface(new Bridge(), "SHAndroid");
+        pads = new PadEngine(this); web.addJavascriptInterface(pads, "SHPads");   // 27.01.4: sonido nativo de baja latencia (solo si la web lo abre)
         work = new Work(this, (k, m) -> { if ("paso".equals(k)) step(m); else log(k, m); }); work.attach(web);
         usb = new UsbSerial(this, web, this::log);                 // 1.6.0: puerto serie USB (SP-404MKII por cable)
         web.addJavascriptInterface(usb, "SHUsb"); web.addJavascriptInterface(extra, "SHExtra");   // pantalla encendida y «Compartir»
@@ -552,5 +554,5 @@ public class MainActivity extends Activity {
 
     @Override protected void onPause() { super.onPause(); if (work != null) { work.paused = true; work.pause(web); } }
     @Override protected void onResume() { super.onResume(); if (work != null) work.paused = false; if (web != null) web.onResume(); if (upd != null && upd.lastCheck() > 0 && System.currentTimeMillis() - upd.lastCheck() > 6 * 3600 * 1000L) checkUpdates(false); }
-    @Override protected void onDestroy() { if (work != null) work.close(); if (usb != null) usb.destroy(); if (sync != null) sync.destroy(); try { stopService(new Intent(this, KeepAlive.class)); } catch (Throwable ignored) {} if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
+    @Override protected void onDestroy() { if (pads != null) pads.close(); if (work != null) work.close(); if (usb != null) usb.destroy(); if (sync != null) sync.destroy(); try { stopService(new Intent(this, KeepAlive.class)); } catch (Throwable ignored) {} if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
 }

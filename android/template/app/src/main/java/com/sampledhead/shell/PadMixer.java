@@ -1,0 +1,127 @@
+package com.sampledhead.shell;
+
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+/**
+ * Mezclador de muestras para tocar pads con poco retraso (27.01.4). Java puro, sin nada de Android, para poder probarlo en el ordenador.
+ *
+ * Diseño tomado de Arc (github.com/n-drobyshevski/Arc, licencia MIT, © 2026 Nick Drobyshevski): una sola salida abierta mientras se
+ * toca, muestras ya en memoria (un toque no lee ni descodifica nada) y la mezcla hecha aquí mismo. El hilo de audio no reserva memoria
+ * ni espera a nadie: las órdenes llegan por una cola sin bloqueos y cada voz trae ya su muestra.
+ *
+ * Tiempo: «frames escritos». Una voz pide empezar en el frame {@code round(cuando × frecuencia)}; si ese frame ya pasó, suena en el
+ * siguiente bloque. La web calcula el «cuando» con el reloj de este mismo mezclador ({@link #clock()}), así el looper no depende del
+ * reloj del audio web, que se atrasa con cada corte.
+ */
+public final class PadMixer {
+    /** Una muestra: 1 o 2 canales de float y su frecuencia. Inmutable una vez publicada. */
+    public static final class Sample {
+        final float[][] ch; final int frames; final float rate;
+        public Sample(float[][] ch, float rate) { this.ch = ch; this.frames = ch[0].length; this.rate = rate; }
+    }
+
+    static final class Voice {
+        int id, grp; Sample s; double pos, step, srcEnd; float gain, gl, gr;
+        long start, end, stopAt = Long.MAX_VALUE; int fadeEnd, fadeStop; boolean done;
+    }
+
+    static final int MAXV = 24;
+    final int rate;
+    private final ConcurrentLinkedQueue<Object[]> cmds = new ConcurrentLinkedQueue<>();
+    private final Voice[] act = new Voice[MAXV + 8];
+    private int nAct = 0, nextId = 1;
+    private float[] mixL = new float[0], mixR = new float[0];
+    /** Frames ya mezclados (lo que va por delante del altavoz). Lo escribe solo el hilo de audio. */
+    volatile long written = 0;
+    volatile long lastNanos = 0;
+    public volatile int voices = 0;
+    float master = 1f;
+
+    public PadMixer(int rate) { this.rate = rate; }
+
+    /** Segundos del reloj del mezclador ahora (frames escritos + lo que ha pasado desde el último bloque, como mucho un bloque). */
+    public double clock(long nowNanos, int burst) {
+        long w = written, t = lastNanos;
+        double extra = t == 0 ? 0 : Math.min((double) burst / rate, Math.max(0, (nowNanos - t) / 1e9));
+        return w / (double) rate + extra;
+    }
+
+    /** Programa una voz. Devuelve su número (para pararla). Se llama desde el hilo de JavaScript. */
+    public synchronized int play(Sample s, double when, double gain, double rateMul, double startSec, double lenSec, int grp) {
+        if (s == null || s.frames < 2 || !(gain > 0) || !(rateMul > 0)) return 0;
+        Voice v = new Voice();
+        v.id = nextId++; if (nextId > 1 << 30) nextId = 1;
+        v.s = s; v.grp = grp; v.gain = (float) gain; v.gl = 1f; v.gr = 1f;
+        v.step = rateMul * s.rate / rate;
+        v.pos = Math.max(0, Math.min(s.frames - 2, startSec * s.rate));
+        v.srcEnd = s.frames - 1;
+        v.start = when > 0 ? Math.round(when * rate) : -1;   // -1: en cuanto se pueda
+        long len = Math.max(1, Math.round(lenSec * rate));
+        v.end = len;                                          // relativo al inicio; se fija al empezar
+        v.fadeEnd = Math.min((int) (len / 2), Math.round(rate * 0.012f));
+        v.fadeStop = Math.round(rate * 0.025f);
+        cmds.add(new Object[]{ "p", v });
+        return v.id;
+    }
+
+    /** Para una voz con un apagado de 25 ms, ahora ({@code when} ≤ 0) o en ese segundo del reloj. */
+    public void stop(int id, double when) { if (id > 0) cmds.add(new Object[]{ "s", id, when > 0 ? Math.round(when * rate) : -1L }); }
+    public void stopAll() { cmds.add(new Object[]{ "a" }); }
+
+    /** Mezcla {@code n} frames estéreo en {@code out} (16 bits intercalados). Solo desde el hilo de audio. */
+    public void render(short[] out, int n) {
+        if (mixL.length < n) { mixL = new float[n]; mixR = new float[n]; }
+        final long w0 = written;
+        Object[] c;
+        while ((c = cmds.poll()) != null) {
+            String k = (String) c[0];
+            if (k.equals("p")) {
+                Voice v = (Voice) c[1];
+                if (v.start < w0) v.start = w0;
+                v.end = v.start + v.end;
+                // monofónico (bajo): la nota anterior se corta donde empieza esta; si ya hay otra programada después, esta acaba ahí
+                if (v.grp > 0) for (int i = 0; i < nAct; i++) { Voice o = act[i]; if (o.grp != v.grp) continue;
+                    if (o.start <= v.start) { if (o.stopAt > v.start) o.stopAt = v.start; } else if (v.stopAt > o.start) v.stopAt = o.start; }
+                int live = 0, old = -1;
+                for (int i = 0; i < nAct; i++) if (act[i].stopAt == Long.MAX_VALUE) { live++; if (old < 0 || act[i].start < act[old].start) old = i; }
+                if (live >= MAXV && old >= 0) { act[old].stopAt = w0; act[old].fadeStop = Math.round(rate * 0.01f); }   // tope: la más antigua se apaga en 10 ms
+                if (nAct == act.length) { int o = 0; for (int i = 1; i < nAct; i++) if (act[i].start < act[o].start) o = i; act[o] = act[--nAct]; }
+                act[nAct++] = v;
+            } else if (k.equals("s")) {
+                int id = (Integer) c[1]; long at = (Long) c[2]; if (at < w0) at = w0;
+                for (int i = 0; i < nAct; i++) if (act[i].id == id && act[i].stopAt > at) act[i].stopAt = at;
+            } else if (k.equals("a")) {
+                for (int i = 0; i < nAct; i++) if (act[i].stopAt > w0) { act[i].stopAt = w0; act[i].fadeStop = Math.round(rate * 0.01f); }
+            }
+        }
+        for (int i = 0; i < n; i++) { mixL[i] = 0; mixR[i] = 0; }
+        for (int vi = 0; vi < nAct; vi++) {
+            Voice v = act[vi];
+            if (v.start >= w0 + n) continue;
+            final float[] L = v.s.ch[0], R = v.s.ch.length > 1 ? v.s.ch[1] : v.s.ch[0];
+            int k = (int) Math.max(0, v.start - w0);
+            for (; k < n; k++) {
+                long f = w0 + k;
+                if (f >= v.end || v.pos >= v.srcEnd) { v.done = true; break; }
+                float env = 1f;
+                long toEnd = v.end - f; if (toEnd < v.fadeEnd) env = toEnd / (float) v.fadeEnd;
+                if (f >= v.stopAt) { long d = f - v.stopAt; if (d >= v.fadeStop) { v.done = true; break; } env *= 1f - d / (float) v.fadeStop; }
+                int i0 = (int) v.pos; float fr = (float) (v.pos - i0);
+                float a = L[i0] + (L[i0 + 1] - L[i0]) * fr, b = R == L ? a : R[i0] + (R[i0 + 1] - R[i0]) * fr;
+                float g = v.gain * env;
+                mixL[k] += a * g * v.gl; mixR[k] += b * g * v.gr;
+                v.pos += v.step;
+            }
+        }
+        compact();
+        voices = nAct;
+        for (int i = 0; i < n; i++) { out[2 * i] = clip(mixL[i] * master); out[2 * i + 1] = clip(mixR[i] * master); }
+        written = w0 + n;
+        lastNanos = System.nanoTime();
+    }
+
+    private void compact() { int j = 0; for (int i = 0; i < nAct; i++) if (!act[i].done) act[j++] = act[i]; for (int i = j; i < nAct; i++) act[i] = null; nAct = j; }
+
+    /** El mismo limitador suave que la web (1,5·x − 0,5·x³). */
+    static short clip(float x) { if (x > 1f) x = 1f; else if (x < -1f) x = -1f; float y = 1.5f * x - 0.5f * x * x * x; return (short) Math.round(y * 32767f); }
+}

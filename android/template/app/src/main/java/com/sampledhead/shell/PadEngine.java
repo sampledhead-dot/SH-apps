@@ -1,0 +1,157 @@
+package com.sampledhead.shell;
+
+import android.content.Context;
+import android.media.AudioAttributes;
+import android.media.AudioFormat;
+import android.media.AudioManager;
+import android.media.AudioTimestamp;
+import android.media.AudioTrack;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * «SHPads»: salida de sonido nativa de baja latencia para apps que se tocan con los dedos (27.01.4; la usa Pop!Pads).
+ * El audio web del WebView se cortaba en un Redmi con cualquier tamaño de bloque (15 cortes por minuto con 1024 y sin micro), así que
+ * los pads, el teclado, el looper y el click salen por aquí y la web solo hace los efectos y el micro.
+ *
+ * Basado en el diseño de Arc (github.com/n-drobyshevski/Arc, licencia MIT, © 2026 Nick Drobyshevski, LiveAudio.kt): AudioTrack en
+ * PERFORMANCE_MODE_LOW_LATENCY a la frecuencia del teléfono, dos ráfagas de margen en el camino rápido, hilo con prioridad de audio y
+ * una ráfaga más cada vez que la salida se queda sin datos.
+ *
+ * No hace nada hasta que la web llama a open(): las apps que no lo usan no abren ninguna salida.
+ */
+public class PadEngine {
+    private final Context ctx;
+    private final ConcurrentHashMap<Integer, PadMixer.Sample> slots = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, float[][]> uploads = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, Float> upRate = new ConcurrentHashMap<>();
+    private volatile AudioTrack track;
+    private volatile PadMixer mixer;
+    private volatile Thread thread;
+    private volatile boolean running, paused;
+    private volatile int burst = 256, underruns = 0;
+    private volatile double latency = 0;
+    private volatile boolean fast = false, dead = false;
+
+    public PadEngine(Context c) { ctx = c.getApplicationContext(); }
+
+    /** Abre la salida (si no lo está). Devuelve {rate, burst, buffer, fast} o {} si no se puede. */
+    @JavascriptInterface public synchronized String open() {
+        if (track != null) return info();
+        try {
+            AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+            int rate = 48000, b = 256;
+            try { rate = Integer.parseInt(am.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)); } catch (Throwable ignored) {}
+            try { b = Integer.parseInt(am.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER)); } catch (Throwable ignored) {}
+            if (b <= 0) b = 256;
+            int mask = AudioFormat.CHANNEL_OUT_STEREO;
+            int min = AudioTrack.getMinBufferSize(rate, mask, AudioFormat.ENCODING_PCM_16BIT);
+            if (min <= 0) return "{}";
+            AudioTrack t = new AudioTrack.Builder()
+                .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(rate).setChannelMask(mask).build())
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+                .setBufferSizeInBytes(Math.max(min, b * 8 * 4))
+                .build();
+            if (t.getState() != AudioTrack.STATE_INITIALIZED) { t.release(); return "{}"; }
+            fast = t.getPerformanceMode() == AudioTrack.PERFORMANCE_MODE_LOW_LATENCY;
+            t.setBufferSizeInFrames(fast ? b * 2 : Math.max(b * 2, min / 4));
+            burst = b; underruns = 0; dead = false;
+            mixer = new PadMixer(t.getSampleRate());
+            track = t; running = true; paused = false;
+            t.play();
+            thread = new Thread(this::run, "sh-pads-audio");
+            thread.setDaemon(true);
+            thread.start();
+            return info();
+        } catch (Throwable e) {
+            android.util.Log.w("SampledHead", "SHPads.open: " + e);
+            return "{}";
+        }
+    }
+
+    @JavascriptInterface public synchronized void close() {
+        running = false; Thread th = thread; thread = null;
+        if (th != null) try { th.join(300); } catch (InterruptedException ignored) {}
+        AudioTrack t = track; track = null;
+        if (t != null) try { t.pause(); t.flush(); t.release(); } catch (Throwable ignored) {}
+    }
+
+    /** Al ocultar la app: deja de escribir y suelta el altavoz; el reloj se queda quieto hasta resume(). */
+    @JavascriptInterface public void pause() { PadMixer m = mixer; if (m != null) m.stopAll(); paused = true; AudioTrack t = track; if (t != null) try { t.pause(); } catch (Throwable ignored) {} }
+    @JavascriptInterface public void resume() { AudioTrack t = track; if (t != null) try { t.play(); } catch (Throwable ignored) {} paused = false; }
+
+    // ---- muestras: float32 en base64, por trozos (como Pocket Jam Station) ----
+    @JavascriptInterface public void begin(int slot, int channels, int frames, float rate) {
+        if (frames <= 1 || channels < 1) return;
+        uploads.put(slot, new float[Math.min(2, channels)][frames]); upRate.put(slot, rate);
+    }
+    @JavascriptInterface public void chunk(int slot, int channel, int offset, String b64) {
+        float[][] u = uploads.get(slot); if (u == null || channel >= u.length) return;
+        byte[] by = Base64.decode(b64, Base64.DEFAULT);
+        java.nio.FloatBuffer fb = ByteBuffer.wrap(by).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer();
+        int n = Math.min(fb.remaining(), u[channel].length - offset); if (n > 0) fb.get(u[channel], offset, n);
+    }
+    @JavascriptInterface public boolean done(int slot) {
+        float[][] u = uploads.remove(slot); Float r = upRate.remove(slot); if (u == null) return false;
+        slots.put(slot, new PadMixer.Sample(u, r == null ? 48000f : r)); return true;
+    }
+    @JavascriptInterface public boolean has(int slot) { return slots.containsKey(slot); }
+    @JavascriptInterface public void drop(int slot) { slots.remove(slot); }
+
+    // ---- tocar ----
+    /** when: segundos del reloj de clock() (≤ 0: ahora). len: segundos que suena (ya con el tono). grp > 0: monofónico (bajo). */
+    @JavascriptInterface public int play(int slot, double when, double gain, double rate, double start, double len, int grp) {
+        PadMixer m = mixer; PadMixer.Sample s = slots.get(slot); if (m == null || s == null || paused) return 0;
+        return m.play(s, when, gain, rate, start, len, grp);
+    }
+    @JavascriptInterface public void stop(int voice, double when) { PadMixer m = mixer; if (m != null) m.stop(voice, when); }
+    @JavascriptInterface public void stopAll() { PadMixer m = mixer; if (m != null) m.stopAll(); }
+    @JavascriptInterface public double clock() { PadMixer m = mixer; return m == null ? 0 : m.clock(System.nanoTime(), burst); }
+
+    @JavascriptInterface public String info() {
+        PadMixer m = mixer; AudioTrack t = track;
+        int buf = 0; try { if (t != null) buf = t.getBufferSizeInFrames(); } catch (Throwable ignored) {}
+        return "{\"rate\":" + (m == null ? 0 : m.rate) + ",\"burst\":" + burst + ",\"buffer\":" + buf + ",\"fast\":" + fast
+            + ",\"dead\":" + dead + ",\"under\":" + underruns + ",\"lat\":" + String.format(java.util.Locale.ROOT, "%.4f", latency)
+            + ",\"voices\":" + (m == null ? 0 : m.voices) + ",\"clock\":" + String.format(java.util.Locale.ROOT, "%.4f", clock()) + "}";
+    }
+
+    private void run() {
+        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO);
+        final AudioTrack t = track; final PadMixer m = mixer; final int b = burst;
+        short[] out = new short[b * 2];
+        AudioTimestamp ts = new AudioTimestamp();
+        int seen = 0; long lastLat = 0;
+        try {
+            while (running) {
+                if (paused) { try { Thread.sleep(20); } catch (InterruptedException e) { break; } continue; }
+                m.render(out, b);
+                if (t.write(out, 0, out.length, AudioTrack.WRITE_BLOCKING) < 0) break;
+                int u = t.getUnderrunCount();
+                if (u > seen) {   // la salida se quedó sin datos: una ráfaga más de margen, si cabe
+                    seen = u; underruns = u;
+                    int size = t.getBufferSizeInFrames();
+                    if (size + b <= t.getBufferCapacityInFrames()) t.setBufferSizeInFrames(size + b);
+                }
+                long now = System.nanoTime();
+                if (now - lastLat > 250_000_000L) {   // lo que va por delante del altavoz (para colocar los golpes del looper)
+                    lastLat = now;
+                    if (t.getTimestamp(ts)) {
+                        double played = ts.framePosition + (now - ts.nanoTime) * m.rate / 1e9;
+                        double l = (m.written - played) / m.rate;
+                        if (l > 0 && l < 0.5) latency = latency == 0 ? l : latency * 0.8 + l * 0.2;
+                    }
+                }
+            }
+        } catch (Throwable e) {
+            android.util.Log.w("SampledHead", "SHPads: " + e);
+        }
+        if (running) dead = true;   // se paró sin que nadie lo pidiera: la web vuelve a su audio
+    }
+}
