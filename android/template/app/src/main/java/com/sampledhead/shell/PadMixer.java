@@ -70,6 +70,19 @@ public final class PadMixer {
 
     /** Mezcla {@code n} frames estéreo en {@code out} (16 bits intercalados). Solo desde el hilo de audio. */
     public void render(short[] out, int n) {
+        mix(n);
+        for (int i = 0; i < n; i++) { out[2 * i] = clip(mixL[i] * master); out[2 * i + 1] = clip(mixR[i] * master); }
+        written += n; lastNanos = System.nanoTime();
+    }
+
+    /** Lo mismo en float (para salidas en PCM_FLOAT). */
+    public void renderF(float[] out, int n) {
+        mix(n);
+        for (int i = 0; i < n; i++) { out[2 * i] = clipF(mixL[i] * master); out[2 * i + 1] = clipF(mixR[i] * master); }
+        written += n; lastNanos = System.nanoTime();
+    }
+
+    private void mix(int n) {
         if (mixL.length < n) { mixL = new float[n]; mixR = new float[n]; }
         final long w0 = written;
         Object[] c;
@@ -115,13 +128,11 @@ public final class PadMixer {
         }
         compact();
         voices = nAct;
-        for (int i = 0; i < n; i++) { out[2 * i] = clip(mixL[i] * master); out[2 * i + 1] = clip(mixR[i] * master); }
-        written = w0 + n;
-        lastNanos = System.nanoTime();
     }
 
     private void compact() { int j = 0; for (int i = 0; i < nAct; i++) if (!act[i].done) act[j++] = act[i]; for (int i = j; i < nAct; i++) act[i] = null; nAct = j; }
 
     /** El mismo limitador suave que la web (1,5·x − 0,5·x³). */
+    static float clipF(float x) { if (x > 1f) x = 1f; else if (x < -1f) x = -1f; return 1.5f * x - 0.5f * x * x * x; }
     static short clip(float x) { if (x > 1f) x = 1f; else if (x < -1f) x = -1f; float y = 1.5f * x - 0.5f * x * x * x; return (short) Math.round(y * 32767f); }
 }

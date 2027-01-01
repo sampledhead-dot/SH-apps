@@ -39,40 +39,68 @@ public class PadEngine {
 
     public PadEngine(Context c) { ctx = c.getApplicationContext(); }
 
-    /** Abre la salida (si no lo está). Devuelve {rate, burst, buffer, fast} o {} si no se puede. */
+    private volatile boolean opening = false, isFloat = false;
+    private volatile String tries = "";
+
+    /** Abre la salida en otro hilo (crear una salida de audio tarda décimas y la web no debe esperar). La web mira info() hasta que
+     *  «rate» deja de ser 0. 27.01.5: en un Redmi la salida rápida no se concedía con 16 bits/juego; se prueban varias y, si ninguna
+     *  es rápida, se queda la normal con el margen más pequeño que aguante (la web decide si le compensa por su retraso). */
     @JavascriptInterface public synchronized String open() {
-        if (track != null) return info();
-        try {
-            AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
-            int rate = 48000, b = 256;
-            try { rate = Integer.parseInt(am.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)); } catch (Throwable ignored) {}
-            try { b = Integer.parseInt(am.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER)); } catch (Throwable ignored) {}
-            if (b <= 0) b = 256;
-            int mask = AudioFormat.CHANNEL_OUT_STEREO;
-            int min = AudioTrack.getMinBufferSize(rate, mask, AudioFormat.ENCODING_PCM_16BIT);
-            if (min <= 0) return "{}";
-            AudioTrack t = new AudioTrack.Builder()
-                .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-                .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(rate).setChannelMask(mask).build())
-                .setTransferMode(AudioTrack.MODE_STREAM)
-                .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
-                .setBufferSizeInBytes(Math.max(min, b * 8 * 4))
-                .build();
-            if (t.getState() != AudioTrack.STATE_INITIALIZED) { t.release(); return "{}"; }
-            fast = t.getPerformanceMode() == AudioTrack.PERFORMANCE_MODE_LOW_LATENCY;
-            t.setBufferSizeInFrames(fast ? b * 2 : Math.max(b * 2, min / 4));
-            burst = b; underruns = 0; dead = false;
+        if (track != null || opening) return info();
+        opening = true; dead = false;
+        Thread th = new Thread(() -> { try { doOpen(); } catch (Throwable e) { android.util.Log.w("SampledHead", "SHPads.open: " + e); tries += " error:" + e; } opening = false; }, "sh-pads-open");
+        th.setDaemon(true); th.start();
+        return info();
+    }
+
+    private AudioTrack build(int rate, int enc, int usage, int bytes) {
+        return new AudioTrack.Builder()
+            .setAudioAttributes(new AudioAttributes.Builder().setUsage(usage).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            .setAudioFormat(new AudioFormat.Builder().setEncoding(enc).setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build())
+            .setTransferMode(AudioTrack.MODE_STREAM)
+            .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+            .setBufferSizeInBytes(bytes)
+            .build();
+    }
+
+    private void doOpen() {
+        AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+        int rate = 48000, b = 256;
+        try { rate = Integer.parseInt(am.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)); } catch (Throwable ignored) {}
+        try { b = Integer.parseInt(am.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER)); } catch (Throwable ignored) {}
+        if (b <= 0) b = 256;
+        // formato, uso y nombre para el informe; el primero que dé la salida rápida se queda
+        int[][] opts = { { AudioFormat.ENCODING_PCM_FLOAT, AudioAttributes.USAGE_GAME }, { AudioFormat.ENCODING_PCM_16BIT, AudioAttributes.USAGE_GAME },
+                         { AudioFormat.ENCODING_PCM_16BIT, AudioAttributes.USAGE_MEDIA }, { AudioFormat.ENCODING_PCM_FLOAT, AudioAttributes.USAGE_MEDIA } };
+        String[] names = { "float/juego", "16/juego", "16/medios", "float/medios" };
+        AudioTrack got = null; boolean gotFast = false, gotFloat = false; StringBuilder tr = new StringBuilder();
+        for (int k = 0; k < opts.length && !gotFast; k++) {
+            int enc = opts[k][0], bps = enc == AudioFormat.ENCODING_PCM_FLOAT ? 8 : 4;
+            int min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_STEREO, enc);
+            if (min <= 0) { tr.append(names[k]).append(":no ").append(' '); continue; }
+            AudioTrack t = null;
+            try { t = build(rate, enc, opts[k][1], Math.max(min, b * bps * 8)); } catch (Throwable e) { tr.append(names[k]).append(":error "); continue; }
+            if (t.getState() != AudioTrack.STATE_INITIALIZED) { t.release(); tr.append(names[k]).append(":no "); continue; }
+            boolean f = t.getPerformanceMode() == AudioTrack.PERFORMANCE_MODE_LOW_LATENCY;
+            tr.append(names[k]).append(f ? ":rápida " : ":normal ");
+            if (f) { if (got != null) got.release(); got = t; gotFast = true; gotFloat = enc == AudioFormat.ENCODING_PCM_FLOAT; }
+            else if (got == null) { got = t; gotFloat = enc == AudioFormat.ENCODING_PCM_FLOAT; }   // la primera normal, por si ninguna es rápida
+            else t.release();
+        }
+        tries = tr.toString().trim();
+        if (got == null) return;
+        final AudioTrack t = got;
+        fast = gotFast; isFloat = gotFloat;
+        int bps = isFloat ? 8 : 4, minF = Math.max(1, AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_STEREO, isFloat ? AudioFormat.ENCODING_PCM_FLOAT : AudioFormat.ENCODING_PCM_16BIT) / bps);
+        t.setBufferSizeInFrames(fast ? b * 2 : Math.max(b * 2, minF));   // normal: lo mínimo que pide el teléfono; si se corta, crece
+        synchronized (this) {
+            burst = b; underruns = 0; latency = 0;
             mixer = new PadMixer(t.getSampleRate());
             track = t; running = true; paused = false;
-            t.play();
-            thread = new Thread(this::run, "sh-pads-audio");
-            thread.setDaemon(true);
-            thread.start();
-            return info();
-        } catch (Throwable e) {
-            android.util.Log.w("SampledHead", "SHPads.open: " + e);
-            return "{}";
         }
+        t.play();
+        Thread th = new Thread(this::run, "sh-pads-audio");
+        th.setDaemon(true); thread = th; th.start();
     }
 
     @JavascriptInterface public synchronized void close() {
@@ -117,7 +145,7 @@ public class PadEngine {
     @JavascriptInterface public String info() {
         PadMixer m = mixer; AudioTrack t = track;
         int buf = 0; try { if (t != null) buf = t.getBufferSizeInFrames(); } catch (Throwable ignored) {}
-        return "{\"rate\":" + (m == null ? 0 : m.rate) + ",\"burst\":" + burst + ",\"buffer\":" + buf + ",\"fast\":" + fast
+        return "{\"opening\":" + opening + ",\"tries\":\"" + tries.replace("\"", "'").replace("\\", "/") + "\",\"float\":" + isFloat + ",\"rate\":" + (m == null ? 0 : m.rate) + ",\"burst\":" + burst + ",\"buffer\":" + buf + ",\"fast\":" + fast
             + ",\"dead\":" + dead + ",\"under\":" + underruns + ",\"lat\":" + String.format(java.util.Locale.ROOT, "%.4f", latency)
             + ",\"voices\":" + (m == null ? 0 : m.voices) + ",\"clock\":" + String.format(java.util.Locale.ROOT, "%.4f", clock()) + "}";
     }
@@ -125,14 +153,18 @@ public class PadEngine {
     private void run() {
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO);
         final AudioTrack t = track; final PadMixer m = mixer; final int b = burst;
-        short[] out = new short[b * 2];
+        final boolean fl = isFloat;
+        short[] out = fl ? null : new short[b * 2];
+        float[] outF = fl ? new float[b * 2] : null;
         AudioTimestamp ts = new AudioTimestamp();
         int seen = 0; long lastLat = 0;
         try {
             while (running) {
                 if (paused) { try { Thread.sleep(20); } catch (InterruptedException e) { break; } continue; }
-                m.render(out, b);
-                if (t.write(out, 0, out.length, AudioTrack.WRITE_BLOCKING) < 0) break;
+                int wr;
+                if (fl) { m.renderF(outF, b); wr = t.write(outF, 0, outF.length, AudioTrack.WRITE_BLOCKING); }
+                else { m.render(out, b); wr = t.write(out, 0, out.length, AudioTrack.WRITE_BLOCKING); }
+                if (wr < 0) break;
                 int u = t.getUnderrunCount();
                 if (u > seen) {   // la salida se quedó sin datos: una ráfaga más de margen, si cabe
                     seen = u; underruns = u;
