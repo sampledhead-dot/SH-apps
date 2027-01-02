@@ -281,6 +281,7 @@ public class SuiteActivity extends Activity {
         }
         v.used = System.currentTimeMillis(); views.remove(id); views.put(id, v);   // la más reciente, al final
         current = id;
+        PadEngine.front(padEngines.get(v.web));   // 27.01.10: el sonido nativo rápido (AAudio, uno por programa) es de la app que está delante
         for (AppView o : views.values()) { boolean on = o == v; o.web.setAlpha(on ? 1f : 0f); o.web.setFocusable(on); o.web.setFocusableInTouchMode(on); if (!on) o.web.clearFocus(); }
         v.web.bringToFront(); home.setVisibility(View.GONE); handle.setVisibility(View.VISIBLE); handle.bringToFront();
         v.web.requestFocus();
@@ -297,7 +298,7 @@ public class SuiteActivity extends Activity {
     }
     void closeApp(String id) {
         AppView v = views.remove(id); if (v == null) return; work.finish(v.web, null);
-        stage.removeView(v.web); { PadEngine pe = padEngines.remove(v.web); if (pe != null) pe.close(); UsbSerial us = usbs.remove(v.web); if (us != null) us.destroy(); Sync sy = syncs.remove(v.web); if (sy != null) sy.destroy(); } v.web.destroy(); if (id.equals(current)) showHome();
+        stage.removeView(v.web); { PadEngine pe = padEngines.remove(v.web); if (pe != null) { pe.close(); AppView cv = current == null ? null : views.get(current); if (cv != null) PadEngine.front(padEngines.get(cv.web)); } UsbSerial us = usbs.remove(v.web); if (us != null) us.destroy(); Sync sy = syncs.remove(v.web); if (sy != null) sy.destroy(); } v.web.destroy(); if (id.equals(current)) showHome();
         Updater u = upds.get(id); if (u != null && u.pending() != null && u.applyNow()) updState.put(id, "aplicada");   // actualización que esperaba a que se cerrara
         step("Cerrada " + id); homeEvent("sh-estado");
     }

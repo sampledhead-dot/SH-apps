@@ -1,0 +1,1 @@
+package android.media; public class AudioManager { public static final String PROPERTY_OUTPUT_SAMPLE_RATE="a", PROPERTY_OUTPUT_FRAMES_PER_BUFFER="b"; public String getProperty(String k){return null;} }

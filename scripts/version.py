@@ -83,6 +83,8 @@ def find_repo(base, name):
 def main(argv):
     base = os.path.dirname(SH)
     if '--base' in argv: i = argv.index('--base'); base = argv[i + 1]; del argv[i:i + 2]
+    skip = set()   # 27.01.10: --skip darkhead (cuando otro chat está trabajando en ese repositorio)
+    while '--skip' in argv: i = argv.index('--skip'); skip |= {x.strip().lower() for x in argv[i + 1].split(',')}; del argv[i:i + 2]
     cur = current()
     if not argv: print(f'Versión común: {cur} · siguiente: {following(cur)}'); return 0
     new = following(cur) if argv[0] == '--next' else argv[0]
@@ -95,6 +97,7 @@ def main(argv):
     print(f'{cur} → {new}\n  SH-apps/desktop/apps.json')
     touched, bad = set(), []
     for repo, f, rx in RULES:
+        if repo.lower() in skip: print(f'  {repo}: se deja como está (--skip)'); continue
         d = find_repo(base, repo)
         if not d: bad.append(f'{repo}: no está clonado en {base}'); continue
         p = os.path.join(d, f)

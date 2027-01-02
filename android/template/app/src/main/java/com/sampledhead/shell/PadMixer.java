@@ -62,7 +62,7 @@ public final class PadMixer {
     public synchronized int play(Sample s, double when, double gain, double rateMul, double startSec, double lenSec, int grp, float gl, float gr, boolean loop, double attackSec, double cutHz, double qDb) {
         if (s == null || s.frames < 2 || !(gain > 0) || !(rateMul > 0)) return 0;
         Voice v = new Voice();
-        v.id = nextId++; if (nextId > 1 << 30) nextId = 1;
+        v.id = nextId++; if (nextId >= 1 << 24) nextId = 1;   // 27.01.10: 24 bits (PadEngine marca la salida en los de arriba)
         v.s = s; v.grp = grp; v.gain = (float) gain; v.gl = gl; v.gr = gr; v.loop = loop; v.attack = (int) Math.max(0, Math.round(attackSec * rate));
         v.step = rateMul * s.rate / rate;
         v.pos = Math.max(0, Math.min(s.frames - 2, startSec * s.rate));
@@ -84,16 +84,30 @@ public final class PadMixer {
     /** Mezcla {@code n} frames estéreo en {@code out} (16 bits intercalados). Solo desde el hilo de audio. */
     public void render(short[] out, int n) {
         mix(n);
-        for (int i = 0; i < n; i++) { out[2 * i] = clip(mixL[i] * master); out[2 * i + 1] = clip(mixR[i] * master); }
+        if (streamMix(n)) for (int i = 0; i < n; i++) { out[2 * i] = s16(clipF(mixL[i] * master) + stL[i]); out[2 * i + 1] = s16(clipF(mixR[i] * master) + stR[i]); }
+        else for (int i = 0; i < n; i++) { out[2 * i] = clip(mixL[i] * master); out[2 * i + 1] = clip(mixR[i] * master); }
         written += n; lastNanos = System.nanoTime();
     }
 
     /** Lo mismo en float (para salidas en PCM_FLOAT). */
     public void renderF(float[] out, int n) {
         mix(n);
-        for (int i = 0; i < n; i++) { out[2 * i] = clipF(mixL[i] * master); out[2 * i + 1] = clipF(mixR[i] * master); }
+        if (streamMix(n)) for (int i = 0; i < n; i++) { out[2 * i] = hard(clipF(mixL[i] * master) + stL[i]); out[2 * i + 1] = hard(clipF(mixR[i] * master) + stR[i]); }
+        else for (int i = 0; i < n; i++) { out[2 * i] = clipF(mixL[i] * master); out[2 * i + 1] = clipF(mixR[i] * master); }
         written += n; lastNanos = System.nanoTime();
     }
+
+    /** 27.01.10: audio ya mezclado de la web (el «puente» de DarkHead), que se suma después del limitador de los pads: ya viene
+     *  masterizado, solo se recorta en ±1. */
+    volatile PadStream stream;
+    private float[] stL = new float[256], stR = new float[256];
+    private boolean streamMix(int n) {
+        PadStream s = stream; if (s == null) return false;
+        if (stL.length < n) { stL = new float[n]; stR = new float[n]; }
+        return s.mix(stL, stR, n, written);
+    }
+    static float hard(float x) { return x > 1f ? 1f : x < -1f ? -1f : x; }
+    static short s16(float x) { return (short) Math.round(hard(x) * 32767f); }
 
     private void mix(int n) {
         if (mixL.length < n) { mixL = new float[n]; mixR = new float[n]; }

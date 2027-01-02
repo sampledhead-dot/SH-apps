@@ -1,5 +1,5 @@
 /*
- * sh_pads.c — motor de sonido nativo de Sampled Head por AAudio (27.01.8).
+ * sh_pads.c — motor de sonido nativo de Sampled Head por AAudio (27.01.8; puente de audio de la web en 27.01.10).
  *
  * Por qué: en el Redmi del usuario (MediaTek, HyperOS) AudioTrack nunca consigue la salida rápida: cae al mezclador normal con
  * 2052 frames de margen y 88 ms de retraso. AAudio puede pedir el modo EXCLUSIVO (MMAP), que escribe casi directo en el búfer del
@@ -129,6 +129,98 @@ static void takeCmds(int64_t w0, int n) {
     (void) n;
 }
 
+/* ---- 27.01.10: «puente»: audio ya mezclado de la web (DarkHead), igual que PadStream.java ----
+ * Un escritor (JavaScript, sFeed) y un lector (audio, sMix). Margen «target»: no empieza hasta tenerlo; si se queda sin datos se apaga
+ * en ese bloque, crece 20 ms y vuelve a esperar; lee hasta ±0,4 % más deprisa o más despacio para volver al margen; si se acumula
+ * demasiado, salta al margen con un fundido de 128 frames. El anillo (2^18 frames, 2 MB) se reserva la primera vez y no se suelta. */
+#define SCAP (1 << 18)
+#define SXF 128
+typedef struct {
+    float *buf; atomic_int srcRate, target, maxTarget, under, drops, over, active, gen, gainU;
+    atomic_llong wpos, rposV, openPos;
+    atomic_uint seq; double stPos, stCtx;            /* sello de la web (seqlock) */
+    atomic_uint mseq; double mixCtx, mixClk;         /* qué hora de la web se mezcla y a qué hora del reloj (seqlock) */
+    double rpos, xfFrom, avg; int xf, fade, fadeN, primed, seenGen; float g;   /* hilo de audio */
+    float *tmp; int tmpCap;
+} Stream;
+static Stream S;
+static float hardf(float x) { return x > 1.f ? 1.f : x < -1.f ? -1.f : x; }
+static float sAt(double pos, int ch) {
+    int64_t i0 = (int64_t) pos; float fr = (float) (pos - (double) i0);
+    int a = (int) (i0 % SCAP) * 2 + ch, b = (int) ((i0 + 1) % SCAP) * 2 + ch;
+    return S.buf[a] + (S.buf[b] - S.buf[a]) * fr;
+}
+static void sPublish(void) { double lo = S.xf > 0 && S.xfFrom < S.rpos ? S.xfFrom : S.rpos; int64_t v = (int64_t) lo - 2; atomic_store_explicit(&S.rposV, v < 0 ? 0 : v, memory_order_release); }
+/* suma al bloque ya limitado «out» (n frames intercalados); w0 = frames ya sacados */
+static void sMix(float *out, int n, int64_t w0) {
+    if (!atomic_load_explicit(&S.active, memory_order_acquire) || !S.buf) return;
+    int gen = atomic_load_explicit(&S.gen, memory_order_acquire);
+    int64_t w = atomic_load_explicit(&S.wpos, memory_order_acquire);
+    if (gen != S.seenGen) { S.seenGen = gen; S.rpos = (double) atomic_load(&S.openPos); S.xf = 0; S.primed = 0; S.g = atomic_load(&S.gainU) / 1e6f; }
+    const int src = atomic_load(&S.srcRate), tg = atomic_load(&S.target);
+    const double base = (double) src / E.rate;
+    double avail = (double) w - S.rpos;
+    if (!S.primed) {
+        if (avail < tg + 2) { sPublish(); return; }
+        S.primed = 1; S.fade = 0; S.fadeN = E.rate / 200 > 0 ? E.rate / 200 : 1; S.avg = avail;
+    }
+    double hi = tg + (src * .15 > tg ? src * .15 : tg);
+    if (avail > hi) { S.xfFrom = S.rpos; S.xf = SXF; S.rpos = (double) (w - tg); avail = tg; S.avg = tg; atomic_fetch_add(&S.drops, 1); }
+    S.avg += (avail - S.avg) * .02;
+    double err = (S.avg - tg) / (tg > 1 ? tg : 1), adj = err * .004;
+    if (adj > .004) adj = .004; else if (adj < -.004) adj = -.004;
+    double st = base * (1 + adj);
+    int m = n, out0 = 0;
+    if (avail < st * n + 2) { m = (int) ((avail - 2) / st); if (m < 0) m = 0; out0 = 1; }
+    unsigned q = atomic_load_explicit(&S.seq, memory_order_acquire);
+    if (!(q & 1)) { double sp = S.stPos, sc = S.stCtx; if (atomic_load_explicit(&S.seq, memory_order_acquire) == q) {
+        atomic_fetch_add_explicit(&S.mseq, 1, memory_order_acq_rel); S.mixCtx = sc + (S.rpos - sp) / src; S.mixClk = (double) w0 / E.rate; atomic_fetch_add_explicit(&S.mseq, 1, memory_order_acq_rel); } }
+    const float gt = atomic_load(&S.gainU) / 1e6f;
+    for (int i = 0; i < m; i++) {
+        float l = sAt(S.rpos, 0), r = sAt(S.rpos, 1);
+        if (S.xf > 0) { float k = (float) S.xf / SXF; l = l * (1 - k) + sAt(S.xfFrom, 0) * k; r = r * (1 - k) + sAt(S.xfFrom, 1) * k; S.xfFrom += st; S.xf--; }
+        S.g += (gt - S.g) * .002f;
+        float e = S.g;
+        if (S.fade < S.fadeN) { e *= (float) S.fade / S.fadeN; S.fade++; }
+        if (out0) e *= 1.f - (float) i / (m > 0 ? m : 1);
+        out[2 * i] = hardf(out[2 * i] + l * e); out[2 * i + 1] = hardf(out[2 * i + 1] + r * e);
+        S.rpos += st;
+    }
+    if (out0) { S.primed = 0; S.xf = 0; atomic_fetch_add(&S.under, 1); int t2 = tg + src / 50, mx = atomic_load(&S.maxTarget); atomic_store(&S.target, t2 < mx ? t2 : mx); }
+    sPublish();
+}
+static int sOpen(int srcRate, int targetFrames) {
+    if (!S.buf) { float *b = (float *) calloc((size_t) SCAP * 2, sizeof(float)); if (!b) return 0; S.buf = b; }
+    int src = srcRate > 0 ? srcRate : (E.rate > 0 ? E.rate : 48000), tg = targetFrames < 256 ? 256 : targetFrames > SCAP / 2 ? SCAP / 2 : targetFrames;
+    atomic_store(&S.srcRate, src); atomic_store(&S.target, tg); atomic_store(&S.maxTarget, SCAP / 2 > tg ? SCAP / 2 : tg);
+    atomic_store(&S.under, 0); atomic_store(&S.drops, 0); atomic_store(&S.over, 0);
+    if (!atomic_load(&S.active)) atomic_store(&S.gainU, 1000000);
+    atomic_store(&S.openPos, atomic_load(&S.wpos)); atomic_store_explicit(&S.rposV, atomic_load(&S.wpos), memory_order_release);   /* lo que hubiera ya no cuenta */
+    atomic_fetch_add_explicit(&S.gen, 1, memory_order_acq_rel);
+    atomic_store_explicit(&S.active, 1, memory_order_release);
+    return 1;
+}
+static int sFeed(const float *x, int frames, double ctxT) {
+    if (!atomic_load_explicit(&S.active, memory_order_acquire) || !S.buf) return -2;
+    int64_t w = atomic_load_explicit(&S.wpos, memory_order_relaxed), r = atomic_load_explicit(&S.rposV, memory_order_acquire);
+    if (frames <= 0) return (int) (w - r);
+    if (w + frames - r > SCAP) { atomic_fetch_add(&S.over, 1); return -1; }
+    int p = (int) (w % SCAP), first = frames < SCAP - p ? frames : SCAP - p;
+    memcpy(S.buf + 2 * p, x, sizeof(float) * 2 * (size_t) first);
+    if (first < frames) memcpy(S.buf, x + 2 * first, sizeof(float) * 2 * (size_t) (frames - first));
+    if (ctxT >= 0) { atomic_fetch_add_explicit(&S.seq, 1, memory_order_acq_rel); S.stPos = (double) w; S.stCtx = ctxT; atomic_fetch_add_explicit(&S.seq, 1, memory_order_acq_rel); }
+    atomic_store_explicit(&S.wpos, w + frames, memory_order_release);
+    return (int) (w + frames - r);
+}
+static void sInfo(char *buf, size_t len) {
+    double mc = -1, mk = 0;
+    for (int k = 0; k < 4; k++) { unsigned q = atomic_load_explicit(&S.mseq, memory_order_acquire); if (q & 1) continue; double a = S.mixCtx, b = S.mixClk; if (atomic_load_explicit(&S.mseq, memory_order_acquire) == q) { mc = a; mk = b; break; } }
+    int64_t f = atomic_load(&S.wpos) - atomic_load(&S.rposV) - 2; if (f < 0) f = 0;
+    snprintf(buf, len, "\"on\":%s,\"fill\":%lld,\"target\":%d,\"primed\":%s,\"under\":%d,\"drops\":%d,\"over\":%d,\"src\":%d,\"sctx\":%.5f,\"sclk\":%.5f",
+             atomic_load(&S.active) ? "true" : "false", (long long) f, atomic_load(&S.target), S.primed ? "true" : "false", atomic_load(&S.under), atomic_load(&S.drops), atomic_load(&S.over),
+             atomic_load(&S.srcRate), mc, mk);
+}
+
 static void mixBlock(float *out, int n) {   /* n frames estéreo intercalados */
     const int64_t w0 = atomic_load_explicit(&E.written, memory_order_relaxed);
     takeCmds(w0, n);
@@ -163,6 +255,7 @@ static void mixBlock(float *out, int n) {   /* n frames estéreo intercalados */
         if (!used) { gpush(E.pend[p]); E.pend[p] = E.pend[--E.nPend]; } else p++;
     }
     for (int i = 0; i < 2 * n; i++) out[i] = clipf(out[i]);
+    sMix(out, n, w0);   /* 27.01.10: el puente, ya masterizado: después del limitador de los pads */
     atomic_store_explicit(&E.voices, E.nAct, memory_order_relaxed);
     atomic_store_explicit(&E.written, w0 + n, memory_order_release);
     atomic_store_explicit(&E.lastNanos, nowNanos(), memory_order_release);
@@ -262,6 +355,8 @@ JNIEXPORT void JNICALL JF(nClose)(JNIEnv *env, jclass c) {
     /* sin audio ya no hay hilo que mezcle: se vacía todo aquí */
     Cmd cm; while (qpop(&cm)) {}
     E.nAct = 0; for (int i = 0; i < E.nPend; i++) gpush(E.pend[i]); E.nPend = 0;
+    for (int i = 0; i < SLOTS; i++) if (E.slots[i]) { gpush(E.slots[i]); E.slots[i] = NULL; gfree(); }   /* 27.01.10: otra app puede abrirlo después */
+    atomic_store(&S.active, 0);
     pthread_mutex_unlock(&LK);
     gfree();
 }
@@ -316,7 +411,7 @@ static int playImpl(int slot, double when, double gain, double rateMul, double s
     if (!s || !E.st || atomic_load(&E.paused) || s->frames < 2) { pthread_mutex_unlock(&LK); return 0; }
     Cmd cm; memset(&cm, 0, sizeof cm); cm.type = C_PLAY;
     Voice *v = &cm.v;
-    v->id = E.nextId++; if (E.nextId > (1 << 30)) E.nextId = 1;
+    v->id = E.nextId++; if (E.nextId >= (1 << 24)) E.nextId = 1;   /* 27.01.10: 24 bits (PadEngine marca la salida arriba) */
     v->s = s; v->grp = grp; v->gain = (float) gain; v->gl = (float) gl; v->gr = (float) gr; v->loop = loop ? 1 : 0;
     v->attack = attackSec > 0 ? (int) lround(attackSec * E.rate) : 0;
     v->step = rateMul * s->rate / E.rate;
@@ -382,6 +477,23 @@ JNIEXPORT jstring JNICALL JF(nInfo)(JNIEnv *env, jclass c) {
 }
 #endif
 
+/* 27.01.10: el puente (ver sMix) */
+JNIEXPORT jboolean JNICALL JF(nSOpen)(JNIEnv *env, jclass c, jint srcRate, jint target) { (void) env; (void) c; return sOpen(srcRate, target) ? JNI_TRUE : JNI_FALSE; }
+JNIEXPORT void JNICALL JF(nSClose)(JNIEnv *env, jclass c) { (void) env; (void) c; atomic_store(&S.active, 0); }
+JNIEXPORT void JNICALL JF(nSGain)(JNIEnv *env, jclass c, jdouble g) { (void) env; (void) c; double v = g < 0 ? 0 : g > 1 ? 1 : g; atomic_store(&S.gainU, (int) lround(v * 1e6)); }
+#ifndef SH_HOST_TEST
+JNIEXPORT jint JNICALL JF(nSFeed)(JNIEnv *env, jclass c, jfloatArray x, jint frames, jdouble ctxT) {
+    (void) c;
+    if (!x || frames <= 0) return sFeed(NULL, 0, -1);
+    jsize n = (*env)->GetArrayLength(env, x); if (frames * 2 > n) frames = n / 2;
+    float *p = (float *) (*env)->GetPrimitiveArrayCritical(env, x, NULL); if (!p) return -2;
+    int r = sFeed(p, frames, ctxT);
+    (*env)->ReleasePrimitiveArrayCritical(env, x, p, JNI_ABORT);
+    return r;
+}
+JNIEXPORT jstring JNICALL JF(nSInfo)(JNIEnv *env, jclass c) { (void) c; char buf[300]; sInfo(buf, sizeof buf); return (*env)->NewStringUTF(env, buf); }
+#endif
+
 #ifdef SH_HOST_TEST
 /* ganchos para la prueba en el ordenador */
 void sh_test_render(int n) { float *o = (float *) malloc(sizeof(float) * 2 * n); cb(E.st, NULL, o, n); free(o); }
@@ -390,4 +502,8 @@ const char *sh_test_info(char *buf, int len) { infoStr(buf, (size_t) len); retur
 Eng *sh_test_eng(void) { return &E; }
 int sh_test_load(int slot, const float *a, const float *b, int n, float rate) { return loadSample(slot, a, b, n, rate); }
 double sh_test_clock(void) { return clockNow(); }
+int sh_test_sopen(int src, int target) { return sOpen(src, target); }
+int sh_test_sfeed(const float *x, int frames, double ctxT) { return sFeed(x, frames, ctxT); }
+void sh_test_sgain(double g) { atomic_store(&S.gainU, (int) lround(g * 1e6)); }
+const char *sh_test_sinfo(char *buf, int len) { sInfo(buf, (size_t) len); return buf; }
 #endif
