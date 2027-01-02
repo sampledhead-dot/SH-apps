@@ -17,8 +17,9 @@ for (const r of REPOS) {
   console.log('  ✔  ' + r + '/sh-core.js');
 }
 // el audio va dentro del index.html, antes de los demás scripts: hay apps que lo abren al cargar
-const au = '<!-- sh-audio -->\n<script>\n' + fs.readFileSync(path.join(__dirname, 'sh-audio.js'), 'utf8').trim() + '\n</script>\n<!-- /sh-audio -->';
-for (const [r, ...F] of [['sampledhead-app', 'index.html'], ['tono-pad', 'index.html'], ['spb-head', 'index.html'], ['sampledhead-editor', 'index.html'], ['crazyhead', 'index.html'], ['pockethead', 'index.html'], ['sp-live-head', 'index.html'], ['mpc-head', 'index.html'], ['sampledhead-tuner', 'index.html'], ['fuzzhead', 'web/index.template.html', 'index.html'], ['glitchhead', 'web/index.template.html', 'index.html'], ['poppads', 'index.html']]) for (const f of F) {
+// 27.01.6: dentro del mismo bloque va sh-pads.js (SHNat, el sonido nativo de la app de Android)
+const au = '<!-- sh-audio -->\n<script>\n' + fs.readFileSync(path.join(__dirname, 'sh-audio.js'), 'utf8').trim() + '\n' + fs.readFileSync(path.join(__dirname, 'sh-pads.js'), 'utf8').trim() + '\n</script>\n<!-- /sh-audio -->';
+for (const [r, ...F] of [['sampledhead-app', 'index.html'], ['tono-pad', 'index.html'], ['spb-head', 'index.html'], ['sampledhead-editor', 'index.html'], ['crazyhead', 'index.html'], ['pockethead', 'index.html'], ['sp-live-head', 'index.html'], ['mpc-head', 'index.html'], ['sampledhead-tuner', 'index.html'], ['fuzzhead', 'web/index.template.html', 'index.html'], ['glitchhead', 'web/index.template.html', 'index.html'], ['poppads', 'index.html'], ['darkhead', 'index.html']]) for (const f of F) {
   const p = [r, { 'tono-pad': 'Tono-Pad', crazyhead: 'CrazyHead', fuzzhead: 'FuzzHead', glitchhead: 'GlitchHead', 'sampledhead-tuner': 'Sampledhead-tuner' }[r] || r].map(x => path.join(root, x, f)).find(fs.existsSync); if (!p) { console.log('  –  ' + r + '/' + f + ' (no está)'); continue; }
   const s = fs.readFileSync(p, 'utf8'), q = /<!-- sh-audio -->[\s\S]*?<!-- \/sh-audio -->/, i = s.search(/<script\b/); fs.writeFileSync(p, q.test(s) ? s.replace(q, () => au) : s.slice(0, i) + au + '\n' + s.slice(i)); console.log('  ✔  ' + r + '/' + f + ' (audio)');
 }

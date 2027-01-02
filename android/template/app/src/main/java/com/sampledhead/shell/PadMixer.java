@@ -22,7 +22,7 @@ public final class PadMixer {
 
     static final class Voice {
         int id, grp; Sample s; double pos, step, srcEnd; float gain, gl, gr;
-        long start, end, stopAt = Long.MAX_VALUE; int fadeEnd, fadeStop; boolean done;
+        long start, end, stopAt = Long.MAX_VALUE; int fadeEnd, fadeStop, attack; boolean done, loop; double loopStart;
     }
 
     static final int MAXV = 24;
@@ -47,14 +47,20 @@ public final class PadMixer {
     }
 
     /** Programa una voz. Devuelve su número (para pararla). Se llama desde el hilo de JavaScript. */
-    public synchronized int play(Sample s, double when, double gain, double rateMul, double startSec, double lenSec, int grp) {
+    public int play(Sample s, double when, double gain, double rateMul, double startSec, double lenSec, int grp) {
+        return play(s, when, gain, rateMul, startSec, lenSec, grp, 1f, 1f, false, 0);
+    }
+
+    /** 27.01.6: con ganancia por canal (panorama), bucle (de startSec al final de la muestra, hasta que se pare o acabe lenSec) y
+     *  ataque en segundos (CrazyHead abre cada golpe en 2 ms). */
+    public synchronized int play(Sample s, double when, double gain, double rateMul, double startSec, double lenSec, int grp, float gl, float gr, boolean loop, double attackSec) {
         if (s == null || s.frames < 2 || !(gain > 0) || !(rateMul > 0)) return 0;
         Voice v = new Voice();
         v.id = nextId++; if (nextId > 1 << 30) nextId = 1;
-        v.s = s; v.grp = grp; v.gain = (float) gain; v.gl = 1f; v.gr = 1f;
+        v.s = s; v.grp = grp; v.gain = (float) gain; v.gl = gl; v.gr = gr; v.loop = loop; v.attack = (int) Math.max(0, Math.round(attackSec * rate));
         v.step = rateMul * s.rate / rate;
         v.pos = Math.max(0, Math.min(s.frames - 2, startSec * s.rate));
-        v.srcEnd = s.frames - 1;
+        v.srcEnd = s.frames - 1; v.loopStart = v.pos;
         v.start = when > 0 ? Math.round(when * rate) : -1;   // -1: en cuanto se pueda
         long len = Math.max(1, Math.round(lenSec * rate));
         v.end = len;                                          // relativo al inicio; se fija al empezar
@@ -115,9 +121,11 @@ public final class PadMixer {
             int k = (int) Math.max(0, v.start - w0);
             for (; k < n; k++) {
                 long f = w0 + k;
-                if (f >= v.end || v.pos >= v.srcEnd) { v.done = true; break; }
+                if (v.pos >= v.srcEnd) { if (v.loop && v.srcEnd - v.loopStart > 4) v.pos = v.loopStart + (v.pos - v.srcEnd); else { v.done = true; break; } }
+                if (f >= v.end) { v.done = true; break; }
                 float env = 1f;
                 long toEnd = v.end - f; if (toEnd < v.fadeEnd) env = toEnd / (float) v.fadeEnd;
+                if (v.attack > 0) { long a0 = f - v.start; if (a0 < v.attack) env *= a0 / (float) v.attack; }
                 if (f >= v.stopAt) { long d = f - v.stopAt; if (d >= v.fadeStop) { v.done = true; break; } env *= 1f - d / (float) v.fadeStop; }
                 int i0 = (int) v.pos; float fr = (float) (v.pos - i0);
                 float a = L[i0] + (L[i0 + 1] - L[i0]) * fr, b = R == L ? a : R[i0] + (R[i0 + 1] - R[i0]) * fr;

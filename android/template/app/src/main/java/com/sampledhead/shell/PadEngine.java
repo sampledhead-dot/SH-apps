@@ -138,6 +138,11 @@ public class PadEngine {
         PadMixer m = mixer; PadMixer.Sample s = slots.get(slot); if (m == null || s == null || paused) return 0;
         return m.play(s, when, gain, rate, start, len, grp);
     }
+    /** 27.01.6 (todas las apps): gl/gr = ganancia de cada lado; loop = repetir hasta que se pare; attack en segundos. */
+    @JavascriptInterface public int play2(int slot, double when, double gain, double rate, double start, double len, int grp, double gl, double gr, boolean loop, double attack) {
+        PadMixer m = mixer; PadMixer.Sample s = slots.get(slot); if (m == null || s == null || paused) return 0;
+        return m.play(s, when, gain, rate, start, len, grp, (float) gl, (float) gr, loop, attack);
+    }
     @JavascriptInterface public void stop(int voice, double when) { PadMixer m = mixer; if (m != null) m.stop(voice, when); }
     @JavascriptInterface public void stopAll() { PadMixer m = mixer; if (m != null) m.stopAll(); }
     @JavascriptInterface public double clock() { PadMixer m = mixer; return m == null ? 0 : m.clock(System.nanoTime(), burst); }
