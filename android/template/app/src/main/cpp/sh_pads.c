@@ -20,6 +20,9 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
 #include <pthread.h>
 #include <time.h>
 #include <unistd.h>
@@ -43,6 +46,7 @@ typedef struct {
     int id, grp, done, loop, attack, fadeEnd, fadeStop;
     Sample *s; double pos, step, srcEnd, loopStart;
     float gain, gl, gr; int64_t start, end, stopAt;
+    int flt; float b0, b1, b2, a1, a2, z[8];   /* 27.01.9: paso bajo del pad (como el BiquadFilter de la web); z = x1,x2,y1,y2 por canal */
 } Voice;
 
 enum { C_PLAY = 1, C_STOP, C_ALL, C_RELEASE };
@@ -144,6 +148,10 @@ static void mixBlock(float *out, int n) {   /* n frames estéreo intercalados */
             if (f >= v->stopAt) { int64_t d = f - v->stopAt; if (d >= v->fadeStop) { v->done = 1; break; } env *= 1.f - (float) d / (float) v->fadeStop; }
             int i0 = (int) v->pos; float fr = (float) (v->pos - i0);
             float a = L[i0] + (L[i0 + 1] - L[i0]) * fr, b = R == L ? a : R[i0] + (R[i0 + 1] - R[i0]) * fr;
+            if (v->flt) {
+                float *z = v->z, y = v->b0 * a + v->b1 * z[0] + v->b2 * z[1] - v->a1 * z[2] - v->a2 * z[3]; z[1] = z[0]; z[0] = a; z[3] = z[2]; z[2] = y; a = y;
+                if (R == L) b = a; else { float q = v->b0 * b + v->b1 * z[4] + v->b2 * z[5] - v->a1 * z[6] - v->a2 * z[7]; z[5] = z[4]; z[4] = b; z[7] = z[6]; z[6] = q; b = q; }
+            }
             float g = v->gain * env;
             out[2 * k] += a * g * v->gl; out[2 * k + 1] += b * g * v->gr;
             v->pos += v->step;
@@ -301,8 +309,7 @@ JNIEXPORT void JNICALL JF(nDrop)(JNIEnv *env, jclass c, jint slot) {
     pthread_mutex_unlock(&LK);
     if (!E.st) gfree();
 }
-JNIEXPORT jint JNICALL JF(nPlay)(JNIEnv *env, jclass c, jint slot, jdouble when, jdouble gain, jdouble rateMul, jdouble startSec, jdouble lenSec, jint grp, jdouble gl, jdouble gr, jboolean loop, jdouble attackSec) {
-    (void) env; (void) c;
+static int playImpl(int slot, double when, double gain, double rateMul, double startSec, double lenSec, int grp, double gl, double gr, int loop, double attackSec, double cutHz, double qDb) {
     if (slot < 0 || slot >= SLOTS || !(gain > 0) || !(rateMul > 0)) return 0;
     pthread_mutex_lock(&LK);
     Sample *s = E.slots[slot];
@@ -319,9 +326,19 @@ JNIEXPORT jint JNICALL JF(nPlay)(JNIEnv *env, jclass c, jint slot, jdouble when,
     int64_t len = llround(lenSec * E.rate); if (len < 1) len = 1; v->end = len;
     v->fadeEnd = (int) (len / 2 < E.rate * 12 / 1000 ? len / 2 : E.rate * 12 / 1000);
     v->fadeStop = E.rate * 25 / 1000; v->stopAt = INT64_MAX;
+    if (cutHz > 0) {   /* paso bajo de Web Audio: alpha = sin(w0) / (2·10^(Q/20)) */
+        double f = cutHz < E.rate * .45 ? cutHz : E.rate * .45, w0 = 2 * M_PI * f / E.rate, cs = cos(w0), al = sin(w0) / (2 * pow(10, qDb / 20)), a0 = 1 + al;
+        v->b0 = (float) ((1 - cs) / 2 / a0); v->b1 = (float) ((1 - cs) / a0); v->b2 = v->b0; v->a1 = (float) (-2 * cs / a0); v->a2 = (float) ((1 - al) / a0); v->flt = 1;
+    }
     int id = qpush(&cm) ? v->id : 0;
     pthread_mutex_unlock(&LK);
     return id;
+}
+JNIEXPORT jint JNICALL JF(nPlay)(JNIEnv *env, jclass c, jint slot, jdouble when, jdouble gain, jdouble rateMul, jdouble startSec, jdouble lenSec, jint grp, jdouble gl, jdouble gr, jboolean loop, jdouble attackSec) {
+    (void) env; (void) c; return playImpl(slot, when, gain, rateMul, startSec, lenSec, grp, gl, gr, loop ? 1 : 0, attackSec, 0, 0);
+}
+JNIEXPORT jint JNICALL JF(nPlay3)(JNIEnv *env, jclass c, jint slot, jdouble when, jdouble gain, jdouble rateMul, jdouble startSec, jdouble lenSec, jint grp, jdouble gl, jdouble gr, jboolean loop, jdouble attackSec, jdouble cutHz, jdouble qDb) {
+    (void) env; (void) c; return playImpl(slot, when, gain, rateMul, startSec, lenSec, grp, gl, gr, loop ? 1 : 0, attackSec, cutHz, qDb);
 }
 JNIEXPORT void JNICALL JF(nStop)(JNIEnv *env, jclass c, jint id, jdouble when) {
     (void) env; (void) c;

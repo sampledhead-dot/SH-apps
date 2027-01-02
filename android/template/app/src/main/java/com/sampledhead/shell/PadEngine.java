@@ -36,6 +36,7 @@ public class PadEngine {
     static native boolean nHas(int slot);
     static native void nDrop(int slot);
     static native int nPlay(int slot, double when, double gain, double rate, double start, double len, int grp, double gl, double gr, boolean loop, double attack);
+    static native int nPlay3(int slot, double when, double gain, double rate, double start, double len, int grp, double gl, double gr, boolean loop, double attack, double cut, double q);
     static native void nStop(int id, double when);
     static native void nStopAll();
     static native double nClock();
@@ -186,6 +187,12 @@ public class PadEngine {
         if (aa) return nPlay(slot, when, gain, rate, start, loop ? 1e5 : len, grp, gl, gr, loop, attack);
         PadMixer m = mixer; PadMixer.Sample s = slots.get(slot); if (m == null || s == null || paused) return 0;
         return m.play(s, when, gain, rate, start, len, grp, (float) gl, (float) gr, loop, attack);
+    }
+    /** 27.01.9: como play2 y con el paso bajo del pad (cut en Hz, 0 = sin filtro; q en dB, como Web Audio). */
+    @JavascriptInterface public int play3(int slot, double when, double gain, double rate, double start, double len, int grp, double gl, double gr, boolean loop, double attack, double cut, double q) {
+        if (aa) return nPlay3(slot, when, gain, rate, start, loop ? 1e5 : len, grp, gl, gr, loop, attack, cut, q);
+        PadMixer m = mixer; PadMixer.Sample s = slots.get(slot); if (m == null || s == null || paused) return 0;
+        return m.play(s, when, gain, rate, start, len, grp, (float) gl, (float) gr, loop, attack, cut, q);
     }
     @JavascriptInterface public void stop(int voice, double when) { if (aa) { nStop(voice, when); return; } PadMixer m = mixer; if (m != null) m.stop(voice, when); }
     @JavascriptInterface public void stopAll() { if (aa) { nStopAll(); return; } PadMixer m = mixer; if (m != null) m.stopAll(); }

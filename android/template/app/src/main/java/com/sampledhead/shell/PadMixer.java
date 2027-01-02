@@ -23,6 +23,7 @@ public final class PadMixer {
     static final class Voice {
         int id, grp; Sample s; double pos, step, srcEnd; float gain, gl, gr;
         long start, end, stopAt = Long.MAX_VALUE; int fadeEnd, fadeStop, attack; boolean done, loop; double loopStart;
+        boolean flt; float b0, b1, b2, a1, a2, x1L, x2L, y1L, y2L, x1R, x2R, y1R, y2R;   // 27.01.9: paso bajo del pad (como el BiquadFilter de la web)
     }
 
     static final int MAXV = 24;
@@ -53,7 +54,12 @@ public final class PadMixer {
 
     /** 27.01.6: con ganancia por canal (panorama), bucle (de startSec al final de la muestra, hasta que se pare o acabe lenSec) y
      *  ataque en segundos (CrazyHead abre cada golpe en 2 ms). */
-    public synchronized int play(Sample s, double when, double gain, double rateMul, double startSec, double lenSec, int grp, float gl, float gr, boolean loop, double attackSec) {
+    public int play(Sample s, double when, double gain, double rateMul, double startSec, double lenSec, int grp, float gl, float gr, boolean loop, double attackSec) {
+        return play(s, when, gain, rateMul, startSec, lenSec, grp, gl, gr, loop, attackSec, 0, 0);
+    }
+
+    /** 27.01.9: con paso bajo (cutHz > 0; qDb como el Q en dB del BiquadFilter «lowpass» de Web Audio). */
+    public synchronized int play(Sample s, double when, double gain, double rateMul, double startSec, double lenSec, int grp, float gl, float gr, boolean loop, double attackSec, double cutHz, double qDb) {
         if (s == null || s.frames < 2 || !(gain > 0) || !(rateMul > 0)) return 0;
         Voice v = new Voice();
         v.id = nextId++; if (nextId > 1 << 30) nextId = 1;
@@ -66,6 +72,7 @@ public final class PadMixer {
         v.end = len;                                          // relativo al inicio; se fija al empezar
         v.fadeEnd = Math.min((int) (len / 2), Math.round(rate * 0.012f));
         v.fadeStop = Math.round(rate * 0.025f);
+        if (cutHz > 0) lowpass(v, Math.min(cutHz, rate * 0.45), qDb, rate);
         cmds.add(new Object[]{ "p", v });
         return v.id;
     }
@@ -129,6 +136,10 @@ public final class PadMixer {
                 if (f >= v.stopAt) { long d = f - v.stopAt; if (d >= v.fadeStop) { v.done = true; break; } env *= 1f - d / (float) v.fadeStop; }
                 int i0 = (int) v.pos; float fr = (float) (v.pos - i0);
                 float a = L[i0] + (L[i0 + 1] - L[i0]) * fr, b = R == L ? a : R[i0] + (R[i0 + 1] - R[i0]) * fr;
+                if (v.flt) {
+                    float y = v.b0 * a + v.b1 * v.x1L + v.b2 * v.x2L - v.a1 * v.y1L - v.a2 * v.y2L; v.x2L = v.x1L; v.x1L = a; v.y2L = v.y1L; v.y1L = y; a = y;
+                    if (R == L) b = a; else { float z = v.b0 * b + v.b1 * v.x1R + v.b2 * v.x2R - v.a1 * v.y1R - v.a2 * v.y2R; v.x2R = v.x1R; v.x1R = b; v.y2R = v.y1R; v.y1R = z; b = z; }
+                }
                 float g = v.gain * env;
                 mixL[k] += a * g * v.gl; mixR[k] += b * g * v.gr;
                 v.pos += v.step;
@@ -136,6 +147,12 @@ public final class PadMixer {
         }
         compact();
         voices = nAct;
+    }
+
+    /** Coeficientes del paso bajo de Web Audio (especificación: alpha = sin(w0) / (2·10^(Q/20))). */
+    static void lowpass(Voice v, double f, double qDb, int rate) {
+        double w0 = 2 * Math.PI * f / rate, c = Math.cos(w0), al = Math.sin(w0) / (2 * Math.pow(10, qDb / 20)), a0 = 1 + al;
+        v.b0 = (float) ((1 - c) / 2 / a0); v.b1 = (float) ((1 - c) / a0); v.b2 = v.b0; v.a1 = (float) (-2 * c / a0); v.a2 = (float) ((1 - al) / a0); v.flt = true;
     }
 
     private void compact() { int j = 0; for (int i = 0; i < nAct; i++) if (!act[i].done) act[j++] = act[i]; for (int i = j; i < nAct; i++) act[i] = null; nAct = j; }
