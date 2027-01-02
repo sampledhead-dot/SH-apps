@@ -26,7 +26,10 @@ android {
     // 27.01.8: motor de sonido en C (sh_pads.c, AAudio). En GitHub Actions se usa el NDK ya instalado en la máquina.
     externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt' } }
     def ndkEnv = System.getenv('ANDROID_NDK_HOME') ?: System.getenv('ANDROID_NDK_LATEST_HOME')
-    if (ndkEnv && new File(ndkEnv, 'source.properties').exists()) ndkPath ndkEnv
+    if (ndkEnv && new File(ndkEnv, 'source.properties').exists()) {
+        def np = new Properties(); new File(ndkEnv, 'source.properties').withInputStream { np.load(it) }
+        ndkPath ndkEnv; ndkVersion np.getProperty('Pkg.Revision')   // la versión tiene que coincidir con la del NDK instalado
+    }
     signingConfigs {
         release {
             storeFile file(System.getenv('SH_KEYSTORE') ?: '../keystore.jks')
